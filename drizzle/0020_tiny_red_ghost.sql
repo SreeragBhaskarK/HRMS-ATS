@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `notificationPreference` enum('right-to-left','left-to-right','bell-only') DEFAULT 'right-to-left' NOT NULL;

@@ -1,0 +1,95 @@
+// ─── Admin Router (Integration Settings) ──────────────────────────────────────
+const adminRouter = router({
+  getIntegrationSettings: adminProcedure.query(async () => {
+    const { getIntegrationSettings } = await import("./db");
+    const { decryptData } = await import("./encryption");
+
+    const googleSettings = await getIntegrationSettings("google_calendar");
+    const zoomSettings = await getIntegrationSettings("zoom");
+    const stripeSettings = await getIntegrationSettings("stripe");
+
+    const result: any = {
+      googleCalendar: { clientId: "", clientSecret: "" },
+      zoom: { accountId: "", clientId: "", clientSecret: "" },
+      stripe: { publishableKey: "", secretKey: "" },
+    };
+
+    if (googleSettings?.encryptedConfig) {
+      try {
+        result.googleCalendar = decryptData(googleSettings.encryptedConfig);
+      } catch (e) {
+        console.error("Failed to decrypt Google Calendar settings", e);
+      }
+    }
+
+    if (zoomSettings?.encryptedConfig) {
+      try {
+        result.zoom = decryptData(zoomSettings.encryptedConfig);
+      } catch (e) {
+        console.error("Failed to decrypt Zoom settings", e);
+      }
+    }
+
+    if (stripeSettings?.encryptedConfig) {
+      try {
+        result.stripe = decryptData(stripeSettings.encryptedConfig);
+      } catch (e) {
+        console.error("Failed to decrypt Stripe settings", e);
+      }
+    }
+
+    return result;
+  }),
+
+  updateIntegrationSettings: adminProcedure
+    .input(z.object({
+      googleCalendar: z.object({
+        clientId: z.string(),
+        clientSecret: z.string(),
+      }),
+      zoom: z.object({
+        accountId: z.string(),
+        clientId: z.string(),
+        clientSecret: z.string(),
+      }),
+      stripe: z.object({
+        publishableKey: z.string(),
+        secretKey: z.string(),
+      }),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const { updateIntegrationSettings } = await import("./db");
+      const { encryptData } = await import("./encryption");
+
+      try {
+        // Update Google Calendar settings
+        const googleEncrypted = encryptData({
+          clientId: input.googleCalendar.clientId,
+          clientSecret: input.googleCalendar.clientSecret,
+        });
+        await updateIntegrationSettings("google_calendar", googleEncrypted, ctx.user.id);
+
+        // Update Zoom settings
+        const zoomEncrypted = encryptData({
+          accountId: input.zoom.accountId,
+          clientId: input.zoom.clientId,
+          clientSecret: input.zoom.clientSecret,
+        });
+        await updateIntegrationSettings("zoom", zoomEncrypted, ctx.user.id);
+
+        // Update Stripe settings
+        const stripeEncrypted = encryptData({
+          publishableKey: input.stripe.publishableKey,
+          secretKey: input.stripe.secretKey,
+        });
+        await updateIntegrationSettings("stripe", stripeEncrypted, ctx.user.id);
+
+        await logActivity(ctx.user.id, "updated_integration_settings", "integration", 0, "Updated integration settings (Google Calendar, Zoom, Stripe)");
+
+        return { success: true, message: "Integration settings updated successfully" };
+      } catch (error) {
+        console.error("Failed to update integration settings", error);
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to update integration settings" });
+      }
+    }),
+});
