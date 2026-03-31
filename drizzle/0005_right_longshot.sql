@@ -1,4 +1,4 @@
-CREATE TABLE `profile_section_fields` (
+CREATE TABLE IF NOT EXISTS `profile_section_fields` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`sectionId` int NOT NULL,
 	`fieldKey` varchar(64),
@@ -13,7 +13,7 @@ CREATE TABLE `profile_section_fields` (
 	CONSTRAINT `profile_section_fields_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `profile_sections` (
+CREATE TABLE IF NOT EXISTS `profile_sections` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(64) NOT NULL,
 	`sortOrder` int NOT NULL DEFAULT 0,
@@ -25,7 +25,7 @@ CREATE TABLE `profile_sections` (
 	CONSTRAINT `profile_sections_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-ALTER TABLE `profile_section_fields` ADD CONSTRAINT `profile_section_fields_sectionId_profile_sections_id_fk` FOREIGN KEY (`sectionId`) REFERENCES `profile_sections`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `profile_section_fields` ADD CONSTRAINT `profile_section_fields_customFieldId_lead_field_definitions_id_fk` FOREIGN KEY (`customFieldId`) REFERENCES `lead_field_definitions`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `profile_section_fields` ADD CONSTRAINT `psf_sectionId_ps_id_fk` FOREIGN KEY (`sectionId`) REFERENCES `profile_sections`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `profile_section_fields` ADD CONSTRAINT `psf_customFieldId_lfd_id_fk` FOREIGN KEY (`customFieldId`) REFERENCES `lead_field_definitions`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `psf_sectionId_idx` ON `profile_section_fields` (`sectionId`);--> statement-breakpoint
 CREATE INDEX `psf_customFieldId_idx` ON `profile_section_fields` (`customFieldId`);

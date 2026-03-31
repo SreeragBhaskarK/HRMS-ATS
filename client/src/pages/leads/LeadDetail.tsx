@@ -4,15 +4,39 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Loader2, Pencil, MoreHorizontal, Mail, Phone, MapPin, Building2,
-  TrendingUp, Flag, Paperclip, CheckSquare, Bell, FileText,
-  Trash2, Download, Eye, Plus, X, Save
+  Loader2,
+  Pencil,
+  MoreHorizontal,
+  Mail,
+  Phone,
+  MapPin,
+  Building2,
+  TrendingUp,
+  Flag,
+  Paperclip,
+  CheckSquare,
+  Bell,
+  FileText,
+  Trash2,
+  Download,
+  Eye,
+  Plus,
+  X,
+  Save,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CRMLayout } from "@/components/CRMLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 
-export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { params?: { id: string }; leadId?: number; backPath?: string }) {
+export default function LeadDetail({
+  params,
+  leadId: leadIdProp,
+  backPath,
+}: {
+  params?: { id: string };
+  leadId?: number;
+  backPath?: string;
+}) {
   const leadId = leadIdProp ?? (params ? parseInt(params.id) : 0);
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("profile");
@@ -25,7 +49,11 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
 
   // Task state
   const [showCreateTask, setShowCreateTask] = useState(false);
-  const [taskForm, setTaskForm] = useState({ title: "", description: "", dueDate: "" });
+  const [taskForm, setTaskForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+  });
 
   // Note state
   const [showCreateNote, setShowCreateNote] = useState(false);
@@ -42,23 +70,21 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
   const [isUploading, setIsUploading] = useState(false);
 
   // Queries
-  const { data: lead, isLoading, refetch: refetchLead } = trpc.leads.getById.useQuery({ id: leadId });
+  const {
+    data: lead,
+    isLoading,
+    refetch: refetchLead,
+  } = trpc.leads.getById.useQuery({ id: leadId });
   const { data: tasksData, refetch: refetchTasks } = trpc.tasks.list.useQuery(
     { leadId },
     { enabled: !!leadId }
   );
-  const { data: notesData, refetch: refetchNotes } = trpc.leadNotes.list.useQuery(
-    { leadId },
-    { enabled: !!leadId }
-  );
-  const { data: remindersData, refetch: refetchReminders } = trpc.leadReminders.list.useQuery(
-    { leadId },
-    { enabled: !!leadId }
-  );
-  const { data: attachmentData, refetch: refetchAttachments } = trpc.leads.listAttachments.useQuery(
-    { leadId },
-    { enabled: !!leadId }
-  );
+  const { data: notesData, refetch: refetchNotes } =
+    trpc.leadNotes.list.useQuery({ leadId }, { enabled: !!leadId });
+  const { data: remindersData, refetch: refetchReminders } =
+    trpc.leadReminders.list.useQuery({ leadId }, { enabled: !!leadId });
+  const { data: attachmentData, refetch: refetchAttachments } =
+    trpc.leads.listAttachments.useQuery({ leadId }, { enabled: !!leadId });
 
   const tasks = tasksData || [];
   const notes = notesData || [];
@@ -84,64 +110,102 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
 
   // Task mutations
   const createTaskMutation = trpc.tasks.create.useMutation({
-    onSuccess: () => { refetchTasks(); setShowCreateTask(false); setTaskForm({ title: "", description: "", dueDate: "" }); toast.success("Task created"); },
+    onSuccess: () => {
+      refetchTasks();
+      setShowCreateTask(false);
+      setTaskForm({ title: "", description: "", dueDate: "" });
+      toast.success("Task created");
+    },
     onError: () => toast.error("Failed to create task"),
   });
   const updateTaskMutation = trpc.tasks.update.useMutation({
-    onSuccess: () => { refetchTasks(); },
+    onSuccess: () => {
+      refetchTasks();
+    },
     onError: () => toast.error("Failed to update task"),
   });
   const deleteTaskMutation = trpc.tasks.delete.useMutation({
-    onSuccess: () => { refetchTasks(); toast.success("Task deleted"); },
+    onSuccess: () => {
+      refetchTasks();
+      toast.success("Task deleted");
+    },
     onError: () => toast.error("Failed to delete task"),
   });
 
   // Note mutations
   const createNoteMutation = trpc.leadNotes.create.useMutation({
-    onSuccess: () => { refetchNotes(); setShowCreateNote(false); setNoteContent(""); toast.success("Note added"); },
-    onError: (error) => toast.error(error.message || "Failed to add note"),
+    onSuccess: () => {
+      refetchNotes();
+      setShowCreateNote(false);
+      setNoteContent("");
+      toast.success("Note added");
+    },
+    onError: error => toast.error(error.message || "Failed to add note"),
   });
   const updateNoteMutation = trpc.leadNotes.update.useMutation({
-    onSuccess: () => { refetchNotes(); setEditingNoteId(null); toast.success("Note updated"); },
-    onError: (error) => toast.error(error.message || "Failed to update note"),
+    onSuccess: () => {
+      refetchNotes();
+      setEditingNoteId(null);
+      toast.success("Note updated");
+    },
+    onError: error => toast.error(error.message || "Failed to update note"),
   });
   const deleteNoteMutation = trpc.leadNotes.delete.useMutation({
-    onSuccess: () => { refetchNotes(); toast.success("Note deleted"); },
-    onError: (error) => toast.error(error.message || "Failed to delete note"),
+    onSuccess: () => {
+      refetchNotes();
+      toast.success("Note deleted");
+    },
+    onError: error => toast.error(error.message || "Failed to delete note"),
   });
 
   // Reminder mutations
   const createReminderMutation = trpc.leadReminders.create.useMutation({
-    onSuccess: () => { refetchReminders(); setShowCreateReminder(false); setReminderForm({ title: "", dueDate: "" }); toast.success("Reminder created"); },
+    onSuccess: () => {
+      refetchReminders();
+      setShowCreateReminder(false);
+      setReminderForm({ title: "", dueDate: "" });
+      toast.success("Reminder created");
+    },
     onError: () => toast.error("Failed to create reminder"),
   });
   const updateReminderMutation = trpc.leadReminders.update.useMutation({
-    onSuccess: () => { refetchReminders(); },
+    onSuccess: () => {
+      refetchReminders();
+    },
     onError: () => toast.error("Failed to update reminder"),
   });
   const deleteReminderMutation = trpc.leadReminders.delete.useMutation({
-    onSuccess: () => { refetchReminders(); toast.success("Reminder deleted"); },
+    onSuccess: () => {
+      refetchReminders();
+      toast.success("Reminder deleted");
+    },
     onError: () => toast.error("Failed to delete reminder"),
   });
 
   // Attachment mutations
   const uploadAttachmentMutation = trpc.leads.uploadAttachment.useMutation({
-    onSuccess: () => { refetchAttachments(); toast.success("File uploaded"); },
+    onSuccess: () => {
+      refetchAttachments();
+      toast.success("File uploaded");
+    },
     onError: () => toast.error("Failed to upload file"),
   });
   const deleteAttachmentMutation = trpc.leads.deleteAttachment.useMutation({
-    onSuccess: () => { refetchAttachments(); toast.success("Attachment deleted"); },
-    onError: (e) => toast.error("Failed to delete attachment: " + e.message),
+    onSuccess: () => {
+      refetchAttachments();
+      toast.success("Attachment deleted");
+    },
+    onError: e => toast.error("Failed to delete attachment: " + e.message),
   });
 
   // Lead update mutation
   const updateLeadMutation = trpc.leads.update.useMutation({
-    onSuccess: () => { 
-      refetchLead(); 
-      setIsEditMode(false); 
-      toast.success("Lead updated"); 
+    onSuccess: () => {
+      refetchLead();
+      setIsEditMode(false);
+      toast.success("Lead updated");
     },
-    onError: (error) => {
+    onError: error => {
       console.error("Update error:", error);
       toast.error(error.message || "Failed to update lead");
     },
@@ -153,7 +217,7 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
     setIsUploading(true);
     try {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = e => {
         const base64 = (e.target?.result as string).split(",")[1];
         uploadAttachmentMutation.mutate({
           leadId,
@@ -163,7 +227,10 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         });
         setIsUploading(false);
       };
-      reader.onerror = () => { toast.error("Failed to read file"); setIsUploading(false); };
+      reader.onerror = () => {
+        toast.error("Failed to read file");
+        setIsUploading(false);
+      };
       reader.readAsDataURL(file);
     } catch {
       toast.error("Failed to upload file");
@@ -186,8 +253,10 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
   const getFileIcon = (mimeType: string) => {
     if (mimeType?.includes("pdf")) return "📄";
     if (mimeType?.includes("image")) return "🖼️";
-    if (mimeType?.includes("word") || mimeType?.includes("document")) return "📝";
-    if (mimeType?.includes("excel") || mimeType?.includes("spreadsheet")) return "📊";
+    if (mimeType?.includes("word") || mimeType?.includes("document"))
+      return "📝";
+    if (mimeType?.includes("excel") || mimeType?.includes("spreadsheet"))
+      return "📊";
     return "📎";
   };
 
@@ -247,7 +316,11 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
   const tabs = [
     { id: "profile", label: "Profile", icon: <Flag className="w-4 h-4" /> },
     { id: "tasks", label: "Tasks", icon: <CheckSquare className="w-4 h-4" /> },
-    { id: "attachments", label: "Attachments", icon: <Paperclip className="w-4 h-4" /> },
+    {
+      id: "attachments",
+      label: "Attachments",
+      icon: <Paperclip className="w-4 h-4" />,
+    },
     { id: "reminders", label: "Reminders", icon: <Bell className="w-4 h-4" /> },
     { id: "notes", label: "Notes", icon: <FileText className="w-4 h-4" /> },
   ];
@@ -338,7 +411,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                 <MapPin className="h-4 w-4 text-red-200" />
                 <div>
                   <p className="text-xs text-red-200">Location</p>
-                  <p className="font-medium text-white text-sm">{lead.location}</p>
+                  <p className="font-medium text-white text-sm">
+                    {lead.location}
+                  </p>
                 </div>
               </div>
             )}
@@ -347,7 +422,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                 <Building2 className="h-4 w-4 text-red-200" />
                 <div>
                   <p className="text-xs text-red-200">Company</p>
-                  <p className="font-medium text-white text-sm">{lead.company}</p>
+                  <p className="font-medium text-white text-sm">
+                    {lead.company}
+                  </p>
                 </div>
               </div>
             )}
@@ -357,7 +434,7 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         {/* Tabs Navigation */}
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
           <div className="flex gap-1 px-4">
-            {tabs.map((tab) => (
+            {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
@@ -390,38 +467,66 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                     <CardContent className="pt-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Full Name</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Full Name
+                          </label>
                           <input
                             type="text"
                             value={editFormData.name}
-                            onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                name: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Email</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Email
+                          </label>
                           <input
                             type="email"
                             value={editFormData.email}
-                            onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                email: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Phone</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Phone
+                          </label>
                           <input
                             type="tel"
                             value={editFormData.phone}
-                            onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                phone: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Location</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Location
+                          </label>
                           <input
                             type="text"
                             value={editFormData.location}
-                            onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                location: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
@@ -439,20 +544,34 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                     <CardContent className="pt-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Company</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Company
+                          </label>
                           <input
                             type="text"
                             value={editFormData.company}
-                            onChange={(e) => setEditFormData({ ...editFormData, company: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                company: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-gray-500 font-semibold uppercase">Industry</label>
+                          <label className="text-xs text-gray-500 font-semibold uppercase">
+                            Industry
+                          </label>
                           <input
                             type="text"
                             value={editFormData.industry}
-                            onChange={(e) => setEditFormData({ ...editFormData, industry: e.target.value })}
+                            onChange={e =>
+                              setEditFormData({
+                                ...editFormData,
+                                industry: e.target.value,
+                              })
+                            }
                             className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                         </div>
@@ -472,20 +591,36 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                     <CardContent className="pt-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Full Name</p>
-                          <p className="font-bold text-gray-900 mt-1">{lead.name}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Full Name
+                          </p>
+                          <p className="font-bold text-gray-900 mt-1">
+                            {lead.name}
+                          </p>
                         </div>
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Email</p>
-                          <p className="font-medium text-red-600 mt-1 break-all">{lead.email || "—"}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Email
+                          </p>
+                          <p className="font-medium text-red-600 mt-1 break-all">
+                            {lead.email || "—"}
+                          </p>
                         </div>
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Phone</p>
-                          <p className="font-medium text-gray-900 mt-1">{lead.phone || "—"}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Phone
+                          </p>
+                          <p className="font-medium text-gray-900 mt-1">
+                            {lead.phone || "—"}
+                          </p>
                         </div>
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Location</p>
-                          <p className="font-medium text-gray-900 mt-1">{lead.location || "—"}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Location
+                          </p>
+                          <p className="font-medium text-gray-900 mt-1">
+                            {lead.location || "—"}
+                          </p>
                         </div>
                       </div>
                     </CardContent>
@@ -501,12 +636,20 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                     <CardContent className="pt-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Company</p>
-                          <p className="font-bold text-gray-900 mt-1">{lead.company || "—"}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Company
+                          </p>
+                          <p className="font-bold text-gray-900 mt-1">
+                            {lead.company || "—"}
+                          </p>
                         </div>
                         <div className="bg-gray-50 rounded-lg p-3">
-                          <p className="text-xs text-gray-500 font-semibold uppercase">Industry</p>
-                          <p className="font-medium text-gray-900 mt-1">{lead.industry || "—"}</p>
+                          <p className="text-xs text-gray-500 font-semibold uppercase">
+                            Industry
+                          </p>
+                          <p className="font-medium text-gray-900 mt-1">
+                            {lead.industry || "—"}
+                          </p>
                         </div>
                       </div>
                     </CardContent>
@@ -526,10 +669,17 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                   </CardHeader>
                   <CardContent className="pt-4 space-y-3">
                     <div>
-                      <label className="text-xs text-gray-500 font-semibold uppercase">Status</label>
+                      <label className="text-xs text-gray-500 font-semibold uppercase">
+                        Status
+                      </label>
                       <select
                         value={editFormData.status}
-                        onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value })}
+                        onChange={e =>
+                          setEditFormData({
+                            ...editFormData,
+                            status: e.target.value,
+                          })
+                        }
                         className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                       >
                         <option>Open</option>
@@ -540,10 +690,17 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-500 font-semibold uppercase">Priority</label>
+                      <label className="text-xs text-gray-500 font-semibold uppercase">
+                        Priority
+                      </label>
                       <select
                         value={editFormData.priority}
-                        onChange={(e) => setEditFormData({ ...editFormData, priority: e.target.value })}
+                        onChange={e =>
+                          setEditFormData({
+                            ...editFormData,
+                            priority: e.target.value,
+                          })
+                        }
                         className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                       >
                         <option>Low</option>
@@ -552,11 +709,18 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-500 font-semibold uppercase">Value</label>
+                      <label className="text-xs text-gray-500 font-semibold uppercase">
+                        Value
+                      </label>
                       <input
                         type="number"
                         value={editFormData.value}
-                        onChange={(e) => setEditFormData({ ...editFormData, value: e.target.value })}
+                        onChange={e =>
+                          setEditFormData({
+                            ...editFormData,
+                            value: e.target.value,
+                          })
+                        }
                         className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                         placeholder="0.00"
                       />
@@ -573,16 +737,32 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                   </CardHeader>
                   <CardContent className="pt-4 space-y-3">
                     <div className="bg-gray-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-500 font-semibold uppercase">Status</p>
-                      <p className="font-medium text-gray-900 mt-1 capitalize">{lead.status || "—"}</p>
+                      <p className="text-xs text-gray-500 font-semibold uppercase">
+                        Status
+                      </p>
+                      <p className="font-medium text-gray-900 mt-1 capitalize">
+                        {lead.status || "—"}
+                      </p>
                     </div>
                     <div className="bg-gray-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-500 font-semibold uppercase">Priority</p>
-                      <p className="font-medium text-gray-900 mt-1 capitalize">{lead.priority || "—"}</p>
+                      <p className="text-xs text-gray-500 font-semibold uppercase">
+                        Priority
+                      </p>
+                      <p className="font-medium text-gray-900 mt-1 capitalize">
+                        {lead.priority || "—"}
+                      </p>
                     </div>
                     <div className="bg-gray-50 p-3 rounded-lg">
-                      <p className="text-xs text-gray-500 font-semibold uppercase">Value</p>
-                      <p className="font-medium text-gray-900 mt-1">${(lead.value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                      <p className="text-xs text-gray-500 font-semibold uppercase">
+                        Value
+                      </p>
+                      <p className="font-medium text-gray-900 mt-1">
+                        $
+                        {(lead.value || 0).toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
@@ -595,7 +775,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         {activeTab === "tasks" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-gray-900">Tasks ({tasks.length})</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Tasks ({tasks.length})
+              </h2>
               <Button
                 size="sm"
                 onClick={() => setShowCreateTask(true)}
@@ -614,32 +796,46 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       type="text"
                       placeholder="Task title"
                       value={taskForm.title}
-                      onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
+                      onChange={e =>
+                        setTaskForm({ ...taskForm, title: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                     />
                     <textarea
                       placeholder="Description (optional)"
                       value={taskForm.description}
-                      onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
+                      onChange={e =>
+                        setTaskForm({
+                          ...taskForm,
+                          description: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"
                       rows={3}
                     />
                     <input
                       type="date"
                       value={taskForm.dueDate}
-                      onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })}
+                      onChange={e =>
+                        setTaskForm({ ...taskForm, dueDate: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                     />
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         onClick={() => {
-                          if (!taskForm.title) { toast.error("Please enter a task title"); return; }
+                          if (!taskForm.title) {
+                            toast.error("Please enter a task title");
+                            return;
+                          }
                           createTaskMutation.mutate({
                             leadId,
                             title: taskForm.title,
                             description: taskForm.description,
-                            dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : undefined,
+                            dueDate: taskForm.dueDate
+                              ? new Date(taskForm.dueDate)
+                              : undefined,
                           });
                         }}
                         className="bg-red-600 hover:bg-red-700"
@@ -649,7 +845,14 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => { setShowCreateTask(false); setTaskForm({ title: "", description: "", dueDate: "" }); }}
+                        onClick={() => {
+                          setShowCreateTask(false);
+                          setTaskForm({
+                            title: "",
+                            description: "",
+                            dueDate: "",
+                          });
+                        }}
                       >
                         Cancel
                       </Button>
@@ -661,20 +864,34 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
 
             <div className="space-y-2">
               {tasks.map((task: any) => (
-                <Card key={task.id} className="border-0 shadow-sm hover:shadow-md transition-shadow">
+                <Card
+                  key={task.id}
+                  className="border-0 shadow-sm hover:shadow-md transition-shadow"
+                >
                   <CardContent className="pt-4 flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-1">
                       <input
                         type="checkbox"
                         checked={task.completed}
-                        onChange={(e) => updateTaskMutation.mutate({ id: task.id, completed: e.target.checked })}
+                        onChange={e =>
+                          updateTaskMutation.mutate({
+                            id: task.id,
+                            completed: e.target.checked,
+                          })
+                        }
                         className="w-5 h-5 rounded border-gray-300 text-red-600 focus:ring-red-600"
                       />
                       <div className="flex-1">
-                        <p className={`font-medium ${task.completed ? "line-through text-gray-400" : "text-gray-900"}`}>
+                        <p
+                          className={`font-medium ${task.completed ? "line-through text-gray-400" : "text-gray-900"}`}
+                        >
                           {task.title}
                         </p>
-                        {task.description && <p className="text-sm text-gray-600">{task.description}</p>}
+                        {task.description && (
+                          <p className="text-sm text-gray-600">
+                            {task.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -706,16 +923,23 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         {activeTab === "attachments" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-gray-900">Attachments ({attachments.length})</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Attachments ({attachments.length})
+              </h2>
             </div>
 
             {/* Drag and Drop Zone */}
             <div
-              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragOver={e => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                isDragging ? "border-red-600 bg-red-50" : "border-gray-300 bg-gray-50"
+                isDragging
+                  ? "border-red-600 bg-red-50"
+                  : "border-gray-300 bg-gray-50"
               }`}
             >
               <input
@@ -727,7 +951,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
               />
               <div className="flex flex-col items-center gap-2">
                 <Paperclip className="h-8 w-8 text-gray-400" />
-                <p className="text-sm font-medium text-gray-900">Drag and drop files here</p>
+                <p className="text-sm font-medium text-gray-900">
+                  Drag and drop files here
+                </p>
                 <p className="text-xs text-gray-600">or</p>
                 <Button
                   size="sm"
@@ -742,14 +968,22 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
             {/* File List */}
             <div className="space-y-2">
               {attachments.map((attachment: any) => (
-                <Card key={attachment.id} className="border-0 shadow-sm hover:shadow-md transition-shadow">
+                <Card
+                  key={attachment.id}
+                  className="border-0 shadow-sm hover:shadow-md transition-shadow"
+                >
                   <CardContent className="pt-4 flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-1">
-                      <span className="text-2xl">{getFileIcon(attachment.mimeType)}</span>
+                      <span className="text-2xl">
+                        {getFileIcon(attachment.mimeType)}
+                      </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{attachment.filename}</p>
+                        <p className="font-medium text-gray-900 truncate">
+                          {attachment.filename}
+                        </p>
                         <p className="text-xs text-gray-600">
-                          {(attachment.fileSize / 1024).toFixed(2)} KB • {new Date(attachment.uploadedAt).toLocaleDateString()}
+                          {(attachment.fileSize / 1024).toFixed(2)} KB •{" "}
+                          {new Date(attachment.uploadedAt).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
@@ -767,7 +1001,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                         variant="ghost"
                         onClick={() => {
                           if (confirm("Delete this attachment?")) {
-                            deleteAttachmentMutation.mutate({ attachmentId: attachment.id });
+                            deleteAttachmentMutation.mutate({
+                              attachmentId: attachment.id,
+                            });
                           }
                         }}
                       >
@@ -785,7 +1021,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         {activeTab === "reminders" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-gray-900">Reminders ({reminders.length})</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Reminders ({reminders.length})
+              </h2>
               <Button
                 size="sm"
                 onClick={() => setShowCreateReminder(true)}
@@ -804,20 +1042,33 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       type="text"
                       placeholder="Reminder title"
                       value={reminderForm.title}
-                      onChange={(e) => setReminderForm({ ...reminderForm, title: e.target.value })}
+                      onChange={e =>
+                        setReminderForm({
+                          ...reminderForm,
+                          title: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                     />
                     <input
                       type="date"
                       value={reminderForm.dueDate}
-                      onChange={(e) => setReminderForm({ ...reminderForm, dueDate: e.target.value })}
+                      onChange={e =>
+                        setReminderForm({
+                          ...reminderForm,
+                          dueDate: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
                     />
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         onClick={() => {
-                          if (!reminderForm.title || !reminderForm.dueDate) { toast.error("Please fill in all fields"); return; }
+                          if (!reminderForm.title || !reminderForm.dueDate) {
+                            toast.error("Please fill in all fields");
+                            return;
+                          }
                           createReminderMutation.mutate({
                             leadId,
                             title: reminderForm.title,
@@ -831,7 +1082,10 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => { setShowCreateReminder(false); setReminderForm({ title: "", dueDate: "" }); }}
+                        onClick={() => {
+                          setShowCreateReminder(false);
+                          setReminderForm({ title: "", dueDate: "" });
+                        }}
                       >
                         Cancel
                       </Button>
@@ -843,17 +1097,27 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
 
             <div className="space-y-2">
               {reminders.map((reminder: any) => (
-                <Card key={reminder.id} className="border-0 shadow-sm hover:shadow-md transition-shadow">
+                <Card
+                  key={reminder.id}
+                  className="border-0 shadow-sm hover:shadow-md transition-shadow"
+                >
                   <CardContent className="pt-4 flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-1">
                       <input
                         type="checkbox"
                         checked={reminder.completed}
-                        onChange={(e) => updateReminderMutation.mutate({ id: reminder.id, completed: e.target.checked })}
+                        onChange={e =>
+                          updateReminderMutation.mutate({
+                            id: reminder.id,
+                            completed: e.target.checked,
+                          })
+                        }
                         className="w-5 h-5 rounded border-gray-300 text-red-600 focus:ring-red-600"
                       />
                       <div className="flex-1">
-                        <p className={`font-medium ${reminder.completed ? "line-through text-gray-400" : "text-gray-900"}`}>
+                        <p
+                          className={`font-medium ${reminder.completed ? "line-through text-gray-400" : "text-gray-900"}`}
+                        >
                           {reminder.title}
                         </p>
                       </div>
@@ -887,7 +1151,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
         {activeTab === "notes" && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-gray-900">Notes ({notes.length})</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                Notes ({notes.length})
+              </h2>
             </div>
 
             {!showCreateNote && (
@@ -908,7 +1174,7 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                     <textarea
                       placeholder="Write a note..."
                       value={noteContent}
-                      onChange={(e) => setNoteContent(e.target.value)}
+                      onChange={e => setNoteContent(e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"
                       rows={4}
                     />
@@ -916,8 +1182,14 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <Button
                         size="sm"
                         onClick={() => {
-                          if (!noteContent.trim()) { toast.error("Please enter a note"); return; }
-                          createNoteMutation.mutate({ leadId, content: noteContent });
+                          if (!noteContent.trim()) {
+                            toast.error("Please enter a note");
+                            return;
+                          }
+                          createNoteMutation.mutate({
+                            leadId,
+                            content: noteContent,
+                          });
                         }}
                         className="bg-red-600 hover:bg-red-700"
                       >
@@ -926,7 +1198,10 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => { setShowCreateNote(false); setNoteContent(""); }}
+                        onClick={() => {
+                          setShowCreateNote(false);
+                          setNoteContent("");
+                        }}
                       >
                         Cancel
                       </Button>
@@ -944,7 +1219,7 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <div className="space-y-3">
                         <textarea
                           value={editNoteContent}
-                          onChange={(e) => setEditNoteContent(e.target.value)}
+                          onChange={e => setEditNoteContent(e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"
                           rows={3}
                         />
@@ -952,8 +1227,14 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                           <Button
                             size="sm"
                             onClick={() => {
-                              if (!editNoteContent.trim()) { toast.error("Please enter a note"); return; }
-                              updateNoteMutation.mutate({ id: note.id, content: editNoteContent });
+                              if (!editNoteContent.trim()) {
+                                toast.error("Please enter a note");
+                                return;
+                              }
+                              updateNoteMutation.mutate({
+                                id: note.id,
+                                content: editNoteContent,
+                              });
                             }}
                             className="bg-red-600 hover:bg-red-700"
                           >
@@ -972,15 +1253,23 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                       <>
                         <div className="flex items-start justify-between mb-2">
                           <div>
-                            <p className="font-medium text-gray-900">{note.createdBy?.name || "Unknown"}</p>
-                            <p className="text-xs text-gray-600">{new Date(note.createdAt).toLocaleString()}</p>
+                            <p className="font-medium text-gray-900">
+                              {note.createdBy?.name || "Unknown"}
+                            </p>
+                            <p className="text-xs text-gray-600">
+                              {new Date(note.createdAt).toLocaleString()}
+                            </p>
                           </div>
-                          {(user?.id === note.createdById || user?.role === "admin") && (
+                          {(user?.id === note.createdById ||
+                            user?.role === "admin") && (
                             <div className="flex gap-2">
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={() => { setEditingNoteId(note.id); setEditNoteContent(note.content); }}
+                                onClick={() => {
+                                  setEditingNoteId(note.id);
+                                  setEditNoteContent(note.content);
+                                }}
                               >
                                 <Pencil className="h-4 w-4 text-blue-600" />
                               </Button>
@@ -998,7 +1287,9 @@ export default function LeadDetail({ params, leadId: leadIdProp, backPath }: { p
                             </div>
                           )}
                         </div>
-                        <p className="text-gray-700 whitespace-pre-wrap">{note.content}</p>
+                        <p className="text-gray-700 whitespace-pre-wrap">
+                          {note.content}
+                        </p>
                       </>
                     )}
                   </CardContent>

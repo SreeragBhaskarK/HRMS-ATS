@@ -63,11 +63,17 @@ const MODULES = [
 
 const PERMISSIONS = ["view", "create", "edit", "delete"] as const;
 
-type ModuleAccess = Record<string, { view: boolean; create: boolean; edit: boolean; delete: boolean }>;
+type ModuleAccess = Record<
+  string,
+  { view: boolean; create: boolean; edit: boolean; delete: boolean }
+>;
 
 function defaultModuleAccess(): ModuleAccess {
   return Object.fromEntries(
-    MODULES.map(m => [m.key, { view: false, create: false, edit: false, delete: false }])
+    MODULES.map(m => [
+      m.key,
+      { view: false, create: false, edit: false, delete: false },
+    ])
   );
 }
 
@@ -93,10 +99,25 @@ function parseModuleAccess(raw: string | null): ModuleAccess {
 
 function DataScopeBadge({ scope }: { scope: string }) {
   if (scope === "global")
-    return <Badge className="bg-green-100 text-green-700 gap-1"><Globe className="w-3 h-3" />Global</Badge>;
+    return (
+      <Badge className="bg-green-100 text-green-700 gap-1">
+        <Globe className="w-3 h-3" />
+        Global
+      </Badge>
+    );
   if (scope === "team")
-    return <Badge className="bg-green-100 text-green-700 gap-1"><Users className="w-3 h-3" />Team</Badge>;
-  return <Badge className="bg-gray-100 text-gray-700 gap-1"><User className="w-3 h-3" />Own Only</Badge>;
+    return (
+      <Badge className="bg-green-100 text-green-700 gap-1">
+        <Users className="w-3 h-3" />
+        Team
+      </Badge>
+    );
+  return (
+    <Badge className="bg-gray-100 text-gray-700 gap-1">
+      <User className="w-3 h-3" />
+      Own Only
+    </Badge>
+  );
 }
 
 // ─── Role Form Dialog ─────────────────────────────────────────────────────────
@@ -107,7 +128,14 @@ function RoleFormDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  initial?: { id: number; name: string; slug: string; description: string | null; dataScope: string; moduleAccess: string | null } | null;
+  initial?: {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    dataScope: string;
+    moduleAccess: string | null;
+  } | null;
 }) {
   const utils = trpc.useUtils();
   const isEdit = !!initial?.id;
@@ -128,7 +156,7 @@ function RoleFormDialog({
       utils.customRoles.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const updateMutation = trpc.customRoles.update.useMutation({
@@ -137,10 +165,13 @@ function RoleFormDialog({
       utils.customRoles.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
-  const togglePermission = (module: string, perm: typeof PERMISSIONS[number]) => {
+  const togglePermission = (
+    module: string,
+    perm: (typeof PERMISSIONS)[number]
+  ) => {
     setModuleAccess(prev => ({
       ...prev,
       [module]: { ...prev[module], [perm]: !prev[module]?.[perm] },
@@ -152,19 +183,36 @@ function RoleFormDialog({
     const allOn = PERMISSIONS.every(p => current?.[p]);
     setModuleAccess(prev => ({
       ...prev,
-      [module]: Object.fromEntries(PERMISSIONS.map(p => [p, !allOn])) as ModuleAccess[string],
+      [module]: Object.fromEntries(
+        PERMISSIONS.map(p => [p, !allOn])
+      ) as ModuleAccess[string],
     }));
   };
 
   const handleSubmit = () => {
     if (!name.trim()) return toast.error("Name is required");
     if (!slug.trim()) return toast.error("Slug is required");
-    if (!/^[a-z0-9-]+$/.test(slug)) return toast.error("Slug must be lowercase letters, numbers, and hyphens");
+    if (!/^[a-z0-9-]+$/.test(slug))
+      return toast.error(
+        "Slug must be lowercase letters, numbers, and hyphens"
+      );
 
     if (isEdit && initial?.id) {
-      updateMutation.mutate({ id: initial.id, name, description, dataScope, moduleAccess });
+      updateMutation.mutate({
+        id: initial.id,
+        name,
+        description,
+        dataScope,
+        moduleAccess,
+      });
     } else {
-      createMutation.mutate({ name, slug, description, dataScope, moduleAccess });
+      createMutation.mutate({
+        name,
+        slug,
+        description,
+        dataScope,
+        moduleAccess,
+      });
     }
   };
 
@@ -174,7 +222,9 @@ function RoleFormDialog({
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Role" : "Create Custom Role"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit Role" : "Create Custom Role"}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -185,7 +235,13 @@ function RoleFormDialog({
                 value={name}
                 onChange={e => {
                   setName(e.target.value);
-                  if (!isEdit) setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""));
+                  if (!isEdit)
+                    setSlug(
+                      e.target.value
+                        .toLowerCase()
+                        .replace(/\s+/g, "-")
+                        .replace(/[^a-z0-9-]/g, "")
+                    );
                 }}
                 placeholder="e.g. Senior Recruiter"
                 className="mt-1"
@@ -195,12 +251,20 @@ function RoleFormDialog({
               <Label>Slug *</Label>
               <Input
                 value={slug}
-                onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                onChange={e =>
+                  setSlug(
+                    e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                  )
+                }
                 placeholder="e.g. senior-recruiter"
                 className="mt-1"
                 disabled={isEdit}
               />
-              {isEdit && <p className="text-xs text-gray-400 mt-0.5">Slug cannot be changed after creation</p>}
+              {isEdit && (
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Slug cannot be changed after creation
+                </p>
+              )}
             </div>
           </div>
 
@@ -216,7 +280,10 @@ function RoleFormDialog({
 
           <div>
             <Label>Data Visibility Scope</Label>
-            <Select value={dataScope} onValueChange={v => setDataScope(v as typeof dataScope)}>
+            <Select
+              value={dataScope}
+              onValueChange={v => setDataScope(v as typeof dataScope)}
+            >
               <SelectTrigger className="mt-1">
                 <SelectValue />
               </SelectTrigger>
@@ -226,7 +293,9 @@ function RoleFormDialog({
                     <User className="w-4 h-4" />
                     <div>
                       <div className="font-medium">Own Data Only</div>
-                      <div className="text-xs text-gray-500">User sees only leads assigned to them</div>
+                      <div className="text-xs text-gray-500">
+                        User sees only leads assigned to them
+                      </div>
                     </div>
                   </div>
                 </SelectItem>
@@ -235,7 +304,9 @@ function RoleFormDialog({
                     <Users className="w-4 h-4" />
                     <div>
                       <div className="font-medium">Team Level</div>
-                      <div className="text-xs text-gray-500">User sees all data within their team(s)</div>
+                      <div className="text-xs text-gray-500">
+                        User sees all data within their team(s)
+                      </div>
                     </div>
                   </div>
                 </SelectItem>
@@ -244,7 +315,9 @@ function RoleFormDialog({
                     <Globe className="w-4 h-4" />
                     <div>
                       <div className="font-medium">Global Access</div>
-                      <div className="text-xs text-gray-500">User sees all data across all teams</div>
+                      <div className="text-xs text-gray-500">
+                        User sees all data across all teams
+                      </div>
                     </div>
                   </div>
                 </SelectItem>
@@ -261,18 +334,30 @@ function RoleFormDialog({
                   <TableRow className="bg-gray-50 dark:bg-gray-800">
                     <TableHead className="w-36">Module</TableHead>
                     {PERMISSIONS.map(p => (
-                      <TableHead key={p} className="text-center capitalize w-20">{p}</TableHead>
+                      <TableHead
+                        key={p}
+                        className="text-center capitalize w-20"
+                      >
+                        {p}
+                      </TableHead>
                     ))}
                     <TableHead className="text-center w-20">All</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {MODULES.map(m => {
-                    const access = moduleAccess[m.key] ?? { view: false, create: false, edit: false, delete: false };
+                    const access = moduleAccess[m.key] ?? {
+                      view: false,
+                      create: false,
+                      edit: false,
+                      delete: false,
+                    };
                     const allOn = PERMISSIONS.every(p => access[p]);
                     return (
                       <TableRow key={m.key}>
-                        <TableCell className="font-medium text-sm">{m.label}</TableCell>
+                        <TableCell className="font-medium text-sm">
+                          {m.label}
+                        </TableCell>
                         {PERMISSIONS.map(p => (
                           <TableCell key={p} className="text-center">
                             <button
@@ -284,7 +369,11 @@ function RoleFormDialog({
                                   : "text-gray-300 hover:text-gray-400"
                               }`}
                             >
-                              {access[p] ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5" />}
+                              {access[p] ? (
+                                <CheckSquare className="w-5 h-5" />
+                              ) : (
+                                <Square className="w-5 h-5" />
+                              )}
                             </button>
                           </TableCell>
                         ))}
@@ -293,10 +382,16 @@ function RoleFormDialog({
                             type="button"
                             onClick={() => toggleAllForModule(m.key)}
                             className={`w-5 h-5 rounded transition-colors ${
-                              allOn ? "text-green-600" : "text-gray-300 hover:text-gray-400"
+                              allOn
+                                ? "text-green-600"
+                                : "text-gray-300 hover:text-gray-400"
                             }`}
                           >
-                            {allOn ? <CheckSquare className="w-5 h-5" /> : <Square className="w-5 h-5" />}
+                            {allOn ? (
+                              <CheckSquare className="w-5 h-5" />
+                            ) : (
+                              <Square className="w-5 h-5" />
+                            )}
                           </button>
                         </TableCell>
                       </TableRow>
@@ -309,7 +404,9 @@ function RoleFormDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>
+            Cancel
+          </Button>
           <Button onClick={handleSubmit} disabled={isPending}>
             {isPending ? "Saving..." : isEdit ? "Save Changes" : "Create Role"}
           </Button>
@@ -328,7 +425,8 @@ function AssignRoleDialog({
   onClose: () => void;
 }) {
   const utils = trpc.useUtils();
-  const { data: usersWithRoles = [] } = trpc.customRoles.listUsersWithRoles.useQuery();
+  const { data: usersWithRoles = [] } =
+    trpc.customRoles.listUsersWithRoles.useQuery();
   const { data: roles = [] } = trpc.customRoles.list.useQuery();
 
   const assignMutation = trpc.customRoles.assignToUser.useMutation({
@@ -336,7 +434,7 @@ function AssignRoleDialog({
       toast.success("Role assigned");
       utils.customRoles.listUsersWithRoles.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   return (
@@ -347,7 +445,8 @@ function AssignRoleDialog({
         </DialogHeader>
         <div className="space-y-2">
           <p className="text-sm text-gray-500">
-            Assign a custom role to each user. Custom roles define data visibility scope and module permissions.
+            Assign a custom role to each user. Custom roles define data
+            visibility scope and module permissions.
           </p>
           <Table>
             <TableHeader>
@@ -367,7 +466,9 @@ function AssignRoleDialog({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize">{u.role}</Badge>
+                    <Badge variant="outline" className="capitalize">
+                      {u.role}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <Select
@@ -398,7 +499,9 @@ function AssignRoleDialog({
           </Table>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -410,7 +513,7 @@ export default function AdminRoles() {
   const utils = trpc.useUtils();
   const { data: roles = [], isLoading } = trpc.customRoles.list.useQuery();
   const [showForm, setShowForm] = useState(false);
-  const [editRole, setEditRole] = useState<typeof roles[0] | null>(null);
+  const [editRole, setEditRole] = useState<(typeof roles)[0] | null>(null);
   const [showAssign, setShowAssign] = useState(false);
 
   const deleteMutation = trpc.customRoles.delete.useMutation({
@@ -418,12 +521,15 @@ export default function AdminRoles() {
       toast.success("Role deleted");
       utils.customRoles.list.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const handleDelete = (id: number, name: string, isSystem: boolean) => {
     if (isSystem) return toast.error("System roles cannot be deleted");
-    if (!confirm(`Delete role "${name}"? This will unassign it from all users.`)) return;
+    if (
+      !confirm(`Delete role "${name}"? This will unassign it from all users.`)
+    )
+      return;
     deleteMutation.mutate({ id });
   };
 
@@ -437,7 +543,8 @@ export default function AdminRoles() {
               Custom Roles
             </h1>
             <p className="text-sm text-gray-500 mt-0.5">
-              Define roles with specific module permissions and data visibility scopes
+              Define roles with specific module permissions and data visibility
+              scopes
             </p>
           </div>
           <div className="flex gap-2">
@@ -455,9 +562,24 @@ export default function AdminRoles() {
         {/* Scope legend */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { scope: "own", icon: User, title: "Own Data Only", desc: "User sees only leads assigned to them" },
-            { scope: "team", icon: Users, title: "Team Level", desc: "User sees all data within their team(s)" },
-            { scope: "global", icon: Globe, title: "Global Access", desc: "User sees all data across all teams" },
+            {
+              scope: "own",
+              icon: User,
+              title: "Own Data Only",
+              desc: "User sees only leads assigned to them",
+            },
+            {
+              scope: "team",
+              icon: Users,
+              title: "Team Level",
+              desc: "User sees all data within their team(s)",
+            },
+            {
+              scope: "global",
+              icon: Globe,
+              title: "Global Access",
+              desc: "User sees all data across all teams",
+            },
           ].map(({ scope, icon: Icon, title, desc }) => (
             <Card key={scope} className="border-dashed">
               <CardContent className="pt-4 pb-3">
@@ -478,11 +600,15 @@ export default function AdminRoles() {
         {/* Roles Table */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">All Roles ({roles.length})</CardTitle>
+            <CardTitle className="text-base">
+              All Roles ({roles.length})
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-gray-400">Loading roles...</div>
+              <div className="p-8 text-center text-gray-400">
+                Loading roles...
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -498,8 +624,12 @@ export default function AdminRoles() {
                 <TableBody>
                   {roles.map(role => {
                     let access: ModuleAccess = {};
-                    try { access = JSON.parse(role.moduleAccess || "{}"); } catch {}
-                    const enabledModules = MODULES.filter(m => access[m.key]?.view).map(m => m.label);
+                    try {
+                      access = JSON.parse(role.moduleAccess || "{}");
+                    } catch {}
+                    const enabledModules = MODULES.filter(
+                      m => access[m.key]?.view
+                    ).map(m => m.label);
 
                     return (
                       <TableRow key={role.id}>
@@ -507,12 +637,16 @@ export default function AdminRoles() {
                           <div>
                             <div className="font-medium">{role.name}</div>
                             {role.description && (
-                              <div className="text-xs text-gray-400 truncate max-w-48">{role.description}</div>
+                              <div className="text-xs text-gray-400 truncate max-w-48">
+                                {role.description}
+                              </div>
                             )}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <code className="text-xs bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">{role.slug}</code>
+                          <code className="text-xs bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">
+                            {role.slug}
+                          </code>
                         </TableCell>
                         <TableCell>
                           <DataScopeBadge scope={role.dataScope} />
@@ -520,45 +654,78 @@ export default function AdminRoles() {
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {enabledModules.length === 0 ? (
-                              <span className="text-xs text-gray-400">No access</span>
+                              <span className="text-xs text-gray-400">
+                                No access
+                              </span>
                             ) : enabledModules.length > 4 ? (
                               <>
                                 {enabledModules.slice(0, 3).map(m => (
-                                  <Badge key={m} variant="secondary" className="text-xs">{m}</Badge>
+                                  <Badge
+                                    key={m}
+                                    variant="secondary"
+                                    className="text-xs"
+                                  >
+                                    {m}
+                                  </Badge>
                                 ))}
-                                <Badge variant="secondary" className="text-xs">+{enabledModules.length - 3} more</Badge>
+                                <Badge variant="secondary" className="text-xs">
+                                  +{enabledModules.length - 3} more
+                                </Badge>
                               </>
                             ) : (
                               enabledModules.map(m => (
-                                <Badge key={m} variant="secondary" className="text-xs">{m}</Badge>
+                                <Badge
+                                  key={m}
+                                  variant="secondary"
+                                  className="text-xs"
+                                >
+                                  {m}
+                                </Badge>
                               ))
                             )}
                           </div>
                         </TableCell>
                         <TableCell>
                           {role.isSystem ? (
-                            <Badge variant="outline" className="gap-1 text-amber-600 border-amber-300">
+                            <Badge
+                              variant="outline"
+                              className="gap-1 text-amber-600 border-amber-300"
+                            >
                               <Lock className="w-3 h-3" /> System
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-gray-500">Custom</Badge>
+                            <Badge variant="outline" className="text-gray-500">
+                              Custom
+                            </Badge>
                           )}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-7 w-7">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                              >
                                 <MoreVertical className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => setEditRole(role)}>
+                              <DropdownMenuItem
+                                onClick={() => setEditRole(role)}
+                              >
                                 <Edit className="w-4 h-4 mr-2" /> Edit
                               </DropdownMenuItem>
                               {!role.isSystem && (
                                 <DropdownMenuItem
                                   className="text-red-600"
-                                  onClick={() => handleDelete(role.id, role.name, role.isSystem)}
+                                  onClick={() =>
+                                    handleDelete(
+                                      role.id,
+                                      role.name,
+                                      role.isSystem
+                                    )
+                                  }
                                 >
                                   <Trash2 className="w-4 h-4 mr-2" /> Delete
                                 </DropdownMenuItem>
@@ -577,13 +744,24 @@ export default function AdminRoles() {
       </div>
 
       {showForm && (
-        <RoleFormDialog open={showForm} onClose={() => setShowForm(false)} initial={null} />
+        <RoleFormDialog
+          open={showForm}
+          onClose={() => setShowForm(false)}
+          initial={null}
+        />
       )}
       {editRole && (
-        <RoleFormDialog open={!!editRole} onClose={() => setEditRole(null)} initial={editRole} />
+        <RoleFormDialog
+          open={!!editRole}
+          onClose={() => setEditRole(null)}
+          initial={editRole}
+        />
       )}
       {showAssign && (
-        <AssignRoleDialog open={showAssign} onClose={() => setShowAssign(false)} />
+        <AssignRoleDialog
+          open={showAssign}
+          onClose={() => setShowAssign(false)}
+        />
       )}
     </CRMLayout>
   );

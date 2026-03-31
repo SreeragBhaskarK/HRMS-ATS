@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileText, Download } from "lucide-react";
@@ -40,27 +46,37 @@ export function PerformanceReportGenerator({
       return;
     }
 
-    const member = teamMembers.find((m) => m.id === selectedMemberId);
+    const member = teamMembers.find(m => m.id === selectedMemberId);
     if (!member) return;
 
-    const memberLeads = leads.filter((l) => l.assignedToId === selectedMemberId);
-    const filteredLeads = memberLeads.filter((l) => {
+    const memberLeads = leads.filter(l => l.assignedToId === selectedMemberId);
+    const filteredLeads = memberLeads.filter(l => {
       const leadDate = new Date(l.createdAt);
       if (startDate && leadDate < new Date(startDate)) return false;
       if (endDate && leadDate > new Date(endDate)) return false;
       return true;
     });
 
-    const conversions = filteredLeads.filter((l) => l.status === "won").length;
-    const totalValue = filteredLeads.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
-    const avgDealSize = filteredLeads.length > 0 ? totalValue / filteredLeads.length : 0;
-    const conversionRate = filteredLeads.length > 0 ? (conversions / filteredLeads.length) * 100 : 0;
+    const conversions = filteredLeads.filter(l => l.status === "won").length;
+    const totalValue = filteredLeads.reduce(
+      (sum, l) => sum + (parseFloat(l.value) || 0),
+      0
+    );
+    const avgDealSize =
+      filteredLeads.length > 0 ? totalValue / filteredLeads.length : 0;
+    const conversionRate =
+      filteredLeads.length > 0 ? (conversions / filteredLeads.length) * 100 : 0;
 
     // Calculate team averages for comparison
-    const teamConversions = leads.filter((l) => l.status === "won").length;
-    const teamTotalValue = leads.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
-    const teamAvgDealSize = leads.length > 0 ? teamTotalValue / leads.length : 0;
-    const teamConversionRate = leads.length > 0 ? (teamConversions / leads.length) * 100 : 0;
+    const teamConversions = leads.filter(l => l.status === "won").length;
+    const teamTotalValue = leads.reduce(
+      (sum, l) => sum + (parseFloat(l.value) || 0),
+      0
+    );
+    const teamAvgDealSize =
+      leads.length > 0 ? teamTotalValue / leads.length : 0;
+    const teamConversionRate =
+      leads.length > 0 ? (teamConversions / leads.length) * 100 : 0;
 
     // Generate HTML report
     const reportHTML = `
@@ -119,7 +135,7 @@ export function PerformanceReportGenerator({
             </div>
             <div class="metric-box">
               <div class="metric-label">Lost Deals</div>
-              <div class="metric-value">${filteredLeads.filter((l) => l.status === "lost").length}</div>
+              <div class="metric-value">${filteredLeads.filter(l => l.status === "lost").length}</div>
             </div>
           </div>
         </div>
@@ -138,7 +154,7 @@ export function PerformanceReportGenerator({
             </div>
             <div class="comparison-row">
               <span>Performance Index:</span>
-              <strong>${(conversionRate / (teamConversionRate || 1) * 100).toFixed(0)}% of team average</strong>
+              <strong>${((conversionRate / (teamConversionRate || 1)) * 100).toFixed(0)}% of team average</strong>
             </div>
           </div>
         </div>
@@ -175,18 +191,26 @@ export function PerformanceReportGenerator({
           <FileText className="h-5 w-5" />
           Generate Performance Report
         </CardTitle>
-        <CardDescription>Create personalized performance reports for team members</CardDescription>
+        <CardDescription>
+          Create personalized performance reports for team members
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <label className="text-sm font-medium mb-2 block">Select Team Member</label>
+          <label className="text-sm font-medium mb-2 block">
+            Select Team Member
+          </label>
           <select
             value={selectedMemberId || ""}
-            onChange={(e) => setSelectedMemberId(e.target.value ? parseInt(e.target.value) : null)}
+            onChange={e =>
+              setSelectedMemberId(
+                e.target.value ? parseInt(e.target.value) : null
+              )
+            }
             className="w-full px-3 py-2 border rounded-md"
           >
             <option value="">Choose a team member...</option>
-            {teamMembers.map((member) => (
+            {teamMembers.map(member => (
               <option key={member.id} value={member.id}>
                 {member.name} ({member.role})
               </option>
@@ -196,19 +220,23 @@ export function PerformanceReportGenerator({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium mb-2 block">Start Date (Optional)</label>
+            <label className="text-sm font-medium mb-2 block">
+              Start Date (Optional)
+            </label>
             <Input
               type="date"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={e => setStartDate(e.target.value)}
             />
           </div>
           <div>
-            <label className="text-sm font-medium mb-2 block">End Date (Optional)</label>
+            <label className="text-sm font-medium mb-2 block">
+              End Date (Optional)
+            </label>
             <Input
               type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={e => setEndDate(e.target.value)}
             />
           </div>
         </div>
@@ -219,7 +247,8 @@ export function PerformanceReportGenerator({
         </Button>
 
         <p className="text-xs text-gray-600">
-          Reports include key metrics, conversion rates, deal statistics, and team comparison analysis.
+          Reports include key metrics, conversion rates, deal statistics, and
+          team comparison analysis.
         </p>
       </CardContent>
     </Card>

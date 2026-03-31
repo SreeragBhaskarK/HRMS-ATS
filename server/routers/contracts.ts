@@ -10,7 +10,12 @@ import {
   type ContractAuditLog,
 } from "../../drizzle/schema";
 import { eq, desc, and } from "drizzle-orm";
-import { adminProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import {
+  adminProcedure,
+  protectedProcedure,
+  publicProcedure,
+  router,
+} from "../_core/trpc";
 import { randomBytes } from "crypto";
 import { notifyOwner } from "../_core/notification";
 import { storagePut } from "../storage";
@@ -19,25 +24,42 @@ import { storagePut } from "../storage";
 function extractIp(req: any): string {
   const forwarded = req.headers?.["x-forwarded-for"];
   if (forwarded) {
-    const first = (typeof forwarded === "string" ? forwarded : forwarded[0]).split(",")[0].trim();
+    const first = (typeof forwarded === "string" ? forwarded : forwarded[0])
+      .split(",")[0]
+      .trim();
     if (first) return first;
   }
   return req.ip || req.socket?.remoteAddress || "0.0.0.0";
 }
 
-async function lookupGeo(ip: string): Promise<{ country: string; city: string; location: string }> {
+async function lookupGeo(
+  ip: string
+): Promise<{ country: string; city: string; location: string }> {
   try {
     // Skip geo lookup for private/loopback IPs
-    if (ip === "0.0.0.0" || ip.startsWith("127.") || ip.startsWith("::") || ip.startsWith("10.") || ip.startsWith("192.168.")) {
+    if (
+      ip === "0.0.0.0" ||
+      ip.startsWith("127.") ||
+      ip.startsWith("::") ||
+      ip.startsWith("10.") ||
+      ip.startsWith("192.168.")
+    ) {
       return { country: "Local", city: "Local", location: "Local Network" };
     }
-    const res = await fetch(`http://ip-api.com/json/${ip}?fields=country,city,status`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(
+      `http://ip-api.com/json/${ip}?fields=country,city,status`,
+      { signal: AbortSignal.timeout(3000) }
+    );
     if (!res.ok) throw new Error("geo lookup failed");
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     if (data.status === "success") {
       const city = data.city || "";
       const country = data.country || "";
-      return { country, city, location: [city, country].filter(Boolean).join(", ") || ip };
+      return {
+        country,
+        city,
+        location: [city, country].filter(Boolean).join(", ") || ip,
+      };
     }
   } catch {
     // Fail silently — geo is optional
@@ -46,7 +68,11 @@ async function lookupGeo(ip: string): Promise<{ country: string; city: string; l
 }
 
 // ─── PDF Certificate Generator ────────────────────────────────────────────────
-async function generateCertificatePdf(contract: Contract, leadName: string, signerName: string): Promise<Buffer> {
+async function generateCertificatePdf(
+  contract: Contract,
+  leadName: string,
+  signerName: string
+): Promise<Buffer> {
   const PDFDocument = (await import("pdfkit")).default;
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 60 });
@@ -56,14 +82,26 @@ async function generateCertificatePdf(contract: Contract, leadName: string, sign
     doc.on("error", reject);
 
     // Header
-    doc.fontSize(22).font("Helvetica-Bold").text("CONTRACT SIGNING CERTIFICATE", { align: "center" });
+    doc
+      .fontSize(22)
+      .font("Helvetica-Bold")
+      .text("CONTRACT SIGNING CERTIFICATE", { align: "center" });
     doc.moveDown(0.5);
-    doc.fontSize(11).font("Helvetica").fillColor("#555").text("Legal proof of electronic signature", { align: "center" });
+    doc
+      .fontSize(11)
+      .font("Helvetica")
+      .fillColor("#555")
+      .text("Legal proof of electronic signature", { align: "center" });
     doc.fillColor("#000");
     doc.moveDown(1);
 
     // Divider
-    doc.moveTo(60, doc.y).lineTo(535, doc.y).strokeColor("#333").lineWidth(1).stroke();
+    doc
+      .moveTo(60, doc.y)
+      .lineTo(535, doc.y)
+      .strokeColor("#333")
+      .lineWidth(1)
+      .stroke();
     doc.moveDown(1);
 
     // Contract info
@@ -103,9 +141,16 @@ async function generateCertificatePdf(contract: Contract, leadName: string, sign
     const colX = [60, 160, 290, 410];
     const headers = ["Event", "Timestamp (UTC)", "IP Address", "Location"];
     doc.fontSize(10).font("Helvetica-Bold");
-    headers.forEach((h, i) => doc.text(h, colX[i], doc.y, { width: 120, continued: i < 3 }));
+    headers.forEach((h, i) =>
+      doc.text(h, colX[i], doc.y, { width: 120, continued: i < 3 })
+    );
     doc.moveDown(0.3);
-    doc.moveTo(60, doc.y).lineTo(535, doc.y).strokeColor("#aaa").lineWidth(0.5).stroke();
+    doc
+      .moveTo(60, doc.y)
+      .lineTo(535, doc.y)
+      .strokeColor("#aaa")
+      .lineWidth(0.5)
+      .stroke();
     doc.moveDown(0.3);
 
     doc.font("Helvetica").fontSize(9);
@@ -119,7 +164,12 @@ async function generateCertificatePdf(contract: Contract, leadName: string, sign
     }
 
     doc.moveDown(1);
-    doc.moveTo(60, doc.y).lineTo(535, doc.y).strokeColor("#333").lineWidth(1).stroke();
+    doc
+      .moveTo(60, doc.y)
+      .lineTo(535, doc.y)
+      .strokeColor("#333")
+      .lineWidth(1)
+      .stroke();
     doc.moveDown(1);
 
     // Signature
@@ -127,15 +177,23 @@ async function generateCertificatePdf(contract: Contract, leadName: string, sign
     doc.moveDown(0.4);
     doc.fontSize(11).font("Helvetica");
     doc.text(`Signed by:     ${signerName}`);
-    doc.text(`Signed at:     ${contract.signedAt ? new Date(contract.signedAt).toUTCString() : "—"}`);
+    doc.text(
+      `Signed at:     ${contract.signedAt ? new Date(contract.signedAt).toUTCString() : "—"}`
+    );
     doc.text(`IP Address:    ${contract.signedIp || "—"}`);
     doc.text(`Location:      ${contract.signedLocation || "—"}`);
 
-    if (contract.signatureData && contract.signatureData.startsWith("data:image")) {
+    if (
+      contract.signatureData &&
+      contract.signatureData.startsWith("data:image")
+    ) {
       doc.moveDown(0.5);
       doc.text("Signature Image:");
       doc.moveDown(0.3);
-      const imgData = Buffer.from(contract.signatureData.split(",")[1], "base64");
+      const imgData = Buffer.from(
+        contract.signatureData.split(",")[1],
+        "base64"
+      );
       try {
         doc.image(imgData, { width: 200, height: 80 });
       } catch {
@@ -144,10 +202,13 @@ async function generateCertificatePdf(contract: Contract, leadName: string, sign
     }
 
     doc.moveDown(2);
-    doc.fontSize(9).fillColor("#888").text(
-      "This certificate was automatically generated by the CRM system and serves as legal proof of electronic contract signing.",
-      { align: "center" }
-    );
+    doc
+      .fontSize(9)
+      .fillColor("#888")
+      .text(
+        "This certificate was automatically generated by the CRM system and serves as legal proof of electronic contract signing.",
+        { align: "center" }
+      );
 
     doc.end();
   });
@@ -160,7 +221,11 @@ export const contractsRouter = router({
     .input(z.object({ leadId: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       const rows = await db
         .select()
         .from(contracts)
@@ -174,8 +239,15 @@ export const contractsRouter = router({
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, input.id));
       if (!contract) throw new TRPCError({ code: "NOT_FOUND" });
       const auditLogs = await db
         .select()
@@ -187,14 +259,20 @@ export const contractsRouter = router({
 
   // Create draft contract
   create: protectedProcedure
-    .input(z.object({
-      leadId: z.number(),
-      title: z.string().min(1),
-      content: z.string().min(1),
-    }))
+    .input(
+      z.object({
+        leadId: z.number(),
+        title: z.string().min(1),
+        content: z.string().min(1),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       const ip = extractIp(ctx.req);
       const [result] = await db.insert(contracts).values({
         leadId: input.leadId,
@@ -217,18 +295,32 @@ export const contractsRouter = router({
 
   // Update draft contract
   update: protectedProcedure
-    .input(z.object({
-      id: z.number(),
-      title: z.string().min(1).optional(),
-      content: z.string().min(1).optional(),
-    }))
+    .input(
+      z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        content: z.string().min(1).optional(),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [existing] = await db.select().from(contracts).where(eq(contracts.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [existing] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, input.id));
       if (!existing) throw new TRPCError({ code: "NOT_FOUND" });
-      if (existing.status !== "draft") throw new TRPCError({ code: "BAD_REQUEST", message: "Only draft contracts can be edited" });
-      await db.update(contracts)
+      if (existing.status !== "draft")
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Only draft contracts can be edited",
+        });
+      await db
+        .update(contracts)
         .set({
           ...(input.title ? { title: input.title } : {}),
           ...(input.content ? { content: input.content } : {}),
@@ -242,23 +334,37 @@ export const contractsRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, input.id));
       if (!contract) throw new TRPCError({ code: "NOT_FOUND" });
-      if (contract.status === "signed") throw new TRPCError({ code: "BAD_REQUEST", message: "Contract already signed" });
+      if (contract.status === "signed")
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Contract already signed",
+        });
 
       const ip = extractIp(ctx.req);
       const token = randomBytes(32).toString("hex");
       const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
-      await db.update(contracts).set({
-        status: "sent",
-        signingToken: token,
-        tokenExpiresAt: expiresAt,
-        sentAt: new Date(),
-        sentBy: ctx.user.id,
-        sentIp: ip,
-      }).where(eq(contracts.id, input.id));
+      await db
+        .update(contracts)
+        .set({
+          status: "sent",
+          signingToken: token,
+          tokenExpiresAt: expiresAt,
+          sentAt: new Date(),
+          sentBy: ctx.user.id,
+          sentIp: ip,
+        })
+        .where(eq(contracts.id, input.id));
 
       // Audit log
       await db.insert(contractAuditLogs).values({
@@ -284,11 +390,28 @@ export const contractsRouter = router({
     .input(z.object({ token: z.string() }))
     .query(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.signingToken, input.token));
-      if (!contract) throw new TRPCError({ code: "NOT_FOUND", message: "Contract not found or link expired" });
-      if (contract.tokenExpiresAt && new Date(contract.tokenExpiresAt) < new Date()) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Signing link has expired" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.signingToken, input.token));
+      if (!contract)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Contract not found or link expired",
+        });
+      if (
+        contract.tokenExpiresAt &&
+        new Date(contract.tokenExpiresAt) < new Date()
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Signing link has expired",
+        });
       }
       if (contract.status === "signed") {
         return { contract, alreadySigned: true };
@@ -301,8 +424,15 @@ export const contractsRouter = router({
     .input(z.object({ token: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.signingToken, input.token));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.signingToken, input.token));
       if (!contract) throw new TRPCError({ code: "NOT_FOUND" });
       if (contract.status === "signed") return { success: true }; // already signed, no-op
 
@@ -312,13 +442,16 @@ export const contractsRouter = router({
 
       // Only record first view
       if (!contract.viewedAt) {
-        await db.update(contracts).set({
-          status: "viewed",
-          viewedAt: new Date(),
-          viewedIp: ip,
-          viewedUserAgent: ua,
-          viewedLocation: geo.location,
-        }).where(eq(contracts.id, contract.id));
+        await db
+          .update(contracts)
+          .set({
+            status: "viewed",
+            viewedAt: new Date(),
+            viewedIp: ip,
+            viewedUserAgent: ua,
+            viewedLocation: geo.location,
+          })
+          .where(eq(contracts.id, contract.id));
       }
 
       // Always log
@@ -344,42 +477,68 @@ export const contractsRouter = router({
 
   // Sign contract
   sign: publicProcedure
-    .input(z.object({
-      token: z.string(),
-      signatureData: z.string().min(1), // base64 image
-      signerName: z.string().min(1),
-    }))
+    .input(
+      z.object({
+        token: z.string(),
+        signatureData: z.string().min(1), // base64 image
+        signerName: z.string().min(1),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.signingToken, input.token));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.signingToken, input.token));
       if (!contract) throw new TRPCError({ code: "NOT_FOUND" });
-      if (contract.status === "signed") throw new TRPCError({ code: "BAD_REQUEST", message: "Already signed" });
-      if (contract.tokenExpiresAt && new Date(contract.tokenExpiresAt) < new Date()) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Signing link has expired" });
+      if (contract.status === "signed")
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Already signed" });
+      if (
+        contract.tokenExpiresAt &&
+        new Date(contract.tokenExpiresAt) < new Date()
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Signing link has expired",
+        });
       }
 
       const ip = extractIp(ctx.req);
       if (!ip || ip === "0.0.0.0") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "IP address could not be captured. Signing blocked for compliance." });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "IP address could not be captured. Signing blocked for compliance.",
+        });
       }
 
       const geo = await lookupGeo(ip);
       const ua = ctx.req.headers?.["user-agent"] || "";
 
       // Get lead name for certificate
-      const [lead] = await db.select({ name: leads.name }).from(leads).where(eq(leads.id, contract.leadId));
+      const [lead] = await db
+        .select({ name: leads.name })
+        .from(leads)
+        .where(eq(leads.id, contract.leadId));
       const leadName = lead?.name || "Unknown";
 
       // Update contract
-      await db.update(contracts).set({
-        status: "signed",
-        signedAt: new Date(),
-        signedIp: ip,
-        signedUserAgent: ua,
-        signedLocation: geo.location,
-        signatureData: input.signatureData,
-      }).where(eq(contracts.id, contract.id));
+      await db
+        .update(contracts)
+        .set({
+          status: "signed",
+          signedAt: new Date(),
+          signedIp: ip,
+          signedUserAgent: ua,
+          signedLocation: geo.location,
+          signatureData: input.signatureData,
+        })
+        .where(eq(contracts.id, contract.id));
 
       // Audit log
       await db.insert(contractAuditLogs).values({
@@ -396,11 +555,21 @@ export const contractsRouter = router({
       // Generate PDF certificate
       try {
         // Fetch updated contract with all fields
-        const [signedContract] = await db.select().from(contracts).where(eq(contracts.id, contract.id));
-        const pdfBuffer = await generateCertificatePdf(signedContract, leadName, input.signerName);
+        const [signedContract] = await db
+          .select()
+          .from(contracts)
+          .where(eq(contracts.id, contract.id));
+        const pdfBuffer = await generateCertificatePdf(
+          signedContract,
+          leadName,
+          input.signerName
+        );
         const fileKey = `contracts/certificate-${contract.id}-${Date.now()}.pdf`;
         const { url } = await storagePut(fileKey, pdfBuffer, "application/pdf");
-        await db.update(contracts).set({ certificateUrl: url }).where(eq(contracts.id, contract.id));
+        await db
+          .update(contracts)
+          .set({ certificateUrl: url })
+          .where(eq(contracts.id, contract.id));
       } catch (err) {
         console.error("[Contract] PDF generation failed:", err);
         // Don't block signing if PDF fails
@@ -420,7 +589,11 @@ export const contractsRouter = router({
     .input(z.object({ contractId: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       const logs = await db
         .select()
         .from(contractAuditLogs)
@@ -434,10 +607,21 @@ export const contractsRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [contract] = await db.select().from(contracts).where(eq(contracts.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [contract] = await db
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, input.id));
       if (!contract) throw new TRPCError({ code: "NOT_FOUND" });
-      if (contract.status === "signed") throw new TRPCError({ code: "BAD_REQUEST", message: "Signed contracts cannot be deleted" });
+      if (contract.status === "signed")
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Signed contracts cannot be deleted",
+        });
       await db.delete(contracts).where(eq(contracts.id, input.id));
       return { success: true };
     }),
@@ -450,7 +634,11 @@ export const contractTemplatesRouter = router({
   // List all templates (without content for performance)
   list: protectedProcedure.query(async () => {
     const db = await getDb();
-    if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+    if (!db)
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Database unavailable",
+      });
     return db
       .select({
         id: contractTemplates.id,
@@ -470,22 +658,35 @@ export const contractTemplatesRouter = router({
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      const [tpl] = await db.select().from(contractTemplates).where(eq(contractTemplates.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      const [tpl] = await db
+        .select()
+        .from(contractTemplates)
+        .where(eq(contractTemplates.id, input.id));
       if (!tpl) throw new TRPCError({ code: "NOT_FOUND" });
       return tpl;
     }),
 
   // Create template (admin only)
   create: adminProcedure
-    .input(z.object({
-      title: z.string().min(1),
-      description: z.string().optional(),
-      content: z.string().min(1),
-    }))
+    .input(
+      z.object({
+        title: z.string().min(1),
+        description: z.string().optional(),
+        content: z.string().min(1),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       const [result] = await db.insert(contractTemplates).values({
         title: input.title,
         description: input.description ?? null,
@@ -497,20 +698,30 @@ export const contractTemplatesRouter = router({
 
   // Update template (admin only)
   update: adminProcedure
-    .input(z.object({
-      id: z.number(),
-      title: z.string().min(1).optional(),
-      description: z.string().optional(),
-      content: z.string().min(1).optional(),
-    }))
+    .input(
+      z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        description: z.string().optional(),
+        content: z.string().min(1).optional(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       const updates: Record<string, unknown> = {};
       if (input.title !== undefined) updates.title = input.title;
-      if (input.description !== undefined) updates.description = input.description;
+      if (input.description !== undefined)
+        updates.description = input.description;
       if (input.content !== undefined) updates.content = input.content;
-      await db.update(contractTemplates).set(updates).where(eq(contractTemplates.id, input.id));
+      await db
+        .update(contractTemplates)
+        .set(updates)
+        .where(eq(contractTemplates.id, input.id));
       return { success: true };
     }),
 
@@ -519,8 +730,14 @@ export const contractTemplatesRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      await db.delete(contractTemplates).where(eq(contractTemplates.id, input.id));
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      await db
+        .delete(contractTemplates)
+        .where(eq(contractTemplates.id, input.id));
       return { success: true };
     }),
 
@@ -529,7 +746,11 @@ export const contractTemplatesRouter = router({
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
       // Use raw SQL increment to avoid race conditions
       await db.execute(
         `UPDATE contract_templates SET usageCount = usageCount + 1 WHERE id = ${input.id}`

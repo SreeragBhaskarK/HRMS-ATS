@@ -17,7 +17,9 @@ describe("Lead to Customer Conversion", () => {
       value: "5000",
       priority: "high",
     });
-    testLeadId = Array.isArray(leadResult) ? (leadResult[0] as any).insertId : 0;
+    testLeadId = Array.isArray(leadResult)
+      ? (leadResult[0] as any).insertId
+      : 0;
   });
 
   afterAll(async () => {
@@ -71,7 +73,7 @@ describe("Lead to Customer Conversion", () => {
 
   it("should verify customer was created with correct data", async () => {
     const customers = await getCustomers({});
-    const newCustomer = customers.find((c) => c.id === testCustomerId);
+    const newCustomer = customers.find(c => c.id === testCustomerId);
 
     expect(newCustomer).toBeDefined();
     expect(newCustomer?.name).toBe("John Doe");
@@ -82,7 +84,7 @@ describe("Lead to Customer Conversion", () => {
 
   it("should preserve lead information in customer record", async () => {
     const customers = await getCustomers({});
-    const customer = customers.find((c) => c.id === testCustomerId);
+    const customer = customers.find(c => c.id === testCustomerId);
 
     expect(customer?.phone).toBe("+1234567890");
     expect(customer?.email).toBe("john@example.com");
@@ -117,7 +119,7 @@ describe("Lead to Customer Conversion", () => {
     expect(customerId).toBeGreaterThan(0);
 
     const customers = await getCustomers({});
-    const newCustomer = customers.find((c) => c.id === customerId);
+    const newCustomer = customers.find(c => c.id === customerId);
     expect(newCustomer?.name).toBe("Jane Smith");
   });
 

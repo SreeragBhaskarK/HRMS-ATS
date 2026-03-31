@@ -13,7 +13,14 @@ import * as XLSX from "xlsx";
 import JSZip from "jszip";
 import { nanoid } from "nanoid";
 import { getDb } from "./db";
-import { leads, leadAssignments, leadNotes, leadAttachments, users, leadStages } from "../drizzle/schema";
+import {
+  leads,
+  leadAssignments,
+  leadNotes,
+  leadAttachments,
+  users,
+  leadStages,
+} from "../drizzle/schema";
 import { eq, or } from "drizzle-orm";
 import { storagePut } from "./storage";
 import { notifyOwner } from "./_core/notification";
@@ -67,7 +74,10 @@ interface ImportResult {
   error?: string;
 }
 
-function parseFileToRows(buffer: Buffer, mimetype: string): Record<string, string>[] {
+function parseFileToRows(
+  buffer: Buffer,
+  mimetype: string
+): Record<string, string>[] {
   let workbook: XLSX.WorkBook;
   if (mimetype === "text/csv" || mimetype === "application/csv") {
     workbook = XLSX.read(buffer, { type: "buffer", raw: false });
@@ -83,8 +93,12 @@ function parseFileToRows(buffer: Buffer, mimetype: string): Record<string, strin
   return rows;
 }
 
-function mapRow(raw: Record<string, string>, mapping: ColumnMapping): ImportRow & { rawData: Record<string, string> } {
-  const get = (col?: string) => (col && raw[col] !== undefined ? String(raw[col]).trim() : undefined);
+function mapRow(
+  raw: Record<string, string>,
+  mapping: ColumnMapping
+): ImportRow & { rawData: Record<string, string> } {
+  const get = (col?: string) =>
+    col && raw[col] !== undefined ? String(raw[col]).trim() : undefined;
   return {
     rowIndex: 0,
     rawData: raw,
@@ -132,7 +146,9 @@ export function registerLeadImportRoute(app: Express) {
           return res.status(401).json({ error: "Unauthorized" });
         }
         if (!currentUser || !["admin", "staff"].includes(currentUser.role)) {
-          return res.status(403).json({ error: "Forbidden: admin or staff only" });
+          return res
+            .status(403)
+            .json({ error: "Forbidden: admin or staff only" });
         }
 
         const files = req.files as Record<string, Express.Multer.File[]>;
@@ -151,18 +167,23 @@ export function registerLeadImportRoute(app: Express) {
           return res.status(400).json({ error: "Invalid column mapping JSON" });
         }
 
-        const duplicateAction: "skip" | "update" | "create" = req.body?.duplicateAction ?? "skip";
+        const duplicateAction: "skip" | "update" | "create" =
+          req.body?.duplicateAction ?? "skip";
 
         // ── Parse CSV/XLSX ────────────────────────────────────────────────────
         let rawRows: Record<string, string>[];
         try {
           rawRows = parseFileToRows(csvFile.buffer, csvFile.mimetype);
         } catch (e: any) {
-          return res.status(400).json({ error: `Failed to parse file: ${e.message}` });
+          return res
+            .status(400)
+            .json({ error: `Failed to parse file: ${e.message}` });
         }
 
         if (rawRows.length === 0) {
-          return res.status(400).json({ error: "File is empty or has no data rows" });
+          return res
+            .status(400)
+            .json({ error: "File is empty or has no data rows" });
         }
 
         // ── Parse ZIP ─────────────────────────────────────────────────────────
@@ -180,7 +201,9 @@ export function registerLeadImportRoute(app: Express) {
               }
             }
           } catch (e: any) {
-            return res.status(400).json({ error: `Failed to parse ZIP: ${e.message}` });
+            return res
+              .status(400)
+              .json({ error: `Failed to parse ZIP: ${e.message}` });
           }
         }
 
@@ -190,13 +213,18 @@ export function registerLeadImportRoute(app: Express) {
           return res.status(500).json({ error: "Database unavailable" });
         }
 
-        const allStages = await db.select().from(leadStages).orderBy(leadStages.position);
+        const allStages = await db
+          .select()
+          .from(leadStages)
+          .orderBy(leadStages.position);
         const stageMap = new Map<string, number>();
         for (const s of allStages) {
           stageMap.set(s.name.toLowerCase(), s.id);
         }
 
-        const allUsers = await db.select({ id: users.id, email: users.email, name: users.name }).from(users);
+        const allUsers = await db
+          .select({ id: users.id, email: users.email, name: users.name })
+          .from(users);
         const userByEmail = new Map<string, number>();
         for (const u of allUsers) {
           if (u.email) userByEmail.set(u.email.toLowerCase(), u.id);
@@ -215,12 +243,23 @@ export function registerLeadImportRoute(app: Express) {
 
           // Validation
           if (!row.name || row.name.trim() === "") {
-            results.push({ rowIndex: row.rowIndex, status: "failed", name: row.name || "(empty)", error: "Name is required" });
+            results.push({
+              rowIndex: row.rowIndex,
+              status: "failed",
+              name: row.name || "(empty)",
+              error: "Name is required",
+            });
             failedCount++;
             continue;
           }
           if (row.email && !validateEmail(row.email)) {
-            results.push({ rowIndex: row.rowIndex, status: "failed", name: row.name, email: row.email, error: "Invalid email format" });
+            results.push({
+              rowIndex: row.rowIndex,
+              status: "failed",
+              name: row.name,
+              email: row.email,
+              error: "Invalid email format",
+            });
             failedCount++;
             continue;
           }
@@ -231,53 +270,72 @@ export function registerLeadImportRoute(app: Express) {
             const conditions = [];
             if (row.email) conditions.push(eq(leads.email, row.email));
             if (row.phone) conditions.push(eq(leads.phone, row.phone));
-            const existing = await db.select({ id: leads.id }).from(leads).where(or(...conditions)).limit(1);
+            const existing = await db
+              .select({ id: leads.id })
+              .from(leads)
+              .where(or(...conditions))
+              .limit(1);
             if (existing.length > 0) {
               existingLeadId = existing[0].id;
             }
           }
 
           if (existingLeadId && duplicateAction === "skip") {
-            results.push({ rowIndex: row.rowIndex, status: "skipped", name: row.name, email: row.email, error: "Duplicate (email/phone match)" });
+            results.push({
+              rowIndex: row.rowIndex,
+              status: "skipped",
+              name: row.name,
+              email: row.email,
+              error: "Duplicate (email/phone match)",
+            });
             skippedCount++;
             continue;
           }
 
           // Resolve stage
-          const stageId = row.stage ? (stageMap.get(row.stage.toLowerCase()) ?? undefined) : undefined;
+          const stageId = row.stage
+            ? (stageMap.get(row.stage.toLowerCase()) ?? undefined)
+            : undefined;
 
           // Resolve status
           const validStatuses = ["open", "won", "lost"];
-          const status = row.status && validStatuses.includes(row.status.toLowerCase())
-            ? (row.status.toLowerCase() as "open" | "won" | "lost")
-            : "open";
+          const status =
+            row.status && validStatuses.includes(row.status.toLowerCase())
+              ? (row.status.toLowerCase() as "open" | "won" | "lost")
+              : "open";
 
           // Resolve priority
           const validPriorities = ["low", "medium", "high"];
-          const priority = row.priority && validPriorities.includes(row.priority.toLowerCase())
-            ? (row.priority.toLowerCase() as "low" | "medium" | "high")
-            : "medium";
+          const priority =
+            row.priority && validPriorities.includes(row.priority.toLowerCase())
+              ? (row.priority.toLowerCase() as "low" | "medium" | "high")
+              : "medium";
 
           // Resolve value
-          const value = row.value ? (parseFloat(row.value.replace(/[^0-9.]/g, "")) || undefined) : undefined;
+          const value = row.value
+            ? parseFloat(row.value.replace(/[^0-9.]/g, "")) || undefined
+            : undefined;
 
           try {
             let leadId: number;
 
             if (existingLeadId && duplicateAction === "update") {
               // Update existing lead
-              await db.update(leads).set({
-                name: row.name,
-                email: row.email ?? null,
-                phone: row.phone ?? null,
-                company: row.company ?? null,
-                source: row.source ?? null,
-                stageId: stageId ?? null,
-                status,
-                priority,
-                value: value?.toString() ?? null,
-                notes: row.notes ?? null,
-              }).where(eq(leads.id, existingLeadId));
+              await db
+                .update(leads)
+                .set({
+                  name: row.name,
+                  email: row.email ?? null,
+                  phone: row.phone ?? null,
+                  company: row.company ?? null,
+                  source: row.source ?? null,
+                  stageId: stageId ?? null,
+                  status,
+                  priority,
+                  value: value?.toString() ?? null,
+                  notes: row.notes ?? null,
+                })
+                .where(eq(leads.id, existingLeadId));
               leadId = existingLeadId;
             } else {
               // Create new lead
@@ -294,21 +352,29 @@ export function registerLeadImportRoute(app: Express) {
                 value: value?.toString() ?? null,
                 notes: row.notes ?? null,
               });
-              leadId = (insertResult as any).insertId ?? (insertResult as any)[0]?.insertId;
+              leadId =
+                (insertResult as any).insertId ??
+                (insertResult as any)[0]?.insertId;
             }
 
             // Multi-assign users from comma-separated emails
             if (row.assignedUsers && leadId) {
-              const assignEmails = row.assignedUsers.split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+              const assignEmails = row.assignedUsers
+                .split(",")
+                .map(e => e.trim().toLowerCase())
+                .filter(Boolean);
               for (const email of assignEmails) {
                 const userId = userByEmail.get(email);
                 if (userId) {
                   // Avoid duplicate assignments
-                  const existing = await db.select({ id: leadAssignments.id })
+                  const existing = await db
+                    .select({ id: leadAssignments.id })
                     .from(leadAssignments)
                     .where(eq(leadAssignments.leadId, leadId))
                     .limit(100);
-                  const alreadyAssigned = existing.some((a: any) => a.userId === userId);
+                  const alreadyAssigned = existing.some(
+                    (a: any) => a.userId === userId
+                  );
                   if (!alreadyAssigned) {
                     await db.insert(leadAssignments).values({
                       leadId,
@@ -337,8 +403,12 @@ export function registerLeadImportRoute(app: Express) {
 
               // Option 1: match from ZIP by filename or email
               if (zipContents.size > 0) {
-                const emailBase = row.email ? row.email.toLowerCase().replace(/[^a-z0-9]/g, "_") : undefined;
-                const nameBase = row.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+                const emailBase = row.email
+                  ? row.email.toLowerCase().replace(/[^a-z0-9]/g, "_")
+                  : undefined;
+                const nameBase = row.name
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]/g, "_");
 
                 // Try matching by resume_file_name column first
                 if (row.resumeFileName) {
@@ -351,7 +421,9 @@ export function registerLeadImportRoute(app: Express) {
 
                 // Try matching by email prefix
                 if (!resumeBuffer && emailBase) {
-                  for (const [fname, buf] of Array.from(zipContents.entries())) {
+                  for (const [fname, buf] of Array.from(
+                    zipContents.entries()
+                  )) {
                     if (fname.includes(emailBase)) {
                       resumeBuffer = buf;
                       resumeFilename = fname.split("/").pop() ?? fname;
@@ -362,7 +434,9 @@ export function registerLeadImportRoute(app: Express) {
 
                 // Try matching by name
                 if (!resumeBuffer && nameBase) {
-                  for (const [fname, buf] of Array.from(zipContents.entries())) {
+                  for (const [fname, buf] of Array.from(
+                    zipContents.entries()
+                  )) {
                     if (fname.includes(nameBase)) {
                       resumeBuffer = buf;
                       resumeFilename = fname.split("/").pop() ?? fname;
@@ -372,9 +446,13 @@ export function registerLeadImportRoute(app: Express) {
                 }
 
                 if (resumeFilename) {
-                  const ext = (resumeFilename.split(".").pop() ?? "").toLowerCase();
+                  const ext = (
+                    resumeFilename.split(".").pop() ?? ""
+                  ).toLowerCase();
                   if (ext === "pdf") resumeMime = "application/pdf";
-                  else if (ext === "docx") resumeMime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                  else if (ext === "docx")
+                    resumeMime =
+                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
                   else if (ext === "doc") resumeMime = "application/msword";
                 }
               }
@@ -383,12 +461,17 @@ export function registerLeadImportRoute(app: Express) {
               if (!resumeBuffer && row.resumeUrl) {
                 try {
                   const { default: fetch } = await import("node-fetch");
-                  const resp = await fetch(row.resumeUrl, { timeout: 10000 } as any);
+                  const resp = await fetch(row.resumeUrl, {
+                    timeout: 10000,
+                  } as any);
                   if (resp.ok) {
                     const arrayBuf = await resp.arrayBuffer();
                     resumeBuffer = Buffer.from(arrayBuf);
-                    resumeFilename = row.resumeUrl.split("/").pop()?.split("?")[0] ?? "resume.pdf";
-                    resumeMime = resp.headers.get("content-type") ?? "application/pdf";
+                    resumeFilename =
+                      row.resumeUrl.split("/").pop()?.split("?")[0] ??
+                      "resume.pdf";
+                    resumeMime =
+                      resp.headers.get("content-type") ?? "application/pdf";
                   }
                 } catch {
                   // silently skip if URL download fails
@@ -399,7 +482,11 @@ export function registerLeadImportRoute(app: Express) {
                 // Validate size (5MB max for resumes)
                 if (resumeBuffer.length <= 5 * 1024 * 1024) {
                   const key = `lead-attachments/${leadId}-resume-${nanoid(8)}-${resumeFilename}`;
-                  const { url } = await storagePut(key, resumeBuffer, resumeMime);
+                  const { url } = await storagePut(
+                    key,
+                    resumeBuffer,
+                    resumeMime
+                  );
                   await db.insert(leadAttachments).values({
                     leadId,
                     uploaderId: currentUser.id,
@@ -413,10 +500,22 @@ export function registerLeadImportRoute(app: Express) {
               }
             }
 
-            results.push({ rowIndex: row.rowIndex, status: "success", leadId, name: row.name, email: row.email });
+            results.push({
+              rowIndex: row.rowIndex,
+              status: "success",
+              leadId,
+              name: row.name,
+              email: row.email,
+            });
             successCount++;
           } catch (err: any) {
-            results.push({ rowIndex: row.rowIndex, status: "failed", name: row.name, email: row.email, error: err?.message ?? "Unknown error" });
+            results.push({
+              rowIndex: row.rowIndex,
+              status: "failed",
+              name: row.name,
+              email: row.email,
+              error: err?.message ?? "Unknown error",
+            });
             failedCount++;
           }
         }

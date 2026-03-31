@@ -20,7 +20,10 @@ export interface UserContext {
  * - agent: can see only themselves
  * - other roles: can see only themselves
  */
-export function getUserAccessFilter(ctx: UserContext, userIdColumn: any): SQL | null {
+export function getUserAccessFilter(
+  ctx: UserContext,
+  userIdColumn: any
+): SQL | null {
   if (ctx.role === "admin") {
     // Admin can see all users
     return null;

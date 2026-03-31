@@ -35,7 +35,7 @@ export default function AtsCandidateDetail() {
       toast.success("Candidate updated successfully");
       setIsEditing(false);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to update candidate");
     },
   });
@@ -46,7 +46,7 @@ export default function AtsCandidateDetail() {
       toast.success("Candidate deleted successfully");
       navigate("/admin/ats/candidates");
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to delete candidate");
     },
   });
@@ -57,7 +57,7 @@ export default function AtsCandidateDetail() {
       toast.success("Candidate converted to lead successfully");
       navigate("/admin/leads");
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to convert to lead");
     },
   });
@@ -122,7 +122,10 @@ export default function AtsCandidateDetail() {
             </div>
 
             <div className="flex gap-2">
-              <Select value={candidate.candidate.status} onValueChange={handleStatusChange}>
+              <Select
+                value={candidate.candidate.status}
+                onValueChange={handleStatusChange}
+              >
                 <SelectTrigger className="w-40">
                   <SelectValue />
                 </SelectTrigger>
@@ -181,47 +184,79 @@ export default function AtsCandidateDetail() {
             <div className="grid grid-cols-2 gap-6">
               {/* Personal Information */}
               <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Personal Information</h3>
+                <h3 className="text-lg font-semibold mb-4">
+                  Personal Information
+                </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Name</label>
-                    <p className="text-gray-900">{candidate.candidate.fullName}</p>
+                    <label className="text-sm font-medium text-gray-600">
+                      Name
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.fullName}
+                    </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Email</label>
+                    <label className="text-sm font-medium text-gray-600">
+                      Email
+                    </label>
                     <p className="text-gray-900">{candidate.candidate.email}</p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Phone</label>
+                    <label className="text-sm font-medium text-gray-600">
+                      Phone
+                    </label>
                     <p className="text-gray-900">{candidate.candidate.phone}</p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Location</label>
-                    <p className="text-gray-900">{candidate.candidate.location || "Not specified"}</p>
+                    <label className="text-sm font-medium text-gray-600">
+                      Location
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.location || "Not specified"}
+                    </p>
                   </div>
                 </div>
               </Card>
 
               {/* Professional Information */}
               <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Professional Information</h3>
+                <h3 className="text-lg font-semibold mb-4">
+                  Professional Information
+                </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Current Title</label>
-                    <p className="text-gray-900">{candidate.candidate.currentTitle || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">Company</label>
-                    <p className="text-gray-900">{candidate.candidate.currentCompany || "Not specified"}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">Experience</label>
-                    <p className="text-gray-900">{candidate.candidate.yearsExperience || 0} years</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">Salary Expectation</label>
+                    <label className="text-sm font-medium text-gray-600">
+                      Current Title
+                    </label>
                     <p className="text-gray-900">
-                      {candidate.candidate.expectedSalary ? `$${Number(candidate.candidate.expectedSalary).toLocaleString()}` : "Not specified"}
+                      {candidate.candidate.currentTitle || "Not specified"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Company
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.currentCompany || "Not specified"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Experience
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.yearsExperience || 0} years
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">
+                      Salary Expectation
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.expectedSalary
+                        ? `$${Number(candidate.candidate.expectedSalary).toLocaleString()}`
+                        : "Not specified"}
                     </p>
                   </div>
                 </div>
@@ -232,16 +267,28 @@ export default function AtsCandidateDetail() {
                 <h3 className="text-lg font-semibold mb-4">Education</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Degree</label>
-                    <p className="text-gray-900">{candidate.candidate.degree || "Not specified"}</p>
+                    <label className="text-sm font-medium text-gray-600">
+                      Degree
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.degree || "Not specified"}
+                    </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">University</label>
-                    <p className="text-gray-900">{candidate.candidate.university || "Not specified"}</p>
+                    <label className="text-sm font-medium text-gray-600">
+                      University
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.university || "Not specified"}
+                    </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Graduation Year</label>
-                    <p className="text-gray-900">{candidate.candidate.graduationYear || "Not specified"}</p>
+                    <label className="text-sm font-medium text-gray-600">
+                      Graduation Year
+                    </label>
+                    <p className="text-gray-900">
+                      {candidate.candidate.graduationYear || "Not specified"}
+                    </p>
                   </div>
                 </div>
               </Card>
@@ -250,7 +297,8 @@ export default function AtsCandidateDetail() {
               <Card className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Skills</h3>
                 <div className="flex flex-wrap gap-2">
-                  {candidate.candidate.skills && candidate.candidate.skills.length > 0 ? (
+                  {candidate.candidate.skills &&
+                  candidate.candidate.skills.length > 0 ? (
                     candidate.candidate.skills.map((skill, idx) => (
                       <span
                         key={idx}
@@ -274,7 +322,7 @@ export default function AtsCandidateDetail() {
                   placeholder="Add internal notes..."
                   defaultValue={candidate.candidate.internalNotes || ""}
                   className="min-h-32"
-                  onChange={(e) => {
+                  onChange={e => {
                     // Handle note updates
                   }}
                 />
@@ -290,9 +338,16 @@ export default function AtsCandidateDetail() {
           <TabsContent value="resume" className="mt-6">
             <Card className="p-6">
               <h3 className="text-lg font-semibold mb-4">Resume</h3>
-              <p className="text-gray-600">Resume file: {candidate.candidate.resumeKey || "Not available"}</p>
+              <p className="text-gray-600">
+                Resume file: {candidate.candidate.resumeKey || "Not available"}
+              </p>
               {candidate.candidate.resumeUrl && (
-                <a href={candidate.candidate.resumeUrl} target="_blank" rel="noopener noreferrer" className="text-green-600 hover:underline mt-2 inline-block">
+                <a
+                  href={candidate.candidate.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-green-600 hover:underline mt-2 inline-block"
+                >
                   Download Resume
                 </a>
               )}
@@ -318,7 +373,9 @@ export default function AtsCandidateDetail() {
               <h3 className="text-lg font-semibold mb-4">Offer Details</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600">Candidate Status</label>
+                  <label className="text-sm font-medium text-gray-600">
+                    Candidate Status
+                  </label>
                   <Select defaultValue={candidate.candidate.status}>
                     <SelectTrigger>
                       <SelectValue />
@@ -343,7 +400,9 @@ export default function AtsCandidateDetail() {
             <Card className="p-6">
               <h3 className="text-lg font-semibold mb-4">Activity Timeline</h3>
               <div className="space-y-4">
-                <p className="text-gray-600">Activity history will be displayed here</p>
+                <p className="text-gray-600">
+                  Activity history will be displayed here
+                </p>
               </div>
             </Card>
           </TabsContent>

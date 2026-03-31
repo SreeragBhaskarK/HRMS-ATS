@@ -1,7 +1,19 @@
 import { useState, useEffect } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Loader2, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -25,17 +37,21 @@ export function TeamAssignmentSection({
   const [isLoading, setIsLoading] = useState(false);
 
   // Fetch available managers
-  const { data: managers, isLoading: managersLoading } = trpc.teams.getAvailableManagers.useQuery();
+  const { data: managers, isLoading: managersLoading } =
+    trpc.teams.getAvailableManagers.useQuery();
 
   // Fetch available team leads
-  const { data: teamLeads, isLoading: teamLeadsLoading } = trpc.teams.getAvailableTeamLeads.useQuery();
+  const { data: teamLeads, isLoading: teamLeadsLoading } =
+    trpc.teams.getAvailableTeamLeads.useQuery();
 
   // Assign manager mutation
   const assignManagerMutation = trpc.teams.assignManager.useMutation({
     onSuccess: () => {
-      onManagerAssigned?.(selectedManagerId ? parseInt(selectedManagerId) : null);
+      onManagerAssigned?.(
+        selectedManagerId ? parseInt(selectedManagerId) : null
+      );
     },
-    onError: (error) => {
+    onError: error => {
       console.error("Failed to assign manager:", error);
     },
   });
@@ -55,7 +71,8 @@ export function TeamAssignmentSection({
   };
 
   // Determine which options to show based on user role
-  const showManagerAssignment = userRole === "team_lead" || userRole === "agent";
+  const showManagerAssignment =
+    userRole === "team_lead" || userRole === "agent";
   const showTeamLeadAssignment = userRole === "agent";
 
   if (!showManagerAssignment) {
@@ -76,7 +93,9 @@ export function TeamAssignmentSection({
         {/* Manager Assignment */}
         <div className="space-y-2">
           <Label htmlFor="manager-select">
-            {userRole === "agent" ? "Assign to Manager/Team Lead" : "Assign to Manager"}
+            {userRole === "agent"
+              ? "Assign to Manager/Team Lead"
+              : "Assign to Manager"}
           </Label>
           <Select
             value={selectedManagerId}
@@ -94,7 +113,7 @@ export function TeamAssignmentSection({
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                     Managers
                   </div>
-                  {managers.map((manager) => (
+                  {managers.map(manager => (
                     <SelectItem key={manager.id} value={manager.id.toString()}>
                       {manager.name} ({manager.email})
                     </SelectItem>
@@ -108,8 +127,11 @@ export function TeamAssignmentSection({
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                     Team Leads
                   </div>
-                  {teamLeads.map((teamLead) => (
-                    <SelectItem key={teamLead.id} value={teamLead.id.toString()}>
+                  {teamLeads.map(teamLead => (
+                    <SelectItem
+                      key={teamLead.id}
+                      value={teamLead.id.toString()}
+                    >
                       {teamLead.name} ({teamLead.email})
                     </SelectItem>
                   ))}
@@ -129,7 +151,8 @@ export function TeamAssignmentSection({
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                {assignManagerMutation.error?.message || "Failed to assign manager"}
+                {assignManagerMutation.error?.message ||
+                  "Failed to assign manager"}
               </AlertDescription>
             </Alert>
           )}
@@ -140,7 +163,8 @@ export function TeamAssignmentSection({
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              This {userRole} will only see data and leads assigned to them or their team.
+              This {userRole} will only see data and leads assigned to them or
+              their team.
             </AlertDescription>
           </Alert>
         )}

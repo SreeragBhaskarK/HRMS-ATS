@@ -22,17 +22,40 @@ import {
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
 import { usePermission } from "@/_core/hooks/usePermission";
-import { LayoutDashboard, LogOut, PanelLeft, Users, BarChart3, Settings, Users2, TrendingUp, Briefcase, LineChart, Gear } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  PanelLeft,
+  Users,
+  BarChart3,
+  Settings,
+  Users2,
+  TrendingUp,
+  Briefcase,
+  LineChart,
+  Gear,
+} from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
+import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 import { Button } from "./ui/button";
 
-const getMenuItems = (permissions: ReturnType<typeof usePermission>) => [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/", permission: null },
-  { icon: Users, label: "Team Management", path: "/admin/team-management", permission: "canManageTeam" as const },
-  { icon: Settings, label: "Workflow", path: "/admin/workflow", permission: "canManageWorkflow" as const },
-].filter(item => !item.permission || permissions[item.permission]());
+const getMenuItems = (permissions: ReturnType<typeof usePermission>) =>
+  [
+    { icon: LayoutDashboard, label: "Dashboard", path: "/", permission: null },
+    {
+      icon: Users,
+      label: "Team Management",
+      path: "/admin/team-management",
+      permission: "canManageTeam" as const,
+    },
+    {
+      icon: Settings,
+      label: "Workflow",
+      path: "/admin/workflow",
+      permission: "canManageWorkflow" as const,
+    },
+  ].filter(item => !item.permission || permissions[item.permission]());
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
 const DEFAULT_WIDTH = 280;
@@ -55,7 +78,7 @@ export default function DashboardLayout({
   }, [sidebarWidth]);
 
   if (loading) {
-    return <DashboardLayoutSkeleton />
+    return <DashboardLayoutSkeleton />;
   }
 
   if (!user) {
@@ -67,7 +90,8 @@ export default function DashboardLayout({
               Sign in to continue
             </h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
-              Access to this dashboard requires authentication. Continue to launch the login flow.
+              Access to this dashboard requires authentication. Continue to
+              launch the login flow.
             </p>
           </div>
           <Button
@@ -226,7 +250,7 @@ function DashboardLayoutContent({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem
-                  onClick={() => window.location.href = '/settings'}
+                  onClick={() => (window.location.href = "/settings")}
                   className="cursor-pointer"
                 >
                   <Gear className="mr-2 h-4 w-4" />

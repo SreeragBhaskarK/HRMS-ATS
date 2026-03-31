@@ -27,13 +27,25 @@ export function AdminAnalytics() {
 
   const handleExportAnalytics = () => {
     try {
-      const headers = ["Name", "Leads", "Conversions", "Conversion Rate", "Total Value", "Avg Deal Size"];
-      const rows = teamMembers.map((member) => {
-        const memberLeads = leads.filter((l) => l.assignedToId === member.id);
-        const conversions = memberLeads.filter((l) => l.status === "won").length;
-        const totalValue = memberLeads.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
-        const conversionRate = memberLeads.length > 0 ? (conversions / memberLeads.length) * 100 : 0;
-        const avgDealSize = memberLeads.length > 0 ? totalValue / memberLeads.length : 0;
+      const headers = [
+        "Name",
+        "Leads",
+        "Conversions",
+        "Conversion Rate",
+        "Total Value",
+        "Avg Deal Size",
+      ];
+      const rows = teamMembers.map(member => {
+        const memberLeads = leads.filter(l => l.assignedToId === member.id);
+        const conversions = memberLeads.filter(l => l.status === "won").length;
+        const totalValue = memberLeads.reduce(
+          (sum, l) => sum + (parseFloat(l.value) || 0),
+          0
+        );
+        const conversionRate =
+          memberLeads.length > 0 ? (conversions / memberLeads.length) * 100 : 0;
+        const avgDealSize =
+          memberLeads.length > 0 ? totalValue / memberLeads.length : 0;
 
         return [
           member.name,
@@ -47,7 +59,7 @@ export function AdminAnalytics() {
 
       const csvContent = [
         headers.join(","),
-        ...rows.map((row) => row.join(",")),
+        ...rows.map(row => row.join(",")),
       ].join("\n");
 
       const blob = new Blob([csvContent], { type: "text/csv" });
@@ -72,9 +84,15 @@ export function AdminAnalytics() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
-            <p className="text-muted-foreground mt-2">Monitor your business metrics and performance</p>
+            <p className="text-muted-foreground mt-2">
+              Monitor your business metrics and performance
+            </p>
           </div>
-          <Button onClick={handleExportAnalytics} variant="outline" className="gap-2">
+          <Button
+            onClick={handleExportAnalytics}
+            variant="outline"
+            className="gap-2"
+          >
             <Download className="h-4 w-4" />
             Export CSV
           </Button>
@@ -92,11 +110,15 @@ export function AdminAnalytics() {
 
           <TabsContent value="team" className="space-y-6">
             {teamMembers.length > 0 ? (
-              <TeamPerformanceAnalytics teamMembers={teamMembers} leads={leads} />
+              <TeamPerformanceAnalytics
+                teamMembers={teamMembers}
+                leads={leads}
+              />
             ) : (
               <Card>
                 <CardContent className="py-12 text-center text-gray-500">
-                  No team members found. You need to be a manager to view team analytics.
+                  No team members found. You need to be a manager to view team
+                  analytics.
                 </CardContent>
               </Card>
             )}

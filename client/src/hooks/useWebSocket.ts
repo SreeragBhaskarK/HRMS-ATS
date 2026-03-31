@@ -1,10 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 
-export type WebSocketMessage = 
-  | { type: "edit_lock_acquired"; leadId: number; userId: number; userName: string; expiresAt: number }
+export type WebSocketMessage =
+  | {
+      type: "edit_lock_acquired";
+      leadId: number;
+      userId: number;
+      userName: string;
+      expiresAt: number;
+    }
   | { type: "edit_lock_released"; leadId: number }
-  | { type: "assignment_changed"; leadId: number; assignedUsers: Array<{ userId: number; role: string }> }
-  | { type: "notification"; title: string; content: string; type: "info" | "success" | "warning" | "error" }
+  | {
+      type: "assignment_changed";
+      leadId: number;
+      assignedUsers: Array<{ userId: number; role: string }>;
+    }
+  | {
+      type: "notification";
+      title: string;
+      content: string;
+      type: "info" | "success" | "warning" | "error";
+    }
   | { type: "pong" };
 
 interface UseWebSocketOptions {
@@ -15,12 +30,7 @@ interface UseWebSocketOptions {
 }
 
 export function useWebSocket(options: UseWebSocketOptions = {}) {
-  const {
-    onMessage,
-    onConnect,
-    onDisconnect,
-    autoReconnect = true,
-  } = options;
+  const { onMessage, onConnect, onDisconnect, autoReconnect = true } = options;
 
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
@@ -37,7 +47,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     try {
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsUrl = `${protocol}//${window.location.host}/api/ws/pipeline`;
-      
+
       const ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
@@ -59,7 +69,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
         }, 30000); // Every 30 seconds
       };
 
-      ws.onmessage = (event) => {
+      ws.onmessage = event => {
         try {
           const message = JSON.parse(event.data) as WebSocketMessage;
           onMessage?.(message);
@@ -68,7 +78,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
         }
       };
 
-      ws.onerror = (error) => {
+      ws.onerror = error => {
         console.error("[WebSocket] Error:", error);
       };
 
@@ -78,9 +88,15 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
         onDisconnect?.();
 
         // Attempt to reconnect
-        if (autoReconnect && reconnectAttemptsRef.current < maxReconnectAttempts) {
-          const delay = baseReconnectDelay * Math.pow(2, reconnectAttemptsRef.current);
-          console.log(`[WebSocket] Reconnecting in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1})`);
+        if (
+          autoReconnect &&
+          reconnectAttemptsRef.current < maxReconnectAttempts
+        ) {
+          const delay =
+            baseReconnectDelay * Math.pow(2, reconnectAttemptsRef.current);
+          console.log(
+            `[WebSocket] Reconnecting in ${delay}ms (attempt ${reconnectAttemptsRef.current + 1})`
+          );
           reconnectAttemptsRef.current += 1;
 
           reconnectTimeoutRef.current = setTimeout(() => {

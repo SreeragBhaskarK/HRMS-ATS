@@ -31,7 +31,9 @@ describe("Authentication System", () => {
     // Clean up test data
     const db = await getDb();
     await db.delete(users).where(eq(users.email, testEmail));
-    await db.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, testUserId));
+    await db
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.userId, testUserId));
   });
 
   describe("Password Hashing", () => {
@@ -78,7 +80,11 @@ describe("Authentication System", () => {
 
       // Fetch the created user to verify
       const db = await getDb();
-      const createdUser = await db.select().from(users).where(eq(users.email, testEmail)).limit(1);
+      const createdUser = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, testEmail))
+        .limit(1);
       expect(createdUser).toHaveLength(1);
       expect(createdUser[0].name).toBe("Test User");
       expect(createdUser[0].email).toBe(testEmail);
@@ -112,22 +118,34 @@ describe("Authentication System", () => {
     });
 
     it("should reject login with incorrect password", async () => {
-      await expect(loginWithEmailPassword(testEmail, "WrongPassword")).rejects.toThrow("Invalid password");
+      await expect(
+        loginWithEmailPassword(testEmail, "WrongPassword")
+      ).rejects.toThrow("Invalid password");
     });
 
     it("should reject login with non-existent email", async () => {
-      await expect(loginWithEmailPassword("nonexistent@example.com", testPassword)).rejects.toThrow("User not found");
+      await expect(
+        loginWithEmailPassword("nonexistent@example.com", testPassword)
+      ).rejects.toThrow("User not found");
     });
 
     it("should reject login for inactive user", async () => {
       // Deactivate the user
       const db = await getDb();
-      await db.update(users).set({ isActive: false }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({ isActive: false })
+        .where(eq(users.id, testUserId));
 
-      await expect(loginWithEmailPassword(testEmail, testPassword)).rejects.toThrow("User account is inactive");
+      await expect(
+        loginWithEmailPassword(testEmail, testPassword)
+      ).rejects.toThrow("User account is inactive");
 
       // Reactivate for other tests
-      await db.update(users).set({ isActive: true }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({ isActive: true })
+        .where(eq(users.id, testUserId));
     });
   });
 
@@ -159,11 +177,15 @@ describe("Authentication System", () => {
       expect(user.email).toBe(testEmail);
 
       // Verify old password doesn't work
-      await expect(loginWithEmailPassword(testEmail, testPassword)).rejects.toThrow("Invalid password");
+      await expect(
+        loginWithEmailPassword(testEmail, testPassword)
+      ).rejects.toThrow("Invalid password");
     });
 
     it("should reject invalid reset token", async () => {
-      await expect(resetPasswordWithToken("invalid-token", newPassword)).rejects.toThrow("Invalid reset token");
+      await expect(
+        resetPasswordWithToken("invalid-token", newPassword)
+      ).rejects.toThrow("Invalid reset token");
     });
 
     it("should reject expired reset token", async () => {
@@ -179,10 +201,15 @@ describe("Authentication System", () => {
         expiresAt: expiredDate,
       });
 
-      await expect(resetPasswordWithToken(expiredToken, newPassword)).rejects.toThrow("Reset token has expired");
+      await expect(
+        resetPasswordWithToken(expiredToken, newPassword)
+      ).rejects.toThrow("Reset token has expired");
 
       // Verify the expired token was deleted
-      const tokens = await db.select().from(passwordResetTokens).where(eq(passwordResetTokens.token, expiredToken));
+      const tokens = await db
+        .select()
+        .from(passwordResetTokens)
+        .where(eq(passwordResetTokens.token, expiredToken));
       expect(tokens).toHaveLength(0);
     });
   });
@@ -198,20 +225,24 @@ describe("Authentication System", () => {
       expect(user).toBeDefined();
 
       // Verify old password doesn't work
-      await expect(loginWithEmailPassword(testEmail, newPassword)).rejects.toThrow("Invalid password");
+      await expect(
+        loginWithEmailPassword(testEmail, newPassword)
+      ).rejects.toThrow("Invalid password");
 
       // Reset for other tests
       await changePassword(testUserId, anotherPassword, testPassword);
     });
 
     it("should reject change with incorrect current password", async () => {
-      await expect(changePassword(testUserId, "WrongCurrentPassword", newPassword)).rejects.toThrow(
-        "Current password is incorrect"
-      );
+      await expect(
+        changePassword(testUserId, "WrongCurrentPassword", newPassword)
+      ).rejects.toThrow("Current password is incorrect");
     });
 
     it("should reject change for non-existent user", async () => {
-      await expect(changePassword(99999, testPassword, newPassword)).rejects.toThrow("User not found");
+      await expect(
+        changePassword(99999, testPassword, newPassword)
+      ).rejects.toThrow("User not found");
     });
   });
 
@@ -235,7 +266,11 @@ describe("Authentication System", () => {
       await enableGoogleAuthForUser(testUserId);
 
       const db = await getDb();
-      const user = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const user = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(user[0].googleAuthEnabled).toBe(true);
     });
 
@@ -243,7 +278,11 @@ describe("Authentication System", () => {
       await disableGoogleAuthForUser(testUserId);
 
       const db = await getDb();
-      const user = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const user = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(user[0].googleAuthEnabled).toBe(false);
     });
   });

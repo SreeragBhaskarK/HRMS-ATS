@@ -20,7 +20,8 @@ export async function extractResumeText(
 
     // Handle DOCX files
     if (
-      mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      mimeType ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
       fileName.endsWith(".docx")
     ) {
       return await extractDocxText(fileBuffer);
@@ -57,10 +58,10 @@ async function extractPdfText(fileBuffer: Buffer): Promise<string> {
   try {
     // Import PDFParse class
     const { PDFParse } = await import("pdf-parse");
-    
+
     // Create parser instance with the buffer
     const parser = new PDFParse({ data: fileBuffer });
-    
+
     // Extract text from all pages
     const result = await parser.getText();
     const fullText = result.text || "";
@@ -124,7 +125,12 @@ function extractBasicText(buffer: Buffer): string {
     for (let i = 0; i < buffer.length; i++) {
       const byte = buffer[i];
       // Include printable ASCII characters (32-126) and common whitespace
-      if ((byte >= 32 && byte <= 126) || byte === 9 || byte === 10 || byte === 13) {
+      if (
+        (byte >= 32 && byte <= 126) ||
+        byte === 9 ||
+        byte === 10 ||
+        byte === 13
+      ) {
         text += String.fromCharCode(byte);
       }
     }
@@ -132,8 +138,8 @@ function extractBasicText(buffer: Buffer): string {
     // Clean up the extracted text
     return text
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
+      .map(line => line.trim())
+      .filter(line => line.length > 0)
       .join("\n");
   } catch (error) {
     console.error("Basic text extraction error:", error);
@@ -147,7 +153,7 @@ function extractBasicText(buffer: Buffer): string {
 export function cleanResumeText(text: string): string {
   return text
     .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
     .join("\n");
 }

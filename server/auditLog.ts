@@ -1,7 +1,7 @@
 import { getDb } from "./db";
 import { sql } from "drizzle-orm";
 
-export type AuditAction = 
+export type AuditAction =
   | "bulk_assign_team_members"
   | "assign_manager"
   | "role_change"
@@ -13,7 +13,7 @@ export type AuditAction =
   | "team_updated"
   | "team_deleted";
 
-export type AuditEntityType = 
+export type AuditEntityType =
   | "user"
   | "team"
   | "team_member"
@@ -37,7 +37,7 @@ export interface AuditLogEntry {
 export async function logAudit(entry: AuditLogEntry): Promise<void> {
   try {
     const db = await getDb();
-    
+
     await db.execute(
       sql`
         INSERT INTO audit_logs (
@@ -83,7 +83,7 @@ export async function getAuditLogs(filters?: {
 }): Promise<any[]> {
   try {
     const db = await getDb();
-    
+
     let query = "SELECT * FROM audit_logs WHERE 1=1";
     const params: any[] = [];
 
@@ -117,7 +117,7 @@ export async function getAuditLogs(filters?: {
     if (filters?.limit) {
       query += " LIMIT ?";
       params.push(filters.limit);
-      
+
       if (filters?.offset) {
         query += " OFFSET ?";
         params.push(filters.offset);
@@ -144,7 +144,7 @@ export async function getAuditLogCount(filters?: {
 }): Promise<number> {
   try {
     const db = await getDb();
-    
+
     let query = "SELECT COUNT(*) as count FROM audit_logs WHERE 1=1";
     const params: any[] = [];
 
@@ -184,17 +184,19 @@ export async function getAuditLogCount(filters?: {
 /**
  * Clean up old audit logs (older than specified days)
  */
-export async function cleanupOldAuditLogs(daysToKeep: number = 90): Promise<number> {
+export async function cleanupOldAuditLogs(
+  daysToKeep: number = 90
+): Promise<number> {
   try {
     const db = await getDb();
-    
+
     const result = await db.execute(
       sql`
         DELETE FROM audit_logs 
         WHERE created_at < DATE_SUB(NOW(), INTERVAL ${daysToKeep} DAY)
       `
     );
-    
+
     return (result as any).affectedRows || 0;
   } catch (error) {
     console.error("Failed to cleanup audit logs:", error);
@@ -221,7 +223,9 @@ export async function logTeamAssignment(
     entityName: assignedUserName,
     changes: {
       assignedTo: managerName,
-      previousManager: previousManagerId ? `Manager #${previousManagerId}` : "Unassigned",
+      previousManager: previousManagerId
+        ? `Manager #${previousManagerId}`
+        : "Unassigned",
       newManager: managerName,
     },
   });

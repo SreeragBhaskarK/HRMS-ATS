@@ -21,7 +21,12 @@ interface ApplyTemplateModalProps {
     description: string | null;
     data: {
       categories: Array<{ name: string; position: number }>;
-      statuses: Array<{ categoryName: string; name: string; color: string; position: number }>;
+      statuses: Array<{
+        categoryName: string;
+        name: string;
+        color: string;
+        position: number;
+      }>;
       backoutReasons: Array<{ name: string; position: number }>;
     };
   } | null;
@@ -58,15 +63,21 @@ export function ApplyTemplateModal({
           {/* Summary */}
           <div className="grid grid-cols-3 gap-4">
             <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="text-2xl font-bold text-blue-900">{categoryCount}</div>
+              <div className="text-2xl font-bold text-blue-900">
+                {categoryCount}
+              </div>
               <div className="text-sm text-blue-700">Categories</div>
             </div>
             <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
-              <div className="text-2xl font-bold text-purple-900">{statusCount}</div>
+              <div className="text-2xl font-bold text-purple-900">
+                {statusCount}
+              </div>
               <div className="text-sm text-purple-700">Statuses</div>
             </div>
             <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
-              <div className="text-2xl font-bold text-orange-900">{reasonCount}</div>
+              <div className="text-2xl font-bold text-orange-900">
+                {reasonCount}
+              </div>
               <div className="text-sm text-orange-700">Backout Reasons</div>
             </div>
           </div>
@@ -75,7 +86,7 @@ export function ApplyTemplateModal({
           <div>
             <h4 className="font-semibold text-gray-900 mb-3">Categories</h4>
             <div className="flex flex-wrap gap-2">
-              {template.data.categories.map((cat) => (
+              {template.data.categories.map(cat => (
                 <Badge key={cat.name} variant="outline">
                   {cat.name}
                 </Badge>
@@ -85,17 +96,21 @@ export function ApplyTemplateModal({
 
           {/* Statuses grouped by category */}
           <div>
-            <h4 className="font-semibold text-gray-900 mb-3">Statuses by Category</h4>
+            <h4 className="font-semibold text-gray-900 mb-3">
+              Statuses by Category
+            </h4>
             <div className="space-y-3">
-              {template.data.categories.map((cat) => {
+              {template.data.categories.map(cat => {
                 const categoryStatuses = template.data.statuses.filter(
-                  (s) => s.categoryName === cat.name
+                  s => s.categoryName === cat.name
                 );
                 return (
                   <div key={cat.name}>
-                    <p className="text-sm font-medium text-gray-700 mb-2">{cat.name}</p>
+                    <p className="text-sm font-medium text-gray-700 mb-2">
+                      {cat.name}
+                    </p>
                     <div className="flex flex-wrap gap-2">
-                      {categoryStatuses.map((status) => (
+                      {categoryStatuses.map(status => (
                         <div
                           key={`${cat.name}-${status.name}`}
                           className="flex items-center gap-2 px-3 py-1 bg-gray-50 rounded-full text-sm"
@@ -116,9 +131,11 @@ export function ApplyTemplateModal({
 
           {/* Backout Reasons */}
           <div>
-            <h4 className="font-semibold text-gray-900 mb-3">Backout Reasons</h4>
+            <h4 className="font-semibold text-gray-900 mb-3">
+              Backout Reasons
+            </h4>
             <div className="flex flex-wrap gap-2">
-              {template.data.backoutReasons.map((reason) => (
+              {template.data.backoutReasons.map(reason => (
                 <Badge key={reason.name} variant="secondary">
                   {reason.name}
                 </Badge>
@@ -134,10 +151,16 @@ export function ApplyTemplateModal({
                 <Checkbox
                   id="clear-existing"
                   checked={clearExisting}
-                  onCheckedChange={(checked) => setClearExisting(checked as boolean)}
+                  onCheckedChange={checked =>
+                    setClearExisting(checked as boolean)
+                  }
                 />
-                <Label htmlFor="clear-existing" className="font-normal cursor-pointer">
-                  Clear existing workflow (replace all categories, statuses, and reasons)
+                <Label
+                  htmlFor="clear-existing"
+                  className="font-normal cursor-pointer"
+                >
+                  Clear existing workflow (replace all categories, statuses, and
+                  reasons)
                 </Label>
               </div>
               <p className="text-xs text-gray-600 mt-2 ml-6">

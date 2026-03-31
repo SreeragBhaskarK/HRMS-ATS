@@ -74,13 +74,14 @@ export function WhatsAppNotification({
     <div
       className={`
         fixed top-4 z-50 transition-all duration-300 ease-out
-        ${direction === "right-to-left"
-          ? isVisible
-            ? "right-4 opacity-100"
-            : "right-[-400px] opacity-0"
-          : isVisible
-          ? "left-4 opacity-100"
-          : "left-[-400px] opacity-0"
+        ${
+          direction === "right-to-left"
+            ? isVisible
+              ? "right-4 opacity-100"
+              : "right-[-400px] opacity-0"
+            : isVisible
+              ? "left-4 opacity-100"
+              : "left-[-400px] opacity-0"
         }
       `}
     >
@@ -122,7 +123,7 @@ export function NotificationContainer({
 }: NotificationContainerProps) {
   return (
     <div className="fixed top-0 right-0 left-0 pointer-events-none">
-      {notifications.map((notification) => (
+      {notifications.map(notification => (
         <div key={notification.id} className="pointer-events-auto">
           <WhatsAppNotification {...notification} onClose={onRemove} />
         </div>

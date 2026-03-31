@@ -38,7 +38,10 @@ export class AutomationEngine {
   /**
    * Execute automation rules for lead status changes
    */
-  static async executeLeadStatusChangedRules(leadId: number, newStatus: string) {
+  static async executeLeadStatusChangedRules(
+    leadId: number,
+    newStatus: string
+  ) {
     const rules = await db
       .select()
       .from(automationRules)
@@ -93,10 +96,7 @@ export class AutomationEngine {
   /**
    * Execute a single automation rule
    */
-  private static async executeRule(
-    rule: any,
-    context: Record<string, any>
-  ) {
+  private static async executeRule(rule: any, context: Record<string, any>) {
     try {
       switch (rule.action) {
         case "auto_assign":
@@ -202,7 +202,9 @@ export class AutomationEngine {
     if (assignee.length === 0) return;
 
     // Send notification (implement based on your notification system)
-    console.log(`[Notification] ${config.message || "Automation rule triggered"}`);
+    console.log(
+      `[Notification] ${config.message || "Automation rule triggered"}`
+    );
   }
 
   /**
@@ -264,9 +266,7 @@ export async function updateAutomationRule(
  * Delete automation rule
  */
 export async function deleteAutomationRule(id: number) {
-  return await db
-    .delete(automationRules)
-    .where(eq(automationRules.id, id));
+  return await db.delete(automationRules).where(eq(automationRules.id, id));
 }
 
 /**

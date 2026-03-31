@@ -4,10 +4,22 @@ import { trpc } from "@/lib/trpc";
 import { CRMLayout } from "@/components/CRMLayout";
 import { TeamHierarchyDashboard } from "@/components/TeamHierarchyDashboard";
 import { UserManagementTab } from "@/components/UserManagementTab";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, Download, AlertCircle, CheckCircle, XCircle } from "lucide-react";
+import {
+  Upload,
+  Download,
+  AlertCircle,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 
@@ -18,7 +30,8 @@ export default function AdminTeamManagement() {
 
   const handleDownloadTemplate = () => {
     // Create CSV template
-    const template = "email,name,role,manager_email\nexample@company.com,John Doe,agent,manager@company.com";
+    const template =
+      "email,name,role,manager_email\nexample@company.com,John Doe,agent,manager@company.com";
     const blob = new Blob([template], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -31,7 +44,9 @@ export default function AdminTeamManagement() {
     toast.success("Template downloaded");
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -43,7 +58,9 @@ export default function AdminTeamManagement() {
 
       for (const line of lines) {
         if (!line.trim()) continue;
-        const [email, name, role, managerEmail] = line.split(",").map((s) => s.trim());
+        const [email, name, role, managerEmail] = line
+          .split(",")
+          .map(s => s.trim());
         if (email && role) {
           assignments.push({ email, name, role, managerEmail });
         }
@@ -52,12 +69,14 @@ export default function AdminTeamManagement() {
       // Call bulk assignment API
       const bulkMutation = trpc.teams.bulkAssignTeamMembers.useMutation();
       const result = await bulkMutation.mutateAsync({ assignments });
-      
+
       if (result.success > 0) {
         toast.success(`Successfully assigned ${result.success} team members`);
       }
       if (result.failed > 0) {
-        const errorMsg = result.errors.map(e => `${e.email}: ${e.error}`).join("\n");
+        const errorMsg = result.errors
+          .map(e => `${e.email}: ${e.error}`)
+          .join("\n");
         toast.error(`Failed to assign ${result.failed} members:\n${errorMsg}`);
       }
     } catch (error) {
@@ -74,7 +93,8 @@ export default function AdminTeamManagement() {
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              You don't have permission to access team management. Only admins can manage team hierarchies.
+              You don't have permission to access team management. Only admins
+              can manage team hierarchies.
             </AlertDescription>
           </Alert>
         </div>
@@ -88,7 +108,9 @@ export default function AdminTeamManagement() {
         {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Team Management</h1>
-          <p className="text-gray-600 mt-1">Manage organizational hierarchy and team assignments</p>
+          <p className="text-gray-600 mt-1">
+            Manage organizational hierarchy and team assignments
+          </p>
         </div>
 
         {/* Tabs */}
@@ -123,9 +145,15 @@ export default function AdminTeamManagement() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 mb-4">
-                    The template includes columns for email, name, role, and manager email. Fill it out and upload to bulk assign team members.
+                    The template includes columns for email, name, role, and
+                    manager email. Fill it out and upload to bulk assign team
+                    members.
                   </p>
-                  <Button onClick={handleDownloadTemplate} variant="outline" className="w-full gap-2">
+                  <Button
+                    onClick={handleDownloadTemplate}
+                    variant="outline"
+                    className="w-full gap-2"
+                  >
                     <Download className="h-4 w-4" />
                     Download CSV Template
                   </Button>
@@ -183,15 +211,26 @@ bob@company.com,Bob Johnson,agent,jane@company.com`}
                 <div>
                   <h3 className="font-semibold mb-2">Supported Roles:</h3>
                   <ul className="list-disc list-inside space-y-1 text-sm">
-                    <li><strong>manager</strong> - Department head with full team visibility</li>
-                    <li><strong>team_lead</strong> - Team supervisor managing agents</li>
-                    <li><strong>agent</strong> - Team member (can only see their own data)</li>
+                    <li>
+                      <strong>manager</strong> - Department head with full team
+                      visibility
+                    </li>
+                    <li>
+                      <strong>team_lead</strong> - Team supervisor managing
+                      agents
+                    </li>
+                    <li>
+                      <strong>agent</strong> - Team member (can only see their
+                      own data)
+                    </li>
                   </ul>
                 </div>
                 <div>
                   <h3 className="font-semibold mb-2">Notes:</h3>
                   <ul className="list-disc list-inside space-y-1 text-sm">
-                    <li>The manager_email must correspond to an existing user</li>
+                    <li>
+                      The manager_email must correspond to an existing user
+                    </li>
                     <li>Duplicate emails will be skipped</li>
                     <li>Invalid roles will be ignored</li>
                   </ul>

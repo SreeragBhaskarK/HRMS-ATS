@@ -1,6 +1,26 @@
 import { useMemo } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 import { TrendingUp, Users, Target, DollarSign } from "lucide-react";
 
 interface TeamMember {
@@ -17,13 +37,20 @@ interface TeamPerformanceAnalyticsProps {
   leads: any[];
 }
 
-export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformanceAnalyticsProps) {
+export function TeamPerformanceAnalytics({
+  teamMembers,
+  leads,
+}: TeamPerformanceAnalyticsProps) {
   const analytics = useMemo(() => {
-    const memberStats = teamMembers.map((member) => {
-      const memberLeads = leads.filter((l) => l.assignedToId === member.id);
-      const conversions = memberLeads.filter((l) => l.status === "won").length;
-      const totalValue = memberLeads.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
-      const conversionRate = memberLeads.length > 0 ? (conversions / memberLeads.length) * 100 : 0;
+    const memberStats = teamMembers.map(member => {
+      const memberLeads = leads.filter(l => l.assignedToId === member.id);
+      const conversions = memberLeads.filter(l => l.status === "won").length;
+      const totalValue = memberLeads.reduce(
+        (sum, l) => sum + (parseFloat(l.value) || 0),
+        0
+      );
+      const conversionRate =
+        memberLeads.length > 0 ? (conversions / memberLeads.length) * 100 : 0;
 
       return {
         name: member.name,
@@ -31,14 +58,21 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
         conversions,
         totalValue,
         conversionRate: Math.round(conversionRate),
-        avgDealSize: memberLeads.length > 0 ? Math.round(totalValue / memberLeads.length) : 0,
+        avgDealSize:
+          memberLeads.length > 0
+            ? Math.round(totalValue / memberLeads.length)
+            : 0,
       };
     });
 
     const totalLeads = leads.length;
-    const totalConversions = leads.filter((l) => l.status === "won").length;
-    const totalValue = leads.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
-    const avgConversionRate = totalLeads > 0 ? (totalConversions / totalLeads) * 100 : 0;
+    const totalConversions = leads.filter(l => l.status === "won").length;
+    const totalValue = leads.reduce(
+      (sum, l) => sum + (parseFloat(l.value) || 0),
+      0
+    );
+    const avgConversionRate =
+      totalLeads > 0 ? (totalConversions / totalLeads) * 100 : 0;
 
     return {
       memberStats,
@@ -51,7 +85,14 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
     };
   }, [teamMembers, leads]);
 
-  const COLORS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#06b6d4"];
+  const COLORS = [
+    "#3b82f6",
+    "#8b5cf6",
+    "#ec4899",
+    "#f59e0b",
+    "#10b981",
+    "#06b6d4",
+  ];
 
   return (
     <div className="space-y-6">
@@ -65,7 +106,9 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{analytics.summary.totalLeads}</div>
+            <div className="text-2xl font-bold">
+              {analytics.summary.totalLeads}
+            </div>
             <p className="text-xs text-gray-500">Across all team members</p>
           </CardContent>
         </Card>
@@ -78,8 +121,12 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{analytics.summary.totalConversions}</div>
-            <p className="text-xs text-gray-500">{analytics.summary.avgConversionRate}% conversion rate</p>
+            <div className="text-2xl font-bold text-green-600">
+              {analytics.summary.totalConversions}
+            </div>
+            <p className="text-xs text-gray-500">
+              {analytics.summary.avgConversionRate}% conversion rate
+            </p>
           </CardContent>
         </Card>
 
@@ -91,7 +138,9 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">${analytics.summary.totalValue.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-blue-600">
+              ${analytics.summary.totalValue.toLocaleString()}
+            </div>
             <p className="text-xs text-gray-500">Pipeline value</p>
           </CardContent>
         </Card>
@@ -122,7 +171,12 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={analytics.memberStats}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
+                <XAxis
+                  dataKey="name"
+                  angle={-45}
+                  textAnchor="end"
+                  height={100}
+                />
                 <YAxis />
                 <Tooltip />
                 <Bar dataKey="leads" fill="#3b82f6" />
@@ -135,16 +189,28 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
         <Card>
           <CardHeader>
             <CardTitle>Conversion Rate by Team Member</CardTitle>
-            <CardDescription>Percentage of leads converted to won</CardDescription>
+            <CardDescription>
+              Percentage of leads converted to won
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={analytics.memberStats}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
+                <XAxis
+                  dataKey="name"
+                  angle={-45}
+                  textAnchor="end"
+                  height={100}
+                />
                 <YAxis />
                 <Tooltip />
-                <Line type="monotone" dataKey="conversionRate" stroke="#10b981" strokeWidth={2} />
+                <Line
+                  type="monotone"
+                  dataKey="conversionRate"
+                  stroke="#10b981"
+                  strokeWidth={2}
+                />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
@@ -154,15 +220,22 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
         <Card>
           <CardHeader>
             <CardTitle>Average Deal Size</CardTitle>
-            <CardDescription>Average value per lead by team member</CardDescription>
+            <CardDescription>
+              Average value per lead by team member
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={analytics.memberStats}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
+                <XAxis
+                  dataKey="name"
+                  angle={-45}
+                  textAnchor="end"
+                  height={100}
+                />
                 <YAxis />
-                <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+                <Tooltip formatter={value => `$${value.toLocaleString()}`} />
                 <Bar dataKey="avgDealSize" fill="#f59e0b" />
               </BarChart>
             </ResponsiveContainer>
@@ -181,7 +254,12 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
                 <Pie
                   data={[
                     { name: "Won", value: analytics.summary.totalConversions },
-                    { name: "Open", value: analytics.summary.totalLeads - analytics.summary.totalConversions },
+                    {
+                      name: "Open",
+                      value:
+                        analytics.summary.totalLeads -
+                        analytics.summary.totalConversions,
+                    },
                   ]}
                   cx="50%"
                   cy="50%"
@@ -205,7 +283,9 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
       <Card>
         <CardHeader>
           <CardTitle>Team Member Performance</CardTitle>
-          <CardDescription>Detailed metrics for each team member</CardDescription>
+          <CardDescription>
+            Detailed metrics for each team member
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -214,10 +294,18 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
                 <tr className="border-b">
                   <th className="text-left py-3 px-4 font-semibold">Name</th>
                   <th className="text-center py-3 px-4 font-semibold">Leads</th>
-                  <th className="text-center py-3 px-4 font-semibold">Conversions</th>
-                  <th className="text-center py-3 px-4 font-semibold">Conv. Rate</th>
-                  <th className="text-right py-3 px-4 font-semibold">Total Value</th>
-                  <th className="text-right py-3 px-4 font-semibold">Avg Deal</th>
+                  <th className="text-center py-3 px-4 font-semibold">
+                    Conversions
+                  </th>
+                  <th className="text-center py-3 px-4 font-semibold">
+                    Conv. Rate
+                  </th>
+                  <th className="text-right py-3 px-4 font-semibold">
+                    Total Value
+                  </th>
+                  <th className="text-right py-3 px-4 font-semibold">
+                    Avg Deal
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -225,10 +313,18 @@ export function TeamPerformanceAnalytics({ teamMembers, leads }: TeamPerformance
                   <tr key={idx} className="border-b hover:bg-gray-50">
                     <td className="py-3 px-4">{member.name}</td>
                     <td className="text-center py-3 px-4">{member.leads}</td>
-                    <td className="text-center py-3 px-4 text-green-600 font-semibold">{member.conversions}</td>
-                    <td className="text-center py-3 px-4">{member.conversionRate}%</td>
-                    <td className="text-right py-3 px-4 font-semibold">${member.totalValue.toLocaleString()}</td>
-                    <td className="text-right py-3 px-4">${member.avgDealSize.toLocaleString()}</td>
+                    <td className="text-center py-3 px-4 text-green-600 font-semibold">
+                      {member.conversions}
+                    </td>
+                    <td className="text-center py-3 px-4">
+                      {member.conversionRate}%
+                    </td>
+                    <td className="text-right py-3 px-4 font-semibold">
+                      ${member.totalValue.toLocaleString()}
+                    </td>
+                    <td className="text-right py-3 px-4">
+                      ${member.avgDealSize.toLocaleString()}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -22,7 +22,9 @@ export function ResumeAttachmentTab({
     return (
       <div className="p-8 text-center">
         <FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-        <p className="text-gray-500 text-sm">No resume uploaded for this lead</p>
+        <p className="text-gray-500 text-sm">
+          No resume uploaded for this lead
+        </p>
       </div>
     );
   }
@@ -48,7 +50,7 @@ export function ResumeAttachmentTab({
     try {
       setIsDownloading(true);
       const response = await fetch(resumeUrl);
-      
+
       if (!response.ok) {
         throw new Error("Failed to download resume");
       }
@@ -62,7 +64,7 @@ export function ResumeAttachmentTab({
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      
+
       toast.success("Resume downloaded successfully");
     } catch (error) {
       console.error("Download error:", error);
@@ -75,7 +77,7 @@ export function ResumeAttachmentTab({
   const handlePreview = () => {
     try {
       const ext = getFileExtension();
-      
+
       // For PDF and images, open directly in new tab
       if (["pdf", "jpg", "jpeg", "png", "gif"].includes(ext)) {
         window.open(resumeUrl, "_blank");
@@ -84,7 +86,7 @@ export function ResumeAttachmentTab({
         // The browser will handle it or prompt download
         window.open(resumeUrl, "_blank");
       }
-      
+
       toast.success("Opening resume preview");
     } catch (error) {
       console.error("Preview error:", error);
@@ -167,7 +169,8 @@ export function ResumeAttachmentTab({
 
       <div className="text-xs text-gray-500 p-3 bg-blue-50 rounded-lg border border-blue-100">
         <p>
-          💡 <strong>Tip:</strong> You can preview the resume directly or download it to your computer.
+          💡 <strong>Tip:</strong> You can preview the resume directly or
+          download it to your computer.
         </p>
       </div>
     </div>

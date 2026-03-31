@@ -5,6 +5,7 @@
 This package contains the complete source code for the CRM Application with the following features:
 
 ### ✅ Authentication System
+
 - **Email/Password Login** - No OAuth, pure email/password authentication
 - **User Registration** - Admin can create users
 - **Password Reset** - Forgot password functionality
@@ -12,6 +13,7 @@ This package contains the complete source code for the CRM Application with the 
 - **Role-Based Access** - Admin, Staff, Trainer, Customer, Manager roles
 
 ### 📊 Core Features
+
 - **Lead Management** - Create, edit, delete leads with full details
 - **Customer Management** - Track customer information and history
 - **Task Management** - Create and manage tasks with due dates
@@ -22,6 +24,7 @@ This package contains the complete source code for the CRM Application with the 
 - **Reports & Analytics** - Business metrics and dashboards
 
 ### 🎨 User Interface
+
 - **Responsive Design** - Works on desktop, tablet, mobile
 - **Dark/Light Theme** - Theme switching support
 - **Modern UI Components** - Built with shadcn/ui and Tailwind CSS
@@ -32,6 +35,7 @@ This package contains the complete source code for the CRM Application with the 
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - **React 19** - UI framework
 - **Vite** - Build tool
 - **TypeScript** - Type safety
@@ -41,6 +45,7 @@ This package contains the complete source code for the CRM Application with the 
 - **Wouter** - Routing
 
 ### Backend
+
 - **Express.js** - Web server
 - **tRPC** - RPC framework
 - **Drizzle ORM** - Database ORM
@@ -49,6 +54,7 @@ This package contains the complete source code for the CRM Application with the 
 - **JWT** - Session tokens
 
 ### Database
+
 - **MySQL 8.0+** or **TiDB**
 - **Drizzle Kit** - Schema management
 
@@ -91,6 +97,7 @@ OWNER_OPEN_ID=owner_id_123
 ### Deprecated Variables (NOT USED)
 
 The following OAuth variables are **NOT USED** in this configuration:
+
 - `VITE_OAUTH_PORTAL_URL`
 - `OAUTH_SERVER_URL`
 - `VITE_OAUTH_PORTAL_URL`
@@ -102,6 +109,7 @@ The following OAuth variables are **NOT USED** in this configuration:
 ### Step 1: Prerequisites
 
 Ensure you have installed:
+
 - Node.js v18+ ([download](https://nodejs.org/))
 - MySQL 8.0+ or TiDB ([download](https://www.mysql.com/downloads/))
 - Git (optional, [download](https://git-scm.com/))
@@ -204,6 +212,7 @@ INSERT INTO users (
 ```
 
 **Default Admin Credentials:**
+
 - Email: `admin@example.com`
 - Password: `Admin@123`
 
@@ -402,6 +411,7 @@ Error: connect ECONNREFUSED 127.0.0.1:3306
 ```
 
 **Solution:**
+
 ```bash
 # Check MySQL is running
 sudo systemctl status mysql
@@ -420,6 +430,7 @@ Error: listen EADDRINUSE :::3000
 ```
 
 **Solution:**
+
 ```bash
 # Find process using port 3000
 lsof -i :3000
@@ -438,6 +449,7 @@ Error: JWT_SECRET is not defined
 ```
 
 **Solution:**
+
 ```bash
 # Ensure .env.local exists and has JWT_SECRET
 cat .env.local
@@ -449,6 +461,7 @@ pnpm dev
 ### Issue: Login Fails with "User not found"
 
 **Solution:**
+
 ```bash
 # Verify admin user exists in database
 mysql -u root -p crm_app -e "SELECT id, email, role FROM users;"
@@ -461,6 +474,7 @@ mysql -u root -p crm_app -e "SELECT id, email, role FROM users;"
 ## 📊 Database Schema Overview
 
 ### Users Table
+
 ```sql
 CREATE TABLE users (
   id INT PRIMARY KEY AUTO_INCREMENT,
@@ -475,6 +489,7 @@ CREATE TABLE users (
 ```
 
 ### Leads Table
+
 ```sql
 CREATE TABLE leads (
   id INT PRIMARY KEY AUTO_INCREMENT,

@@ -1,4 +1,4 @@
-CREATE TABLE `notification_deliveries` (
+CREATE TABLE IF NOT EXISTS `notification_deliveries` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`notificationEventId` int NOT NULL,
 	`recipientId` int NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE `notification_deliveries` (
 	CONSTRAINT `notification_deliveries_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `notification_engagement` (
+CREATE TABLE IF NOT EXISTS `notification_engagement` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`notificationEventId` int NOT NULL,
 	`userId` int NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE `notification_engagement` (
 	CONSTRAINT `notification_engagement_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `notification_events` (
+CREATE TABLE IF NOT EXISTS `notification_events` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`notificationId` varchar(64) NOT NULL,
 	`type` enum('stage_changed','bottleneck_detected','shift_change','placement_success') NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE `notification_events` (
 	CONSTRAINT `notification_events_notificationId_unique` UNIQUE(`notificationId`)
 );
 --> statement-breakpoint
-CREATE TABLE `notification_stats` (
+CREATE TABLE IF NOT EXISTS `notification_stats` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`date` varchar(10) NOT NULL,
 	`department` enum('recruitment','training','marketing') NOT NULL,
@@ -59,9 +59,9 @@ CREATE TABLE `notification_stats` (
 	CONSTRAINT `notification_stats_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-ALTER TABLE `notification_deliveries` ADD CONSTRAINT `notification_deliveries_notificationEventId_notification_events_id_fk` FOREIGN KEY (`notificationEventId`) REFERENCES `notification_events`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_deliveries` ADD CONSTRAINT `nd_notificationEventId_ne_id_fk` FOREIGN KEY (`notificationEventId`) REFERENCES `notification_events`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `notification_deliveries` ADD CONSTRAINT `notification_deliveries_recipientId_users_id_fk` FOREIGN KEY (`recipientId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `notification_engagement` ADD CONSTRAINT `notification_engagement_notificationEventId_notification_events_id_fk` FOREIGN KEY (`notificationEventId`) REFERENCES `notification_events`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_engagement` ADD CONSTRAINT `neng_notificationEventId_ne_id_fk` FOREIGN KEY (`notificationEventId`) REFERENCES `notification_events`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `notification_engagement` ADD CONSTRAINT `notification_engagement_userId_users_id_fk` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `notification_events` ADD CONSTRAINT `notification_events_senderId_users_id_fk` FOREIGN KEY (`senderId`) REFERENCES `users`(`id`) ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `nd_notificationEventId_idx` ON `notification_deliveries` (`notificationEventId`);--> statement-breakpoint

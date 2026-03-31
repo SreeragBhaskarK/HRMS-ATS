@@ -72,7 +72,7 @@ export function CreateUserModal({
       onOpenChange(false);
       onSuccess?.();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to create user");
       setErrors({ submit: error.message || "Failed to create user" });
     },
@@ -106,17 +106,27 @@ export function CreateUserModal({
       role: formData.role,
       department: formData.department || undefined,
       managerId: formData.managerId ? parseInt(formData.managerId) : undefined,
-      teamLeadId: formData.teamLeadId ? parseInt(formData.teamLeadId) : undefined,
+      teamLeadId: formData.teamLeadId
+        ? parseInt(formData.teamLeadId)
+        : undefined,
       inTraining: formData.inTraining,
-      trainingProgram: formData.inTraining ? formData.trainingProgram : undefined,
-      trainingStartDate: formData.inTraining ? formData.trainingStartDate : undefined,
-      trainingEndDate: formData.inTraining ? formData.trainingEndDate : undefined,
+      trainingProgram: formData.inTraining
+        ? formData.trainingProgram
+        : undefined,
+      trainingStartDate: formData.inTraining
+        ? formData.trainingStartDate
+        : undefined,
+      trainingEndDate: formData.inTraining
+        ? formData.trainingEndDate
+        : undefined,
     });
   };
 
   const users = usersData?.data || [];
-  const managers = users.filter((u) => ["admin", "manager"].includes(u.role));
-  const teamLeads = users.filter((u) => ["team_lead", "manager"].includes(u.role));
+  const managers = users.filter(u => ["admin", "manager"].includes(u.role));
+  const teamLeads = users.filter(u =>
+    ["team_lead", "manager"].includes(u.role)
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -139,7 +149,7 @@ export function CreateUserModal({
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={(e) =>
+                  onChange={e =>
                     setFormData({ ...formData, name: e.target.value })
                   }
                   placeholder="John Doe"
@@ -156,7 +166,7 @@ export function CreateUserModal({
                   id="email"
                   type="email"
                   value={formData.email}
-                  onChange={(e) =>
+                  onChange={e =>
                     setFormData({ ...formData, email: e.target.value })
                   }
                   placeholder="john@company.com"
@@ -171,9 +181,12 @@ export function CreateUserModal({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="role">Role *</Label>
-                <Select value={formData.role} onValueChange={(value) =>
-                  setFormData({ ...formData, role: value })
-                }>
+                <Select
+                  value={formData.role}
+                  onValueChange={value =>
+                    setFormData({ ...formData, role: value })
+                  }
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -196,7 +209,7 @@ export function CreateUserModal({
                 <Input
                   id="department"
                   value={formData.department}
-                  onChange={(e) =>
+                  onChange={e =>
                     setFormData({ ...formData, department: e.target.value })
                   }
                   placeholder="Sales, Support, etc."
@@ -214,7 +227,7 @@ export function CreateUserModal({
                 <Label htmlFor="manager">Manager</Label>
                 <Select
                   value={formData.managerId}
-                  onValueChange={(value) =>
+                  onValueChange={value =>
                     setFormData({ ...formData, managerId: value })
                   }
                 >
@@ -223,7 +236,7 @@ export function CreateUserModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">None</SelectItem>
-                    {managers.map((user) => (
+                    {managers.map(user => (
                       <SelectItem key={user.id} value={user.id.toString()}>
                         {user.name} ({user.email})
                       </SelectItem>
@@ -236,7 +249,7 @@ export function CreateUserModal({
                 <Label htmlFor="teamLead">Team Lead</Label>
                 <Select
                   value={formData.teamLeadId}
-                  onValueChange={(value) =>
+                  onValueChange={value =>
                     setFormData({ ...formData, teamLeadId: value })
                   }
                 >
@@ -245,7 +258,7 @@ export function CreateUserModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">None</SelectItem>
-                    {teamLeads.map((user) => (
+                    {teamLeads.map(user => (
                       <SelectItem key={user.id} value={user.id.toString()}>
                         {user.name} ({user.email})
                       </SelectItem>
@@ -262,7 +275,7 @@ export function CreateUserModal({
               <Checkbox
                 id="inTraining"
                 checked={formData.inTraining}
-                onCheckedChange={(checked) =>
+                onCheckedChange={checked =>
                   setFormData({ ...formData, inTraining: checked as boolean })
                 }
               />
@@ -278,7 +291,7 @@ export function CreateUserModal({
                   <Input
                     id="program"
                     value={formData.trainingProgram}
-                    onChange={(e) =>
+                    onChange={e =>
                       setFormData({
                         ...formData,
                         trainingProgram: e.target.value,
@@ -294,7 +307,7 @@ export function CreateUserModal({
                     id="startDate"
                     type="date"
                     value={formData.trainingStartDate}
-                    onChange={(e) =>
+                    onChange={e =>
                       setFormData({
                         ...formData,
                         trainingStartDate: e.target.value,
@@ -309,7 +322,7 @@ export function CreateUserModal({
                     id="endDate"
                     type="date"
                     value={formData.trainingEndDate}
-                    onChange={(e) =>
+                    onChange={e =>
                       setFormData({
                         ...formData,
                         trainingEndDate: e.target.value,

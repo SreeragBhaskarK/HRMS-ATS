@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { TeamHierarchyTree } from "./TeamHierarchyTree";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, AlertCircle, RefreshCw } from "lucide-react";
@@ -27,7 +33,12 @@ export function TeamHierarchyDashboard({
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Fetch manager hierarchy
-  const { data: hierarchy, isLoading, error, refetch } = trpc.teams.getManagerHierarchy.useQuery(
+  const {
+    data: hierarchy,
+    isLoading,
+    error,
+    refetch,
+  } = trpc.teams.getManagerHierarchy.useQuery(
     { managerId },
     { enabled: !!managerId }
   );
@@ -44,8 +55,16 @@ export function TeamHierarchyDashboard({
   // Calculate statistics
   const stats = {
     totalTeamLeads: hierarchy?.length || 0,
-    totalAgents: hierarchy?.reduce((sum, tl) => sum + (tl.subordinates?.length || 0), 0) || 0,
-    totalMembers: 1 + (hierarchy?.length || 0) + (hierarchy?.reduce((sum, tl) => sum + (tl.subordinates?.length || 0), 0) || 0),
+    totalAgents:
+      hierarchy?.reduce((sum, tl) => sum + (tl.subordinates?.length || 0), 0) ||
+      0,
+    totalMembers:
+      1 +
+      (hierarchy?.length || 0) +
+      (hierarchy?.reduce(
+        (sum, tl) => sum + (tl.subordinates?.length || 0),
+        0
+      ) || 0),
   };
 
   return (
@@ -88,7 +107,9 @@ export function TeamHierarchyDashboard({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold">Organization Chart</h2>
-            <p className="text-sm text-gray-600">Click on members to edit or reassign</p>
+            <p className="text-sm text-gray-600">
+              Click on members to edit or reassign
+            </p>
           </div>
           <Button
             variant="outline"
@@ -97,7 +118,9 @@ export function TeamHierarchyDashboard({
             disabled={isRefreshing}
             className="gap-2"
           >
-            <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
             Refresh
           </Button>
         </div>

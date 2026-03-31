@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { encryptData, decryptData } from "./encryption";
-import { getIntegrationSettings, updateIntegrationSettings, getAllIntegrationSettings } from "./db";
+import {
+  getIntegrationSettings,
+  updateIntegrationSettings,
+  getAllIntegrationSettings,
+} from "./db";
 
 describe("Integration Settings - Encryption", () => {
   it("should encrypt and decrypt Google Calendar settings", () => {
@@ -133,12 +137,26 @@ describe("Integration Settings - Database", () => {
   });
 
   it("should retrieve all integration settings", async () => {
-    const googleData = { clientId: "google-123", clientSecret: "google-secret" };
-    const zoomData = { accountId: "zoom-123", clientId: "zoom-client", clientSecret: "zoom-secret" };
-    const stripeData = { publishableKey: "pk_test_123", secretKey: "sk_test_456" };
+    const googleData = {
+      clientId: "google-123",
+      clientSecret: "google-secret",
+    };
+    const zoomData = {
+      accountId: "zoom-123",
+      clientId: "zoom-client",
+      clientSecret: "zoom-secret",
+    };
+    const stripeData = {
+      publishableKey: "pk_test_123",
+      secretKey: "sk_test_456",
+    };
 
     // Save all three
-    await updateIntegrationSettings("google_calendar", encryptData(googleData), 1);
+    await updateIntegrationSettings(
+      "google_calendar",
+      encryptData(googleData),
+      1
+    );
     await updateIntegrationSettings("zoom", encryptData(zoomData), 1);
     await updateIntegrationSettings("stripe", encryptData(stripeData), 1);
 
@@ -157,7 +175,9 @@ describe("Integration Settings - Database", () => {
   });
 
   it("should return null for non-existent integration", async () => {
-    const result = await getIntegrationSettings("non_existent_integration_12345");
+    const result = await getIntegrationSettings(
+      "non_existent_integration_12345"
+    );
     expect(result).toBeNull();
   });
 });

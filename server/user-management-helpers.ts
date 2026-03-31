@@ -39,7 +39,7 @@ export async function listUsers(filters: UserFilters) {
   }
 
   const query = db.select().from(users);
-  
+
   if (conditions.length > 0) {
     query.where(and(...conditions));
   }
@@ -54,7 +54,11 @@ export async function getUserById(userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
   return result[0] || null;
 }
 
@@ -96,7 +100,8 @@ export async function updateUser(userId: number, updates: any) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  const result = await db.update(users)
+  const result = await db
+    .update(users)
     .set(updates)
     .where(eq(users.id, userId));
 
@@ -108,7 +113,8 @@ export async function deleteUser(userId: number) {
   if (!db) throw new Error("Database connection failed");
 
   // Soft delete - set isActive to false
-  return await db.update(users)
+  return await db
+    .update(users)
     .set({ isActive: false })
     .where(eq(users.id, userId));
 }
@@ -117,9 +123,7 @@ export async function changeUserStatus(userId: number, isActive: boolean) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.update(users)
-    .set({ isActive })
-    .where(eq(users.id, userId));
+  return await db.update(users).set({ isActive }).where(eq(users.id, userId));
 }
 
 export async function bulkChangeStatus(userIds: number[], isActive: boolean) {
@@ -128,9 +132,7 @@ export async function bulkChangeStatus(userIds: number[], isActive: boolean) {
 
   // Update all users in the list
   for (const userId of userIds) {
-    await db.update(users)
-      .set({ isActive })
-      .where(eq(users.id, userId));
+    await db.update(users).set({ isActive }).where(eq(users.id, userId));
   }
 
   return { success: true, count: userIds.length };
@@ -141,7 +143,8 @@ export async function bulkChangeRole(userIds: number[], role: string) {
   if (!db) throw new Error("Database connection failed");
 
   for (const userId of userIds) {
-    await db.update(users)
+    await db
+      .update(users)
       .set({ role: role as any })
       .where(eq(users.id, userId));
   }
@@ -155,9 +158,7 @@ export async function bulkDelete(userIds: number[]) {
 
   // Soft delete - set isActive to false for all
   for (const userId of userIds) {
-    await db.update(users)
-      .set({ isActive: false })
-      .where(eq(users.id, userId));
+    await db.update(users).set({ isActive: false }).where(eq(users.id, userId));
   }
 
   return { success: true, count: userIds.length };
@@ -167,64 +168,58 @@ export async function getUsersByDepartment(department: string) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.department, department),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.department, department), eq(users.isActive, true)));
 }
 
 export async function getUsersByTeamLead(teamLeadId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.teamLeadId, teamLeadId),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.teamLeadId, teamLeadId), eq(users.isActive, true)));
 }
 
 export async function getUsersByManager(managerId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.managerId, managerId),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.managerId, managerId), eq(users.isActive, true)));
 }
 
 export async function getTeamLeads() {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.role, "team_lead"),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.role, "team_lead"), eq(users.isActive, true)));
 }
 
 export async function getManagers() {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.role, "manager"),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.role, "manager"), eq(users.isActive, true)));
 }
 
 export async function getUsersInTraining() {
   const db = await getDb();
   if (!db) throw new Error("Database connection failed");
 
-  return await db.select().from(users)
-    .where(and(
-      eq(users.inTraining, true),
-      eq(users.isActive, true)
-    ));
+  return await db
+    .select()
+    .from(users)
+    .where(and(eq(users.inTraining, true), eq(users.isActive, true)));
 }

@@ -76,7 +76,9 @@ function MergeFieldButton({ onInsert }: { onInsert: (field: string) => void }) {
       <DropdownMenuContent>
         {MERGE_FIELDS.map(f => (
           <DropdownMenuItem key={f.value} onClick={() => onInsert(f.value)}>
-            <span className="font-mono text-xs text-green-600 mr-2">{f.value}</span>
+            <span className="font-mono text-xs text-green-600 mr-2">
+              {f.value}
+            </span>
             {f.label}
           </DropdownMenuItem>
         ))}
@@ -94,13 +96,13 @@ function formatFileSize(bytes: number): string {
 
 // ─── Attachment item type ─────────────────────────────────────────────────────
 interface AttachmentItem {
-  id?: number;            // set after saving to DB
+  id?: number; // set after saving to DB
   filename: string;
   fileUrl: string;
   fileKey: string;
   mimeType: string;
   size: number;
-  isNew?: boolean;        // not yet saved to DB
+  isNew?: boolean; // not yet saved to DB
 }
 
 // ─── Rich Text Editor ─────────────────────────────────────────────────────────
@@ -130,7 +132,8 @@ function RichEditor({
         inline: false,
         allowBase64: false,
         HTMLAttributes: {
-          style: "max-width: 100%; height: auto; display: block; margin: 8px 0;",
+          style:
+            "max-width: 100%; height: auto; display: block; margin: 8px 0;",
         },
       }),
     ],
@@ -151,7 +154,13 @@ function RichEditor({
       toast.error("Image must be under 10MB");
       return;
     }
-    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
+    const allowed = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
     if (!allowed.includes(file.type)) {
       toast.error("Only JPG, PNG, GIF, WebP images are allowed");
       return;
@@ -161,7 +170,10 @@ function RichEditor({
     try {
       const formData = new FormData();
       formData.append("image", file);
-      const res = await fetch("/api/upload/email-image", { method: "POST", body: formData });
+      const res = await fetch("/api/upload/email-image", {
+        method: "POST",
+        body: formData,
+      });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Upload failed");
@@ -188,10 +200,16 @@ function RichEditor({
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "application/vnd.ms-powerpoint",
       "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp",
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "image/webp",
     ];
     if (!allowed.includes(file.type)) {
-      toast.error("Only PDF, DOC, DOCX, PPT, PPTX, and image files are allowed");
+      toast.error(
+        "Only PDF, DOC, DOCX, PPT, PPTX, and image files are allowed"
+      );
       return;
     }
 
@@ -199,7 +217,10 @@ function RichEditor({
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/upload/email-attachment", { method: "POST", body: formData });
+      const res = await fetch("/api/upload/email-attachment", {
+        method: "POST",
+        body: formData,
+      });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Upload failed");
@@ -267,7 +288,9 @@ function RichEditor({
           variant="ghost"
           size="sm"
           className={`h-7 px-2 text-xs ${editor.isActive("heading", { level: 2 }) ? "bg-gray-200 dark:bg-gray-700" : ""}`}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          onClick={() =>
+            editor.chain().focus().toggleHeading({ level: 2 }).run()
+          }
         >
           H2
         </Button>
@@ -360,7 +383,9 @@ function RichEditor({
         </div>
 
         {attachments.length === 0 ? (
-          <p className="text-xs text-gray-400 italic">No attachments. Click "Attach File" to add PDF, DOC, PPT, or images.</p>
+          <p className="text-xs text-gray-400 italic">
+            No attachments. Click "Attach File" to add PDF, DOC, PPT, or images.
+          </p>
         ) : (
           <div className="space-y-1">
             {attachments.map((att, i) => (
@@ -369,8 +394,12 @@ function RichEditor({
                 className="flex items-center gap-2 bg-white dark:bg-gray-900 border rounded px-2 py-1"
               >
                 <FileText className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                <span className="text-xs truncate flex-1 min-w-0">{att.filename}</span>
-                <span className="text-xs text-gray-400 shrink-0">{formatFileSize(att.size)}</span>
+                <span className="text-xs truncate flex-1 min-w-0">
+                  {att.filename}
+                </span>
+                <span className="text-xs text-gray-400 shrink-0">
+                  {formatFileSize(att.size)}
+                </span>
                 <a
                   href={att.fileUrl}
                   target="_blank"
@@ -434,7 +463,12 @@ interface TemplateFormProps {
   isAdmin: boolean;
 }
 
-function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormProps) {
+function TemplateFormDialog({
+  open,
+  onClose,
+  initial,
+  isAdmin,
+}: TemplateFormProps) {
   const utils = trpc.useUtils();
   const isEdit = !!initial?.id;
 
@@ -444,18 +478,22 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
   const [visibility, setVisibility] = useState<"private" | "role" | "global">(
     (initial?.visibility as "private" | "role" | "global") ?? "private"
   );
-  const [visibleToRoles, setVisibleToRoles] = useState<string[]>(initial?.visibleToRoles ?? []);
-  const [attachments, setAttachments] = useState<AttachmentItem[]>(initial?.attachments ?? []);
+  const [visibleToRoles, setVisibleToRoles] = useState<string[]>(
+    initial?.visibleToRoles ?? []
+  );
+  const [attachments, setAttachments] = useState<AttachmentItem[]>(
+    initial?.attachments ?? []
+  );
 
   const createMutation = trpc.emailTemplates.create.useMutation({
-    onSuccess: async (data) => {
+    onSuccess: async data => {
       // Save any new attachments
       await saveNewAttachments(data.id);
       toast.success("Template created");
       utils.emailTemplates.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const updateMutation = trpc.emailTemplates.update.useMutation({
@@ -465,11 +503,12 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
       utils.emailTemplates.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const addAttachmentMutation = trpc.emailTemplates.addAttachment.useMutation();
-  const removeAttachmentMutation = trpc.emailTemplates.removeAttachment.useMutation();
+  const removeAttachmentMutation =
+    trpc.emailTemplates.removeAttachment.useMutation();
 
   const saveNewAttachments = async (templateId: number) => {
     // Save newly uploaded attachments to DB
@@ -507,12 +546,26 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
   const handleSubmit = () => {
     if (!name.trim()) return toast.error("Template name is required");
     if (!subject.trim()) return toast.error("Subject is required");
-    if (!content.trim() || content === "<p></p>") return toast.error("Content is required");
+    if (!content.trim() || content === "<p></p>")
+      return toast.error("Content is required");
 
     if (isEdit && initial?.id) {
-      updateMutation.mutate({ id: initial.id, name, subject, content, visibility, visibleToRoles });
+      updateMutation.mutate({
+        id: initial.id,
+        name,
+        subject,
+        content,
+        visibility,
+        visibleToRoles,
+      });
     } else {
-      createMutation.mutate({ name, subject, content, visibility, visibleToRoles });
+      createMutation.mutate({
+        name,
+        subject,
+        content,
+        visibility,
+        visibleToRoles,
+      });
     }
   };
 
@@ -528,7 +581,9 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Template" : "New Email Template"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit Template" : "New Email Template"}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -555,7 +610,8 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
           <div>
             <Label>Email Body *</Label>
             <p className="text-xs text-gray-500 mb-1">
-              Use the toolbar to format text, insert images, and attach files. Images will be responsive (max-width: 100%).
+              Use the toolbar to format text, insert images, and attach files.
+              Images will be responsive (max-width: 100%).
             </p>
             <div className="mt-1">
               <RichEditor
@@ -572,7 +628,9 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
               <Label>Visibility</Label>
               <Select
                 value={visibility}
-                onValueChange={v => setVisibility(v as "private" | "role" | "global")}
+                onValueChange={v =>
+                  setVisibility(v as "private" | "role" | "global")
+                }
               >
                 <SelectTrigger className="mt-1">
                   <SelectValue />
@@ -580,7 +638,9 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
                 <SelectContent>
                   <SelectItem value="private">Private (only me)</SelectItem>
                   <SelectItem value="role">Role-based</SelectItem>
-                  {isAdmin && <SelectItem value="global">Global (everyone)</SelectItem>}
+                  {isAdmin && (
+                    <SelectItem value="global">Global (everyone)</SelectItem>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -593,7 +653,9 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
                     <Button
                       key={role}
                       type="button"
-                      variant={visibleToRoles.includes(role) ? "default" : "outline"}
+                      variant={
+                        visibleToRoles.includes(role) ? "default" : "outline"
+                      }
                       size="sm"
                       onClick={() => toggleRole(role)}
                       className="capitalize"
@@ -612,7 +674,11 @@ function TemplateFormDialog({ open, onClose, initial, isAdmin }: TemplateFormPro
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isPending}>
-            {isPending ? "Saving..." : isEdit ? "Save Changes" : "Create Template"}
+            {isPending
+              ? "Saving..."
+              : isEdit
+                ? "Save Changes"
+                : "Create Template"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -628,7 +694,12 @@ function PreviewDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  template: { name: string; subject: string; content: string; attachments?: AttachmentItem[] } | null;
+  template: {
+    name: string;
+    subject: string;
+    content: string;
+    attachments?: AttachmentItem[];
+  } | null;
 }) {
   if (!template) return null;
 
@@ -645,7 +716,10 @@ function PreviewDialog({
   const renderContent = (text: string) => {
     let result = text;
     for (const [key, val] of Object.entries(sampleData)) {
-      result = result.replaceAll(key, `<mark class="bg-yellow-100 px-0.5 rounded">${val}</mark>`);
+      result = result.replaceAll(
+        key,
+        `<mark class="bg-yellow-100 px-0.5 rounded">${val}</mark>`
+      );
     }
     return result;
   };
@@ -661,25 +735,35 @@ function PreviewDialog({
             <p className="text-xs text-gray-500 mb-1">Subject</p>
             <p
               className="font-medium"
-              dangerouslySetInnerHTML={{ __html: renderContent(template.subject) }}
+              dangerouslySetInnerHTML={{
+                __html: renderContent(template.subject),
+              }}
             />
           </div>
           <div className="border rounded p-4">
-            <p className="text-xs text-gray-500 mb-2">Body (sample data filled in)</p>
+            <p className="text-xs text-gray-500 mb-2">
+              Body (sample data filled in)
+            </p>
             <div
               className="prose prose-sm dark:prose-invert max-w-none [&_img]:max-w-full [&_img]:h-auto"
-              dangerouslySetInnerHTML={{ __html: renderContent(template.content) }}
+              dangerouslySetInnerHTML={{
+                __html: renderContent(template.content),
+              }}
             />
           </div>
           {template.attachments && template.attachments.length > 0 && (
             <div className="border rounded p-3">
-              <p className="text-xs text-gray-500 mb-2">Attachments ({template.attachments.length})</p>
+              <p className="text-xs text-gray-500 mb-2">
+                Attachments ({template.attachments.length})
+              </p>
               <div className="space-y-1">
                 {template.attachments.map((att, i) => (
                   <div key={i} className="flex items-center gap-2 text-sm">
                     <FileText className="w-4 h-4 text-gray-400 shrink-0" />
                     <span className="truncate flex-1">{att.filename}</span>
-                    <span className="text-xs text-gray-400">{formatFileSize(att.size)}</span>
+                    <span className="text-xs text-gray-400">
+                      {formatFileSize(att.size)}
+                    </span>
                     <a
                       href={att.fileUrl}
                       target="_blank"
@@ -695,7 +779,9 @@ function PreviewDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -707,7 +793,9 @@ export default function EmailTemplates() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
 
-  const [filter, setFilter] = useState<"all" | "mine" | "global" | "role">("all");
+  const [filter, setFilter] = useState<"all" | "mine" | "global" | "role">(
+    "all"
+  );
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editTemplate, setEditTemplate] = useState<{
@@ -728,14 +816,16 @@ export default function EmailTemplates() {
 
   const utils = trpc.useUtils();
 
-  const { data: templates = [], isLoading } = trpc.emailTemplates.list.useQuery({ filter });
+  const { data: templates = [], isLoading } = trpc.emailTemplates.list.useQuery(
+    { filter }
+  );
 
   const deleteMutation = trpc.emailTemplates.delete.useMutation({
     onSuccess: () => {
       toast.success("Template deleted");
       utils.emailTemplates.list.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const updateMutation = trpc.emailTemplates.update.useMutation({
@@ -743,7 +833,7 @@ export default function EmailTemplates() {
       toast.success("Template updated");
       utils.emailTemplates.list.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const handleDelete = (id: number, name: string) => {
@@ -755,38 +845,45 @@ export default function EmailTemplates() {
     updateMutation.mutate({ id, isLocked: !isLocked });
   };
 
-  const handleEdit = (t: typeof templates[0]) => {
+  const handleEdit = (t: (typeof templates)[0]) => {
     let roles: string[] = [];
-    try { roles = JSON.parse(t.visibleToRoles || "[]"); } catch {}
+    try {
+      roles = JSON.parse(t.visibleToRoles || "[]");
+    } catch {}
     setEditTemplate({
       id: t.id,
       name: t.name,
       subject: t.subject,
-      content: "",  // will be fetched
+      content: "", // will be fetched
       visibility: t.visibility,
       visibleToRoles: roles,
       attachments: [],
     });
     // Fetch full content + attachments
     utils.emailTemplates.get.fetch({ id: t.id }).then(full => {
-      setEditTemplate(prev => prev ? {
-        ...prev,
-        content: full.content,
-        attachments: (full.attachments || []).map((a: any) => ({
-          id: a.id,
-          filename: a.filename,
-          fileUrl: a.fileUrl,
-          fileKey: a.fileKey,
-          mimeType: a.mimeType,
-          size: a.size,
-        })),
-      } : null);
+      setEditTemplate(prev =>
+        prev
+          ? {
+              ...prev,
+              content: full.content,
+              attachments: (full.attachments || []).map((a: any) => ({
+                id: a.id,
+                filename: a.filename,
+                fileUrl: a.fileUrl,
+                fileKey: a.fileKey,
+                mimeType: a.mimeType,
+                size: a.size,
+              })),
+            }
+          : null
+      );
     });
   };
 
-  const filtered = templates.filter(t =>
-    t.name.toLowerCase().includes(search.toLowerCase()) ||
-    t.subject.toLowerCase().includes(search.toLowerCase())
+  const filtered = templates.filter(
+    t =>
+      t.name.toLowerCase().includes(search.toLowerCase()) ||
+      t.subject.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -797,7 +894,8 @@ export default function EmailTemplates() {
           <div>
             <h1 className="text-2xl font-bold">Email Templates</h1>
             <p className="text-sm text-gray-500 mt-0.5">
-              Create and manage reusable email templates with merge fields, images, and attachments
+              Create and manage reusable email templates with merge fields,
+              images, and attachments
             </p>
           </div>
           <Button onClick={() => setShowForm(true)}>
@@ -808,7 +906,10 @@ export default function EmailTemplates() {
 
         {/* Filters */}
         <div className="flex items-center gap-4 flex-wrap">
-          <Tabs value={filter} onValueChange={v => setFilter(v as typeof filter)}>
+          <Tabs
+            value={filter}
+            onValueChange={v => setFilter(v as typeof filter)}
+          >
             <TabsList>
               <TabsTrigger value="all">All</TabsTrigger>
               <TabsTrigger value="mine">My Templates</TabsTrigger>
@@ -831,14 +932,19 @@ export default function EmailTemplates() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-40 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+              <div
+                key={i}
+                className="h-40 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse"
+              />
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 text-gray-500">
             <Mail className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p className="font-medium">No templates found</p>
-            <p className="text-sm mt-1">Create your first email template to get started</p>
+            <p className="text-sm mt-1">
+              Create your first email template to get started
+            </p>
             <Button className="mt-4" onClick={() => setShowForm(true)}>
               <Plus className="w-4 h-4 mr-2" /> Create Template
             </Button>
@@ -849,65 +955,94 @@ export default function EmailTemplates() {
               const canEdit = isAdmin || template.createdBy === user?.id;
               const canDelete = isAdmin || template.createdBy === user?.id;
               let roles: string[] = [];
-              try { roles = JSON.parse(template.visibleToRoles || "[]"); } catch {}
+              try {
+                roles = JSON.parse(template.visibleToRoles || "[]");
+              } catch {}
 
               return (
-                <Card key={template.id} className="relative group hover:shadow-md transition-shadow">
+                <Card
+                  key={template.id}
+                  className="relative group hover:shadow-md transition-shadow"
+                >
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <CardTitle className="text-base truncate flex items-center gap-2">
-                          {template.isLocked && <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                          {template.isLocked && (
+                            <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          )}
                           {template.name}
                         </CardTitle>
-                        <p className="text-xs text-gray-500 truncate mt-0.5">{template.subject}</p>
+                        <p className="text-xs text-gray-500 truncate mt-0.5">
+                          {template.subject}
+                        </p>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 shrink-0"
+                          >
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             onClick={() => {
-                              utils.emailTemplates.get.fetch({ id: template.id }).then(full => {
-                                setPreviewTemplate({
-                                  name: full.name,
-                                  subject: full.subject,
-                                  content: full.content,
-                                  attachments: (full.attachments || []).map((a: any) => ({
-                                    id: a.id,
-                                    filename: a.filename,
-                                    fileUrl: a.fileUrl,
-                                    fileKey: a.fileKey,
-                                    mimeType: a.mimeType,
-                                    size: a.size,
-                                  })),
+                              utils.emailTemplates.get
+                                .fetch({ id: template.id })
+                                .then(full => {
+                                  setPreviewTemplate({
+                                    name: full.name,
+                                    subject: full.subject,
+                                    content: full.content,
+                                    attachments: (full.attachments || []).map(
+                                      (a: any) => ({
+                                        id: a.id,
+                                        filename: a.filename,
+                                        fileUrl: a.fileUrl,
+                                        fileKey: a.fileKey,
+                                        mimeType: a.mimeType,
+                                        size: a.size,
+                                      })
+                                    ),
+                                  });
                                 });
-                              });
                             }}
                           >
                             <Eye className="w-4 h-4 mr-2" /> Preview
                           </DropdownMenuItem>
                           {canEdit && !template.isLocked && (
-                            <DropdownMenuItem onClick={() => handleEdit(template)}>
+                            <DropdownMenuItem
+                              onClick={() => handleEdit(template)}
+                            >
                               <Edit className="w-4 h-4 mr-2" /> Edit
                             </DropdownMenuItem>
                           )}
                           {isAdmin && (
-                            <DropdownMenuItem onClick={() => handleToggleLock(template.id, template.isLocked)}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleToggleLock(template.id, template.isLocked)
+                              }
+                            >
                               {template.isLocked ? (
-                                <><Unlock className="w-4 h-4 mr-2" /> Unlock</>
+                                <>
+                                  <Unlock className="w-4 h-4 mr-2" /> Unlock
+                                </>
                               ) : (
-                                <><Lock className="w-4 h-4 mr-2" /> Lock</>
+                                <>
+                                  <Lock className="w-4 h-4 mr-2" /> Lock
+                                </>
                               )}
                             </DropdownMenuItem>
                           )}
                           {canDelete && (
                             <DropdownMenuItem
                               className="text-red-600"
-                              onClick={() => handleDelete(template.id, template.name)}
+                              onClick={() =>
+                                handleDelete(template.id, template.name)
+                              }
                             >
                               <Trash2 className="w-4 h-4 mr-2" /> Delete
                             </DropdownMenuItem>
@@ -920,12 +1055,16 @@ export default function EmailTemplates() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <VisibilityBadge visibility={template.visibility} />
                       {template.visibility === "role" && roles.length > 0 && (
-                        <span className="text-xs text-gray-500">{roles.join(", ")}</span>
+                        <span className="text-xs text-gray-500">
+                          {roles.join(", ")}
+                        </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs text-gray-400">
                       <span>Used {template.usageCount} times</span>
-                      <span>{new Date(template.updatedAt).toLocaleDateString()}</span>
+                      <span>
+                        {new Date(template.updatedAt).toLocaleDateString()}
+                      </span>
                     </div>
                   </CardContent>
                 </Card>

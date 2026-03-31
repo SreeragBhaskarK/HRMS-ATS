@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +29,11 @@ interface ParsedUser {
   teamLeadId?: number;
 }
 
-export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalProps) {
+export function CSVImportModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: CSVImportModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const [parsedUsers, setParsedUsers] = useState<ParsedUser[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -31,15 +42,15 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
   const importUsersMutation = trpc.users.bulkImportCSV.useMutation();
 
   const parseCSV = (fileContent: string) => {
-    const lines = fileContent.split("\n").filter((line) => line.trim());
+    const lines = fileContent.split("\n").filter(line => line.trim());
     if (lines.length < 2) {
       setErrors(["CSV file must contain header and at least one data row"]);
       return;
     }
 
-    const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+    const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
     const requiredHeaders = ["name", "email", "role"];
-    const missingHeaders = requiredHeaders.filter((h) => !headers.includes(h));
+    const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
 
     if (missingHeaders.length > 0) {
       setErrors([`Missing required columns: ${missingHeaders.join(", ")}`]);
@@ -50,7 +61,7 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
     const parseErrors: string[] = [];
 
     for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(",").map((v) => v.trim());
+      const values = lines[i].split(",").map(v => v.trim());
       const row: Record<string, string> = {};
 
       headers.forEach((header, index) => {
@@ -59,7 +70,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
 
       // Validate required fields
       if (!row.name || !row.email || !row.role) {
-        parseErrors.push(`Row ${i + 1}: Missing required fields (name, email, role)`);
+        parseErrors.push(
+          `Row ${i + 1}: Missing required fields (name, email, role)`
+        );
         continue;
       }
 
@@ -71,7 +84,15 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
       }
 
       // Validate role
-      const validRoles = ["admin", "staff", "trainer", "customer", "manager", "team_lead", "agent"];
+      const validRoles = [
+        "admin",
+        "staff",
+        "trainer",
+        "customer",
+        "manager",
+        "team_lead",
+        "agent",
+      ];
       if (!validRoles.includes(row.role.toLowerCase())) {
         parseErrors.push(`Row ${i + 1}: Invalid role: ${row.role}`);
         continue;
@@ -109,7 +130,7 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
     setErrors([]);
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = event => {
       const content = event.target?.result as string;
       parseCSV(content);
     };
@@ -128,7 +149,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
         users: parsedUsers,
       });
 
-      toast.success(`Successfully imported ${result.successCount} users. ${result.failureCount > 0 ? `${result.failureCount} failed.` : ""}`);
+      toast.success(
+        `Successfully imported ${result.successCount} users. ${result.failureCount > 0 ? `${result.failureCount} failed.` : ""}`
+      );
 
       setFile(null);
       setParsedUsers([]);
@@ -148,7 +171,8 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
         <DialogHeader>
           <DialogTitle>Import Users from CSV</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with columns: name, email, role, department (optional), managerId (optional), teamLeadId (optional)
+            Upload a CSV file with columns: name, email, role, department
+            (optional), managerId (optional), teamLeadId (optional)
           </DialogDescription>
         </DialogHeader>
 
@@ -162,10 +186,17 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
               className="hidden"
               id="csv-file"
             />
-            <Label htmlFor="csv-file" className="cursor-pointer flex flex-col items-center gap-2">
+            <Label
+              htmlFor="csv-file"
+              className="cursor-pointer flex flex-col items-center gap-2"
+            >
               <Upload className="w-8 h-8 text-muted-foreground" />
-              <span className="text-sm font-medium">Click to upload CSV file</span>
-              <span className="text-xs text-muted-foreground">or drag and drop</span>
+              <span className="text-sm font-medium">
+                Click to upload CSV file
+              </span>
+              <span className="text-xs text-muted-foreground">
+                or drag and drop
+              </span>
             </Label>
           </div>
 
@@ -182,7 +213,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-red-900 mb-2">Import Errors</h4>
+                  <h4 className="font-medium text-red-900 mb-2">
+                    Import Errors
+                  </h4>
                   <ul className="text-sm text-red-800 space-y-1">
                     {errors.map((error, idx) => (
                       <li key={idx}>• {error}</li>
@@ -196,7 +229,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
           {/* Preview */}
           {parsedUsers.length > 0 && (
             <div>
-              <h4 className="font-medium text-sm mb-2">Preview ({parsedUsers.length} users)</h4>
+              <h4 className="font-medium text-sm mb-2">
+                Preview ({parsedUsers.length} users)
+              </h4>
               <div className="max-h-64 overflow-y-auto border rounded-lg">
                 <table className="w-full text-sm">
                   <thead className="bg-muted sticky top-0">
@@ -204,7 +239,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
                       <th className="px-3 py-2 text-left font-medium">Name</th>
                       <th className="px-3 py-2 text-left font-medium">Email</th>
                       <th className="px-3 py-2 text-left font-medium">Role</th>
-                      <th className="px-3 py-2 text-left font-medium">Department</th>
+                      <th className="px-3 py-2 text-left font-medium">
+                        Department
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -217,7 +254,9 @@ export function CSVImportModal({ isOpen, onClose, onSuccess }: CSVImportModalPro
                             {user.role}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-muted-foreground">{user.department || "-"}</td>
+                        <td className="px-3 py-2 text-muted-foreground">
+                          {user.department || "-"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

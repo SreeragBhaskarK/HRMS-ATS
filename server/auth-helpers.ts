@@ -17,7 +17,10 @@ export async function hashPassword(password: string): Promise<string> {
 /**
  * Verify a password against a hash
  */
-export async function verifyPassword(password: string, hash: string): Promise<boolean> {
+export async function verifyPassword(
+  password: string,
+  hash: string
+): Promise<boolean> {
   return bcrypt.compare(password, hash);
 }
 
@@ -26,8 +29,12 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
  */
 export async function loginWithEmailPassword(email: string, password: string) {
   const db = await getDb();
-  const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
-  
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
   if (!user || user.length === 0) {
     throw new Error("User not found");
   }
@@ -45,14 +52,20 @@ export async function loginWithEmailPassword(email: string, password: string) {
   }
 
   // Verify password
-  const isPasswordValid = await verifyPassword(password, foundUser.passwordHash);
+  const isPasswordValid = await verifyPassword(
+    password,
+    foundUser.passwordHash
+  );
   if (!isPasswordValid) {
     throw new Error("Invalid password");
   }
 
   // Update last signed in
   const db2 = await getDb();
-  await db2.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, foundUser.id));
+  await db2
+    .update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, foundUser.id));
 
   return foundUser;
 }
@@ -69,7 +82,11 @@ export async function createUserWithPassword(data: {
 }) {
   // Check if user already exists
   const db = await getDb();
-  const existing = await db.select().from(users).where(eq(users.email, data.email)).limit(1);
+  const existing = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, data.email))
+    .limit(1);
   if (existing && existing.length > 0) {
     throw new Error("User with this email already exists");
   }
@@ -98,8 +115,12 @@ export async function createUserWithPassword(data: {
  */
 export async function requestPasswordReset(email: string) {
   const db = await getDb();
-  const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
-  
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
   if (!user || user.length === 0) {
     // Don't reveal if email exists (security best practice)
     return null;
@@ -109,11 +130,15 @@ export async function requestPasswordReset(email: string) {
 
   // Generate reset token
   const token = crypto.randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + PASSWORD_RESET_EXPIRY_HOURS * 60 * 60 * 1000);
+  const expiresAt = new Date(
+    Date.now() + PASSWORD_RESET_EXPIRY_HOURS * 60 * 60 * 1000
+  );
 
   // Delete any existing tokens for this user
   const db2 = await getDb();
-  await db2.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, foundUser.id));
+  await db2
+    .delete(passwordResetTokens)
+    .where(eq(passwordResetTokens.userId, foundUser.id));
 
   // Create new token
   await db2.insert(passwordResetTokens).values({
@@ -128,7 +153,10 @@ export async function requestPasswordReset(email: string) {
 /**
  * Verify and use password reset token
  */
-export async function resetPasswordWithToken(token: string, newPassword: string) {
+export async function resetPasswordWithToken(
+  token: string,
+  newPassword: string
+) {
   const db = await getDb();
   const resetToken = await db
     .select()
@@ -145,7 +173,9 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
   // Check if token is expired
   if (new Date() > foundToken.expiresAt) {
     const db2 = await getDb();
-    await db2.delete(passwordResetTokens).where(eq(passwordResetTokens.id, foundToken.id));
+    await db2
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.id, foundToken.id));
     throw new Error("Reset token has expired");
   }
 
@@ -154,10 +184,15 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
 
   // Update user password
   const db2 = await getDb();
-  await db2.update(users).set({ passwordHash }).where(eq(users.id, foundToken.userId));
+  await db2
+    .update(users)
+    .set({ passwordHash })
+    .where(eq(users.id, foundToken.userId));
 
   // Delete the used token
-  await db2.delete(passwordResetTokens).where(eq(passwordResetTokens.id, foundToken.id));
+  await db2
+    .delete(passwordResetTokens)
+    .where(eq(passwordResetTokens.id, foundToken.id));
 
   return { success: true };
 }
@@ -165,9 +200,17 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
 /**
  * Change password for logged-in user
  */
-export async function changePassword(userId: number, oldPassword: string, newPassword: string) {
+export async function changePassword(
+  userId: number,
+  oldPassword: string,
+  newPassword: string
+) {
   const db = await getDb();
-  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
 
   if (!user || user.length === 0) {
     throw new Error("User not found");
@@ -180,7 +223,10 @@ export async function changePassword(userId: number, oldPassword: string, newPas
     throw new Error("User does not have a password set");
   }
 
-  const isPasswordValid = await verifyPassword(oldPassword, foundUser.passwordHash);
+  const isPasswordValid = await verifyPassword(
+    oldPassword,
+    foundUser.passwordHash
+  );
   if (!isPasswordValid) {
     throw new Error("Current password is incorrect");
   }
@@ -200,7 +246,10 @@ export async function changePassword(userId: number, oldPassword: string, newPas
  */
 export async function enableGoogleAuthForUser(userId: number) {
   const db = await getDb();
-  await db.update(users).set({ googleAuthEnabled: true }).where(eq(users.id, userId));
+  await db
+    .update(users)
+    .set({ googleAuthEnabled: true })
+    .where(eq(users.id, userId));
   return { success: true };
 }
 
@@ -209,7 +258,10 @@ export async function enableGoogleAuthForUser(userId: number) {
  */
 export async function disableGoogleAuthForUser(userId: number) {
   const db = await getDb();
-  await db.update(users).set({ googleAuthEnabled: false }).where(eq(users.id, userId));
+  await db
+    .update(users)
+    .set({ googleAuthEnabled: false })
+    .where(eq(users.id, userId));
   return { success: true };
 }
 
@@ -218,14 +270,21 @@ export async function disableGoogleAuthForUser(userId: number) {
  */
 export async function getUserByEmail(email: string) {
   const db = await getDb();
-  const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
   return user && user.length > 0 ? user[0] : null;
 }
 
 /**
  * Update user password (admin can reset user password)
  */
-export async function adminResetUserPassword(userId: number, newPassword: string) {
+export async function adminResetUserPassword(
+  userId: number,
+  newPassword: string
+) {
   const passwordHash = await hashPassword(newPassword);
   const db = await getDb();
   await db.update(users).set({ passwordHash }).where(eq(users.id, userId));

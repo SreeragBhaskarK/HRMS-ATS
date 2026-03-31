@@ -56,14 +56,14 @@ export function NotificationProvider({
         duration: options?.duration || 5000,
       };
 
-      setNotifications((prev) => [...prev, notification]);
+      setNotifications(prev => [...prev, notification]);
       return id;
     },
     []
   );
 
   const removeNotification = useCallback((id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setNotifications(prev => prev.filter(n => n.id !== id));
   }, []);
 
   const clearAll = useCallback(() => {

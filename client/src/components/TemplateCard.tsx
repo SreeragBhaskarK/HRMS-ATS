@@ -12,7 +12,12 @@ interface TemplateCardProps {
     icon: string;
     data: {
       categories: Array<{ name: string; position: number }>;
-      statuses: Array<{ categoryName: string; name: string; color: string; position: number }>;
+      statuses: Array<{
+        categoryName: string;
+        name: string;
+        color: string;
+        position: number;
+      }>;
       backoutReasons: Array<{ name: string; position: number }>;
     };
   };
@@ -25,12 +30,19 @@ interface TemplateCardProps {
 
 const iconMap: Record<string, React.ReactNode> = {
   "trending-up": <TrendingUp className="w-8 h-8" />,
-  "users": <Users className="w-8 h-8" />,
-  "headset": <Headset className="w-8 h-8" />,
-  "layers": <Layers className="w-8 h-8" />,
+  users: <Users className="w-8 h-8" />,
+  headset: <Headset className="w-8 h-8" />,
+  layers: <Layers className="w-8 h-8" />,
 };
 
-export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, isPreset }: TemplateCardProps) {
+export function TemplateCard({
+  template,
+  onApply,
+  onEdit,
+  onDelete,
+  isLoading,
+  isPreset,
+}: TemplateCardProps) {
   const icon = iconMap[template.icon] || <Layers className="w-8 h-8" />;
   const categoryCount = template.data?.categories?.length || 0;
   const statusCount = template.data?.statuses?.length || 0;
@@ -44,8 +56,12 @@ export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, i
           <div className="flex items-center gap-3 flex-1">
             <div className="text-blue-600">{icon}</div>
             <div className="flex-1">
-              <h3 className="font-semibold text-lg text-gray-900">{template.name}</h3>
-              <p className="text-sm text-gray-600 line-clamp-2">{template.description}</p>
+              <h3 className="font-semibold text-lg text-gray-900">
+                {template.name}
+              </h3>
+              <p className="text-sm text-gray-600 line-clamp-2">
+                {template.description}
+              </p>
             </div>
           </div>
         </div>
@@ -56,7 +72,9 @@ export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, i
         {/* Statistics */}
         <div className="grid grid-cols-3 gap-2">
           <div className="text-center p-2 bg-gray-50 rounded">
-            <div className="text-xl font-bold text-gray-900">{categoryCount}</div>
+            <div className="text-xl font-bold text-gray-900">
+              {categoryCount}
+            </div>
             <div className="text-xs text-gray-600">Categories</div>
           </div>
           <div className="text-center p-2 bg-gray-50 rounded">
@@ -71,9 +89,11 @@ export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, i
 
         {/* Categories preview */}
         <div>
-          <p className="text-xs font-semibold text-gray-700 mb-2">Categories:</p>
+          <p className="text-xs font-semibold text-gray-700 mb-2">
+            Categories:
+          </p>
           <div className="flex flex-wrap gap-2">
-            {template.data.categories.map((cat) => (
+            {template.data.categories.map(cat => (
               <Badge key={cat.name} variant="secondary" className="text-xs">
                 {cat.name}
               </Badge>
@@ -83,9 +103,11 @@ export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, i
 
         {/* Statuses preview (first 3) */}
         <div>
-          <p className="text-xs font-semibold text-gray-700 mb-2">Sample Statuses:</p>
+          <p className="text-xs font-semibold text-gray-700 mb-2">
+            Sample Statuses:
+          </p>
           <div className="flex flex-wrap gap-2">
-            {template.data.statuses.slice(0, 3).map((status) => (
+            {template.data.statuses.slice(0, 3).map(status => (
               <div
                 key={`${status.categoryName}-${status.name}`}
                 className="flex items-center gap-1 text-xs px-2 py-1 bg-gray-50 rounded"
@@ -98,7 +120,9 @@ export function TemplateCard({ template, onApply, onEdit, onDelete, isLoading, i
               </div>
             ))}
             {statusCount > 3 && (
-              <span className="text-xs text-gray-500 px-2 py-1">+{statusCount - 3} more</span>
+              <span className="text-xs text-gray-500 px-2 py-1">
+                +{statusCount - 3} more
+              </span>
             )}
           </div>
         </div>

@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -48,12 +54,16 @@ const ENTITY_COLORS: Record<string, string> = {
   manager: "bg-teal-100 text-teal-800",
 };
 
-export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogViewerProps) {
+export function AuditLogViewer({
+  logs,
+  isLoading = false,
+  onExport,
+}: AuditLogViewerProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterAction, setFilterAction] = useState<string>("");
   const [filterEntity, setFilterEntity] = useState<string>("");
 
-  const filteredLogs = logs.filter((log) => {
+  const filteredLogs = logs.filter(log => {
     const matchesSearch =
       searchTerm === "" ||
       log.entity_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -61,15 +71,23 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
       log.action.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesAction = filterAction === "" || log.action === filterAction;
-    const matchesEntity = filterEntity === "" || log.entity_type === filterEntity;
+    const matchesEntity =
+      filterEntity === "" || log.entity_type === filterEntity;
 
     return matchesSearch && matchesAction && matchesEntity;
   });
 
   const handleExport = () => {
     try {
-      const headers = ["Date", "User", "Action", "Entity Type", "Entity Name", "Changes"];
-      const rows = filteredLogs.map((log) => [
+      const headers = [
+        "Date",
+        "User",
+        "Action",
+        "Entity Type",
+        "Entity Name",
+        "Changes",
+      ];
+      const rows = filteredLogs.map(log => [
         new Date(log.created_at).toLocaleString(),
         log.user?.name || "Unknown",
         log.action,
@@ -80,7 +98,7 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
 
       const csvContent = [
         headers.join(","),
-        ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+        ...rows.map(row => row.map(cell => `"${cell}"`).join(",")),
       ].join("\n");
 
       const blob = new Blob([csvContent], { type: "text/csv" });
@@ -99,8 +117,8 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
     }
   };
 
-  const uniqueActions = [...new Set(logs.map((l) => l.action))];
-  const uniqueEntities = [...new Set(logs.map((l) => l.entity_type))];
+  const uniqueActions = [...new Set(logs.map(l => l.action))];
+  const uniqueEntities = [...new Set(logs.map(l => l.entity_type))];
 
   return (
     <div className="space-y-6">
@@ -108,7 +126,9 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Audit Logs</h2>
-          <p className="text-muted-foreground mt-1">Track all team management activities and changes</p>
+          <p className="text-muted-foreground mt-1">
+            Track all team management activities and changes
+          </p>
         </div>
         <Button onClick={handleExport} variant="outline" className="gap-2">
           <Download className="h-4 w-4" />
@@ -130,7 +150,7 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
             <Input
               placeholder="Search by user, entity name, or action..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
 
@@ -139,11 +159,11 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
               <label className="text-sm font-medium mb-2 block">Action</label>
               <select
                 value={filterAction}
-                onChange={(e) => setFilterAction(e.target.value)}
+                onChange={e => setFilterAction(e.target.value)}
                 className="w-full px-3 py-2 border rounded-md text-sm"
               >
                 <option value="">All Actions</option>
-                {uniqueActions.map((action) => (
+                {uniqueActions.map(action => (
                   <option key={action} value={action}>
                     {action.replace(/_/g, " ")}
                   </option>
@@ -152,14 +172,16 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Entity Type</label>
+              <label className="text-sm font-medium mb-2 block">
+                Entity Type
+              </label>
               <select
                 value={filterEntity}
-                onChange={(e) => setFilterEntity(e.target.value)}
+                onChange={e => setFilterEntity(e.target.value)}
                 className="w-full px-3 py-2 border rounded-md text-sm"
               >
                 <option value="">All Entities</option>
-                {uniqueEntities.map((entity) => (
+                {uniqueEntities.map(entity => (
                   <option key={entity} value={entity}>
                     {entity}
                   </option>
@@ -190,52 +212,80 @@ export function AuditLogViewer({ logs, isLoading = false, onExport }: AuditLogVi
       <Card>
         <CardHeader>
           <CardTitle>Activity Log</CardTitle>
-          <CardDescription>Showing {filteredLogs.length} of {logs.length} entries</CardDescription>
+          <CardDescription>
+            Showing {filteredLogs.length} of {logs.length} entries
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-gray-500">Loading audit logs...</div>
+            <div className="text-center py-8 text-gray-500">
+              Loading audit logs...
+            </div>
           ) : filteredLogs.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">No audit logs found</div>
+            <div className="text-center py-8 text-gray-500">
+              No audit logs found
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b">
-                    <th className="text-left py-3 px-4 font-semibold">Date & Time</th>
+                    <th className="text-left py-3 px-4 font-semibold">
+                      Date & Time
+                    </th>
                     <th className="text-left py-3 px-4 font-semibold">User</th>
-                    <th className="text-left py-3 px-4 font-semibold">Action</th>
-                    <th className="text-left py-3 px-4 font-semibold">Entity</th>
-                    <th className="text-left py-3 px-4 font-semibold">Details</th>
+                    <th className="text-left py-3 px-4 font-semibold">
+                      Action
+                    </th>
+                    <th className="text-left py-3 px-4 font-semibold">
+                      Entity
+                    </th>
+                    <th className="text-left py-3 px-4 font-semibold">
+                      Details
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredLogs.map((log) => (
+                  {filteredLogs.map(log => (
                     <tr key={log.id} className="border-b hover:bg-gray-50">
                       <td className="py-3 px-4 text-gray-600">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium">{log.user?.name || "Unknown"}</div>
-                        <div className="text-xs text-gray-500">{log.user?.email}</div>
+                        <div className="font-medium">
+                          {log.user?.name || "Unknown"}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {log.user?.email}
+                        </div>
                       </td>
                       <td className="py-3 px-4">
-                        <Badge className={`${ACTION_COLORS[log.action] || "bg-gray-100 text-gray-800"}`}>
+                        <Badge
+                          className={`${ACTION_COLORS[log.action] || "bg-gray-100 text-gray-800"}`}
+                        >
                           {log.action.replace(/_/g, " ")}
                         </Badge>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <Badge className={`${ENTITY_COLORS[log.entity_type] || "bg-gray-100 text-gray-800"}`}>
+                          <Badge
+                            className={`${ENTITY_COLORS[log.entity_type] || "bg-gray-100 text-gray-800"}`}
+                          >
                             {log.entity_type}
                           </Badge>
-                          {log.entity_name && <span className="text-gray-600">{log.entity_name}</span>}
+                          {log.entity_name && (
+                            <span className="text-gray-600">
+                              {log.entity_name}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         {log.changes && (
                           <details className="cursor-pointer">
-                            <summary className="text-blue-600 hover:underline">View Changes</summary>
+                            <summary className="text-blue-600 hover:underline">
+                              View Changes
+                            </summary>
                             <pre className="mt-2 p-2 bg-gray-100 rounded text-xs overflow-auto max-h-32">
                               {JSON.stringify(log.changes, null, 2)}
                             </pre>

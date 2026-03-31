@@ -64,7 +64,8 @@ export default function AdminUserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
+  const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] =
+    useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [formData, setFormData] = useState({
@@ -87,19 +88,31 @@ export default function AdminUserManagement() {
   });
 
   // Queries
-  const { data: usersResponse, isLoading, refetch } = trpc.users.list.useQuery({});
-  const users = Array.isArray(usersResponse) ? usersResponse : usersResponse?.data || [];
+  const {
+    data: usersResponse,
+    isLoading,
+    refetch,
+  } = trpc.users.list.useQuery({});
+  const users = Array.isArray(usersResponse)
+    ? usersResponse
+    : usersResponse?.data || [];
   const { data: rolesData } = trpc.users.getRoles.useQuery();
 
   // Mutations
   const createUserMutation = trpc.users.create.useMutation({
     onSuccess: () => {
       toast.success("User created successfully");
-      setFormData({ name: "", email: "", phone: "", role: "staff", password: "" });
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        role: "staff",
+        password: "",
+      });
       refetch();
       setIsCreateDialogOpen(false);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to create user");
     },
   });
@@ -112,17 +125,19 @@ export default function AdminUserManagement() {
       setIsEditDialogOpen(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to update user");
     },
   });
 
   const toggleStatusMutation = trpc.users.toggleStatus.useMutation({
     onSuccess: () => {
-      toast.success(`User ${selectedUser?.isActive ? "deactivated" : "activated"} successfully`);
+      toast.success(
+        `User ${selectedUser?.isActive ? "deactivated" : "activated"} successfully`
+      );
       refetch();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to toggle user status");
     },
   });
@@ -134,7 +149,7 @@ export default function AdminUserManagement() {
       setIsDeleteDialogOpen(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to delete user");
     },
   });
@@ -146,7 +161,7 @@ export default function AdminUserManagement() {
       setResetPasswordData({ newPassword: "", confirmPassword: "" });
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to reset password");
     },
   });
@@ -156,7 +171,7 @@ export default function AdminUserManagement() {
       toast.success("Google auth enabled");
       refetch();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to enable Google auth");
     },
   });
@@ -166,7 +181,7 @@ export default function AdminUserManagement() {
       toast.success("Google auth disabled");
       refetch();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to disable Google auth");
     },
   });
@@ -252,11 +267,13 @@ export default function AdminUserManagement() {
     setIsEditDialogOpen(true);
   };
 
-  const filteredUsers = Array.isArray(users) ? users.filter(
-    (user: any) =>
-      user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) : [];
+  const filteredUsers = Array.isArray(users)
+    ? users.filter(
+        (user: any) =>
+          user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    : [];
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
@@ -279,8 +296,12 @@ export default function AdminUserManagement() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-            <p className="text-gray-600 mt-1">Create, edit, and manage system users</p>
+            <h1 className="text-3xl font-bold text-gray-900">
+              User Management
+            </h1>
+            <p className="text-gray-600 mt-1">
+              Create, edit, and manage system users
+            </p>
           </div>
           <Button onClick={() => setIsCreateDialogOpen(true)} className="gap-2">
             <Plus className="w-4 h-4" />
@@ -296,7 +317,7 @@ export default function AdminUserManagement() {
               <Input
                 placeholder="Search by name or email..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={e => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
             </div>
@@ -310,9 +331,13 @@ export default function AdminUserManagement() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="text-center py-8 text-gray-500">Loading users...</div>
+              <div className="text-center py-8 text-gray-500">
+                Loading users...
+              </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">No users found</div>
+              <div className="text-center py-8 text-gray-500">
+                No users found
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
@@ -330,7 +355,9 @@ export default function AdminUserManagement() {
                   <TableBody>
                     {filteredUsers.map((user: any) => (
                       <TableRow key={user.id}>
-                        <TableCell className="font-medium">{user.name}</TableCell>
+                        <TableCell className="font-medium">
+                          {user.name}
+                        </TableCell>
                         <TableCell className="flex items-center gap-2">
                           <Mail className="w-4 h-4 text-gray-400" />
                           {user.email}
@@ -353,15 +380,25 @@ export default function AdminUserManagement() {
                         <TableCell>
                           <Badge
                             variant={user.isActive ? "default" : "secondary"}
-                            className={user.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
+                            className={
+                              user.isActive
+                                ? "bg-green-100 text-green-800"
+                                : "bg-gray-100 text-gray-800"
+                            }
                           >
                             {user.isActive ? "Active" : "Inactive"}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <Badge
-                            variant={user.googleAuthEnabled ? "default" : "secondary"}
-                            className={user.googleAuthEnabled ? "bg-green-100 text-green-800" : ""}
+                            variant={
+                              user.googleAuthEnabled ? "default" : "secondary"
+                            }
+                            className={
+                              user.googleAuthEnabled
+                                ? "bg-green-100 text-green-800"
+                                : ""
+                            }
                           >
                             {user.googleAuthEnabled ? "Enabled" : "Disabled"}
                           </Badge>
@@ -406,7 +443,11 @@ export default function AdminUserManagement() {
 
                               {user.googleAuthEnabled ? (
                                 <DropdownMenuItem
-                                  onClick={() => disableGoogleAuthMutation.mutate({ userId: user.id })}
+                                  onClick={() =>
+                                    disableGoogleAuthMutation.mutate({
+                                      userId: user.id,
+                                    })
+                                  }
                                   className="gap-2"
                                 >
                                   <Lock className="w-4 h-4" />
@@ -414,7 +455,11 @@ export default function AdminUserManagement() {
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem
-                                  onClick={() => enableGoogleAuthMutation.mutate({ userId: user.id })}
+                                  onClick={() =>
+                                    enableGoogleAuthMutation.mutate({
+                                      userId: user.id,
+                                    })
+                                  }
                                   className="gap-2"
                                 >
                                   <Shield className="w-4 h-4" />
@@ -458,7 +503,9 @@ export default function AdminUserManagement() {
                 id="name"
                 placeholder="John Doe"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={e =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
               />
             </div>
             <div>
@@ -468,7 +515,9 @@ export default function AdminUserManagement() {
                 type="email"
                 placeholder="john@example.com"
                 value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onChange={e =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
               />
             </div>
             <div>
@@ -477,12 +526,19 @@ export default function AdminUserManagement() {
                 id="phone"
                 placeholder="1234567890"
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                onChange={e =>
+                  setFormData({ ...formData, phone: e.target.value })
+                }
               />
             </div>
             <div>
               <Label htmlFor="role">Role *</Label>
-              <Select value={formData.role} onValueChange={(value: any) => setFormData({ ...formData, role: value })}>
+              <Select
+                value={formData.role}
+                onValueChange={(value: any) =>
+                  setFormData({ ...formData, role: value })
+                }
+              >
                 <SelectTrigger id="role">
                   <SelectValue />
                 </SelectTrigger>
@@ -494,9 +550,14 @@ export default function AdminUserManagement() {
                   ))}
                   {rolesData?.custom && rolesData.custom.length > 0 && (
                     <>
-                      <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">CUSTOM ROLES</div>
+                      <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+                        CUSTOM ROLES
+                      </div>
                       {rolesData.custom.map((role: any) => (
-                        <SelectItem key={`custom-${role.id}`} value={`custom-${role.id}`}>
+                        <SelectItem
+                          key={`custom-${role.id}`}
+                          value={`custom-${role.id}`}
+                        >
                           {role.name}
                         </SelectItem>
                       ))}
@@ -512,7 +573,9 @@ export default function AdminUserManagement() {
                 type="password"
                 placeholder="At least 6 characters"
                 value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                onChange={e =>
+                  setFormData({ ...formData, password: e.target.value })
+                }
               />
             </div>
             {/* Team Assignment Section */}
@@ -520,14 +583,22 @@ export default function AdminUserManagement() {
               userId={0}
               userRole={formData.role}
               currentManagerId={formData.managerId}
-              onManagerAssigned={(managerId) => setFormData({ ...formData, managerId })}
+              onManagerAssigned={managerId =>
+                setFormData({ ...formData, managerId })
+              }
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateDialogOpen(false)}
+            >
               Cancel
             </Button>
-            <Button onClick={handleCreateUser} disabled={createUserMutation.isPending}>
+            <Button
+              onClick={handleCreateUser}
+              disabled={createUserMutation.isPending}
+            >
               {createUserMutation.isPending ? "Creating..." : "Create User"}
             </Button>
           </DialogFooter>
@@ -547,7 +618,9 @@ export default function AdminUserManagement() {
                 id="edit-name"
                 placeholder="John Doe"
                 value={editFormData.name}
-                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                onChange={e =>
+                  setEditFormData({ ...editFormData, name: e.target.value })
+                }
               />
             </div>
             <div>
@@ -557,12 +630,19 @@ export default function AdminUserManagement() {
                 type="email"
                 placeholder="john@example.com"
                 value={editFormData.email}
-                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                onChange={e =>
+                  setEditFormData({ ...editFormData, email: e.target.value })
+                }
               />
             </div>
             <div>
               <Label htmlFor="edit-role">Role *</Label>
-              <Select value={editFormData.role} onValueChange={(value: any) => setEditFormData({ ...editFormData, role: value })}>
+              <Select
+                value={editFormData.role}
+                onValueChange={(value: any) =>
+                  setEditFormData({ ...editFormData, role: value })
+                }
+              >
                 <SelectTrigger id="edit-role">
                   <SelectValue />
                 </SelectTrigger>
@@ -574,9 +654,14 @@ export default function AdminUserManagement() {
                   ))}
                   {rolesData?.custom && rolesData.custom.length > 0 && (
                     <>
-                      <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">CUSTOM ROLES</div>
+                      <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+                        CUSTOM ROLES
+                      </div>
                       {rolesData.custom.map((role: any) => (
-                        <SelectItem key={`custom-${role.id}`} value={`custom-${role.id}`}>
+                        <SelectItem
+                          key={`custom-${role.id}`}
+                          value={`custom-${role.id}`}
+                        >
                           {role.name}
                         </SelectItem>
                       ))}
@@ -590,16 +675,26 @@ export default function AdminUserManagement() {
               <TeamAssignmentSection
                 userId={selectedUser.id}
                 userRole={editFormData.role}
-                currentManagerId={editFormData.managerId || selectedUser.managerId}
-                onManagerAssigned={(managerId) => setEditFormData({ ...editFormData, managerId })}
+                currentManagerId={
+                  editFormData.managerId || selectedUser.managerId
+                }
+                onManagerAssigned={managerId =>
+                  setEditFormData({ ...editFormData, managerId })
+                }
               />
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsEditDialogOpen(false)}
+            >
               Cancel
             </Button>
-            <Button onClick={handleEditUser} disabled={updateUserMutation.isPending}>
+            <Button
+              onClick={handleEditUser}
+              disabled={updateUserMutation.isPending}
+            >
               {updateUserMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
@@ -607,7 +702,10 @@ export default function AdminUserManagement() {
       </Dialog>
 
       {/* Reset Password Dialog */}
-      <Dialog open={isResetPasswordDialogOpen} onOpenChange={setIsResetPasswordDialogOpen}>
+      <Dialog
+        open={isResetPasswordDialogOpen}
+        onOpenChange={setIsResetPasswordDialogOpen}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reset Password</DialogTitle>
@@ -620,7 +718,12 @@ export default function AdminUserManagement() {
                 type="password"
                 placeholder="At least 6 characters"
                 value={resetPasswordData.newPassword}
-                onChange={(e) => setResetPasswordData({ ...resetPasswordData, newPassword: e.target.value })}
+                onChange={e =>
+                  setResetPasswordData({
+                    ...resetPasswordData,
+                    newPassword: e.target.value,
+                  })
+                }
               />
             </div>
             <div>
@@ -630,28 +733,46 @@ export default function AdminUserManagement() {
                 type="password"
                 placeholder="Confirm password"
                 value={resetPasswordData.confirmPassword}
-                onChange={(e) => setResetPasswordData({ ...resetPasswordData, confirmPassword: e.target.value })}
+                onChange={e =>
+                  setResetPasswordData({
+                    ...resetPasswordData,
+                    confirmPassword: e.target.value,
+                  })
+                }
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsResetPasswordDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsResetPasswordDialogOpen(false)}
+            >
               Cancel
             </Button>
-            <Button onClick={handleResetPassword} disabled={resetPasswordMutation.isPending}>
-              {resetPasswordMutation.isPending ? "Resetting..." : "Reset Password"}
+            <Button
+              onClick={handleResetPassword}
+              disabled={resetPasswordMutation.isPending}
+            >
+              {resetPasswordMutation.isPending
+                ? "Resetting..."
+                : "Reset Password"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Delete User Alert Dialog */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete User</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{selectedUser?.name}</strong>? This action cannot be undone.
+              Are you sure you want to delete{" "}
+              <strong>{selectedUser?.name}</strong>? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

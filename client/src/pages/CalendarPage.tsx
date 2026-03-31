@@ -20,7 +20,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Calendar, ChevronLeft, ChevronRight, Video, ExternalLink, Lock, Globe, Eye, Plus, Trash2, Edit2 } from "lucide-react";
+import {
+  Loader2,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Video,
+  ExternalLink,
+  Lock,
+  Globe,
+  Eye,
+  Plus,
+  Trash2,
+  Edit2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { CRMLayout } from "@/components/CRMLayout";
 
@@ -31,8 +44,21 @@ function getFirstDayOfMonth(year: number, month: number) {
   return new Date(year, month, 1).getDay();
 }
 
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 interface CalendarEvent {
   id: string;
@@ -90,18 +116,34 @@ export default function CalendarPage() {
     autoGenerateZoom: true,
   });
 
-  const prevMonth = () => { if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(y => y - 1); } else setCurrentMonth(m => m - 1); };
-  const nextMonth = () => { if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear(y => y + 1); } else setCurrentMonth(m => m + 1); };
+  const prevMonth = () => {
+    if (currentMonth === 0) {
+      setCurrentMonth(11);
+      setCurrentYear(y => y - 1);
+    } else setCurrentMonth(m => m - 1);
+  };
+  const nextMonth = () => {
+    if (currentMonth === 11) {
+      setCurrentMonth(0);
+      setCurrentYear(y => y + 1);
+    } else setCurrentMonth(m => m + 1);
+  };
 
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
 
   const getMeetingsForDay = (day: number) => {
-    return (meetings as any[])?.filter((item: any) => {
-      if (!item.meeting.scheduledAt) return false;
-      const d = new Date(item.meeting.scheduledAt);
-      return d.getFullYear() === currentYear && d.getMonth() === currentMonth && d.getDate() === day;
-    }) ?? [];
+    return (
+      (meetings as any[])?.filter((item: any) => {
+        if (!item.meeting.scheduledAt) return false;
+        const d = new Date(item.meeting.scheduledAt);
+        return (
+          d.getFullYear() === currentYear &&
+          d.getMonth() === currentMonth &&
+          d.getDate() === day
+        );
+      }) ?? []
+    );
   };
 
   const handleDateClick = (day: number) => {
@@ -143,7 +185,7 @@ export default function CalendarPage() {
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.title.trim()) {
       toast.error("Event title is required");
       return;
@@ -165,7 +207,9 @@ export default function CalendarPage() {
         attendees: formData.attendees,
         visibility: formData.visibility,
         meetingType: formData.meetingType,
-        zoomLink: formData.autoGenerateZoom ? `https://zoom.us/j/${Math.random().toString(36).substr(2, 9)}` : formData.zoomLink,
+        zoomLink: formData.autoGenerateZoom
+          ? `https://zoom.us/j/${Math.random().toString(36).substr(2, 9)}`
+          : formData.zoomLink,
         start: new Date(
           selectedDate.getFullYear(),
           selectedDate.getMonth(),
@@ -180,21 +224,22 @@ export default function CalendarPage() {
           parseInt(formData.endTime.split(":")[0]),
           parseInt(formData.endTime.split(":")[1])
         ).toISOString(),
-        color: formData.visibility === "public" 
-          ? "bg-green-100 border-green-300"
-          : formData.visibility === "shared"
-          ? "bg-blue-100 border-blue-300"
-          : "bg-gray-100 border-gray-300",
+        color:
+          formData.visibility === "public"
+            ? "bg-green-100 border-green-300"
+            : formData.visibility === "shared"
+              ? "bg-blue-100 border-blue-300"
+              : "bg-gray-100 border-gray-300",
       };
 
       if (isEditingEvent) {
-        setEvents(events.map(e => e.id === isEditingEvent ? newEvent : e));
+        setEvents(events.map(e => (e.id === isEditingEvent ? newEvent : e)));
         toast.success("Event updated successfully!");
       } else {
         setEvents([...events, newEvent]);
         toast.success("Event created successfully!");
       }
-      
+
       setIsModalOpen(false);
       setIsEditingEvent(null);
     } catch (error) {
@@ -211,8 +256,16 @@ export default function CalendarPage() {
       title: event.title,
       description: event.description || "",
       location: event.location || "",
-      startTime: new Date(event.start).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }),
-      endTime: new Date(event.end).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }),
+      startTime: new Date(event.start).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
+      endTime: new Date(event.end).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
       visibility: event.visibility || "private",
       attendees: event.attendees || [],
       meetingType: event.meetingType || "in-person",
@@ -236,16 +289,20 @@ export default function CalendarPage() {
     }
   };
 
-  const filteredMeetings = (meetings as any[])?.filter((item: any) => {
-    if (!item.meeting.scheduledAt) return false;
-    const d = new Date(item.meeting.scheduledAt);
-    const isCurrentMonth = d.getFullYear() === currentYear && d.getMonth() === currentMonth;
-    
-    let typeMatch = filterType === "all" || item.meeting.meetingType === filterType;
-    let hostMatch = filterHost === "all" || (item.host?.name ?? "").includes(filterHost);
-    
-    return isCurrentMonth && typeMatch && hostMatch;
-  }) ?? [];
+  const filteredMeetings =
+    (meetings as any[])?.filter((item: any) => {
+      if (!item.meeting.scheduledAt) return false;
+      const d = new Date(item.meeting.scheduledAt);
+      const isCurrentMonth =
+        d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+
+      let typeMatch =
+        filterType === "all" || item.meeting.meetingType === filterType;
+      let hostMatch =
+        filterHost === "all" || (item.host?.name ?? "").includes(filterHost);
+
+      return isCurrentMonth && typeMatch && hostMatch;
+    }) ?? [];
 
   return (
     <CRMLayout>
@@ -254,12 +311,20 @@ export default function CalendarPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-foreground">Calendar</h1>
-            <p className="text-muted-foreground text-sm mt-1">View, create, and manage your calendar events</p>
+            <p className="text-muted-foreground text-sm mt-1">
+              View, create, and manage your calendar events
+            </p>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="outline" size="icon" onClick={prevMonth}><ChevronLeft size={16} /></Button>
-            <span className="px-4 font-semibold text-foreground min-w-36 text-center">{MONTHS[currentMonth]} {currentYear}</span>
-            <Button variant="outline" size="icon" onClick={nextMonth}><ChevronRight size={16} /></Button>
+            <Button variant="outline" size="icon" onClick={prevMonth}>
+              <ChevronLeft size={16} />
+            </Button>
+            <span className="px-4 font-semibold text-foreground min-w-36 text-center">
+              {MONTHS[currentMonth]} {currentYear}
+            </span>
+            <Button variant="outline" size="icon" onClick={nextMonth}>
+              <ChevronRight size={16} />
+            </Button>
           </div>
         </div>
 
@@ -274,11 +339,19 @@ export default function CalendarPage() {
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="flex items-center gap-3">
-                {isPublic ? <Globe size={20} className="text-blue-500" /> : <Lock size={20} className="text-gray-500" />}
+                {isPublic ? (
+                  <Globe size={20} className="text-blue-500" />
+                ) : (
+                  <Lock size={20} className="text-gray-500" />
+                )}
                 <div>
-                  <p className="font-medium">{isPublic ? "Public Calendar" : "Private Calendar"}</p>
+                  <p className="font-medium">
+                    {isPublic ? "Public Calendar" : "Private Calendar"}
+                  </p>
                   <p className="text-sm text-muted-foreground">
-                    {isPublic ? "All staff can view your calendar" : "Only shared users can view your calendar"}
+                    {isPublic
+                      ? "All staff can view your calendar"
+                      : "Only shared users can view your calendar"}
                   </p>
                 </div>
               </div>
@@ -301,7 +374,9 @@ export default function CalendarPage() {
                 <Eye size={20} className="text-gray-500" />
                 <div>
                   <p className="font-medium">Show Busy Time Only</p>
-                  <p className="text-sm text-muted-foreground">Others see only busy/free status, not details</p>
+                  <p className="text-sm text-muted-foreground">
+                    Others see only busy/free status, not details
+                  </p>
                 </div>
               </div>
               <button
@@ -318,7 +393,9 @@ export default function CalendarPage() {
               </button>
             </div>
 
-            <Button onClick={handleSaveVisibility} className="w-full">Save Visibility Settings</Button>
+            <Button onClick={handleSaveVisibility} className="w-full">
+              Save Visibility Settings
+            </Button>
           </CardContent>
         </Card>
 
@@ -357,13 +434,20 @@ export default function CalendarPage() {
         <Card>
           <CardContent className="p-4">
             {isLoading ? (
-              <div className="flex items-center justify-center h-64"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+              <div className="flex items-center justify-center h-64">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              </div>
             ) : (
               <div>
                 {/* Day headers */}
                 <div className="grid grid-cols-7 mb-2">
                   {DAYS.map(d => (
-                    <div key={d} className="text-center text-xs font-medium text-muted-foreground py-2">{d}</div>
+                    <div
+                      key={d}
+                      className="text-center text-xs font-medium text-muted-foreground py-2"
+                    >
+                      {d}
+                    </div>
                   ))}
                 </div>
                 {/* Calendar grid */}
@@ -374,24 +458,45 @@ export default function CalendarPage() {
                   {Array.from({ length: daysInMonth }).map((_, i) => {
                     const day = i + 1;
                     const dayMeetings = getMeetingsForDay(day);
-                    const isToday = today.getFullYear() === currentYear && today.getMonth() === currentMonth && today.getDate() === day;
+                    const isToday =
+                      today.getFullYear() === currentYear &&
+                      today.getMonth() === currentMonth &&
+                      today.getDate() === day;
                     return (
-                      <div 
-                        key={day} 
+                      <div
+                        key={day}
                         className={`h-24 rounded-lg border p-1.5 overflow-hidden cursor-pointer transition-colors ${isToday ? "border-primary bg-primary/5" : "border-border hover:bg-muted/30"}`}
                         onClick={() => handleDateClick(day)}
                       >
-                        <div className={`text-xs font-medium mb-1 flex items-center justify-between ${isToday ? "text-primary" : "text-foreground"}`}>
+                        <div
+                          className={`text-xs font-medium mb-1 flex items-center justify-between ${isToday ? "text-primary" : "text-foreground"}`}
+                        >
                           <span>{day}</span>
-                          <Plus size={14} className="opacity-0 group-hover:opacity-100" />
+                          <Plus
+                            size={14}
+                            className="opacity-0 group-hover:opacity-100"
+                          />
                         </div>
                         <div className="space-y-0.5">
                           {dayMeetings.slice(0, 2).map((item: any) => (
-                            <div key={item.meeting.id} className="text-xs bg-green-100 text-green-800 px-1 py-0.5 rounded truncate">
-                              {new Date(item.meeting.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} {item.meeting.title}
+                            <div
+                              key={item.meeting.id}
+                              className="text-xs bg-green-100 text-green-800 px-1 py-0.5 rounded truncate"
+                            >
+                              {new Date(
+                                item.meeting.scheduledAt
+                              ).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}{" "}
+                              {item.meeting.title}
                             </div>
                           ))}
-                          {dayMeetings.length > 2 && <div className="text-xs text-muted-foreground">+{dayMeetings.length - 2} more</div>}
+                          {dayMeetings.length > 2 && (
+                            <div className="text-xs text-muted-foreground">
+                              +{dayMeetings.length - 2} more
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -405,32 +510,74 @@ export default function CalendarPage() {
         {/* This Month's Meetings with CRUD */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">This Month's Meetings</CardTitle>
+            <CardTitle className="text-base font-semibold">
+              This Month's Meetings
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="border-b border-border bg-muted/40">
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Title</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Date & Time</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Visibility</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Host</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
-                </tr></thead>
+                <thead>
+                  <tr className="border-b border-border bg-muted/40">
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Title
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Date & Time
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Type
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Visibility
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Host
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y divide-border">
                   {filteredMeetings.map((item: any) => (
                     <tr key={item.meeting.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3 font-medium text-foreground flex items-center gap-2"><Video size={14} className="text-muted-foreground flex-shrink-0" />{item.meeting.title}</td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs">{new Date(item.meeting.scheduledAt).toLocaleString()}</td>
-                      <td className="px-4 py-3"><span className="text-xs bg-muted px-2 py-0.5 rounded capitalize">{item.meeting.meetingType}</span></td>
-                      <td className="px-4 py-3"><span className="text-xs px-2 py-0.5 rounded capitalize">{item.meeting.visibility || "private"}</span></td>
-                      <td className="px-4 py-3 text-muted-foreground">{item.host?.name ?? "—"}</td>
+                      <td className="px-4 py-3 font-medium text-foreground flex items-center gap-2">
+                        <Video
+                          size={14}
+                          className="text-muted-foreground flex-shrink-0"
+                        />
+                        {item.meeting.title}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground text-xs">
+                        {new Date(item.meeting.scheduledAt).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize">
+                          {item.meeting.meetingType}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-xs px-2 py-0.5 rounded capitalize">
+                          {item.meeting.visibility || "private"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {item.host?.name ?? "—"}
+                      </td>
                       <td className="px-4 py-3 flex gap-2">
-                        <Button size="sm" variant="outline" onClick={() => handleEditEvent(item.meeting)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEditEvent(item.meeting)}
+                        >
                           <Edit2 size={14} />
                         </Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleDeleteEvent(item.meeting.id)}>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteEvent(item.meeting.id)}
+                        >
                           <Trash2 size={14} />
                         </Button>
                       </td>
@@ -446,7 +593,9 @@ export default function CalendarPage() {
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{isEditingEvent ? "Edit Event" : "Create New Event"}</DialogTitle>
+              <DialogTitle>
+                {isEditingEvent ? "Edit Event" : "Create New Event"}
+              </DialogTitle>
               <DialogDescription>
                 {selectedDate && `${selectedDate.toLocaleDateString()}`}
               </DialogDescription>
@@ -457,7 +606,9 @@ export default function CalendarPage() {
                 <label className="text-sm font-medium">Event Title *</label>
                 <Input
                   value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, title: e.target.value })
+                  }
                   placeholder="Enter event title"
                   required
                 />
@@ -467,7 +618,9 @@ export default function CalendarPage() {
                 <label className="text-sm font-medium">Description</label>
                 <Textarea
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
                   placeholder="Enter event description"
                   rows={3}
                 />
@@ -478,13 +631,20 @@ export default function CalendarPage() {
                   <label className="text-sm font-medium">Location</label>
                   <Input
                     value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    onChange={e =>
+                      setFormData({ ...formData, location: e.target.value })
+                    }
                     placeholder="Enter location"
                   />
                 </div>
                 <div>
                   <label className="text-sm font-medium">Meeting Type</label>
-                  <Select value={formData.meetingType} onValueChange={(value: any) => setFormData({ ...formData, meetingType: value })}>
+                  <Select
+                    value={formData.meetingType}
+                    onValueChange={(value: any) =>
+                      setFormData({ ...formData, meetingType: value })
+                    }
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -503,15 +663,24 @@ export default function CalendarPage() {
                     <input
                       type="checkbox"
                       checked={formData.autoGenerateZoom}
-                      onChange={(e) => setFormData({ ...formData, autoGenerateZoom: e.target.checked })}
+                      onChange={e =>
+                        setFormData({
+                          ...formData,
+                          autoGenerateZoom: e.target.checked,
+                        })
+                      }
                       className="rounded"
                     />
-                    <span className="text-sm font-medium">Auto-generate Zoom Link</span>
+                    <span className="text-sm font-medium">
+                      Auto-generate Zoom Link
+                    </span>
                   </label>
                   {!formData.autoGenerateZoom && (
                     <Input
                       value={formData.zoomLink}
-                      onChange={(e) => setFormData({ ...formData, zoomLink: e.target.value })}
+                      onChange={e =>
+                        setFormData({ ...formData, zoomLink: e.target.value })
+                      }
                       placeholder="https://zoom.us/j/..."
                     />
                   )}
@@ -525,7 +694,7 @@ export default function CalendarPage() {
                     <Input
                       type="time"
                       value={formData.startTime}
-                      onChange={(e) => {
+                      onChange={e => {
                         const newStart = e.target.value;
                         setFormData({ ...formData, startTime: newStart });
                       }}
@@ -536,25 +705,31 @@ export default function CalendarPage() {
                     <Input
                       type="time"
                       value={formData.endTime}
-                      onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                      onChange={e =>
+                        setFormData({ ...formData, endTime: e.target.value })
+                      }
                     />
                   </div>
                 </div>
-                
+
                 {formData.startTime && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2">
-                    <label className="text-sm font-medium">Duration Options</label>
+                    <label className="text-sm font-medium">
+                      Duration Options
+                    </label>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          const [hours, minutes] = formData.startTime.split(':');
-                          const totalMinutes = parseInt(hours) * 60 + parseInt(minutes) + 15;
+                          const [hours, minutes] =
+                            formData.startTime.split(":");
+                          const totalMinutes =
+                            parseInt(hours) * 60 + parseInt(minutes) + 15;
                           const endHour = Math.floor(totalMinutes / 60) % 24;
                           const endMin = totalMinutes % 60;
-                          const endTime = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+                          const endTime = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
                           setFormData(prev => ({ ...prev, endTime }));
                         }}
                         className="bg-white hover:bg-blue-100"
@@ -566,11 +741,13 @@ export default function CalendarPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          const [hours, minutes] = formData.startTime.split(':');
-                          const totalMinutes = parseInt(hours) * 60 + parseInt(minutes) + 30;
+                          const [hours, minutes] =
+                            formData.startTime.split(":");
+                          const totalMinutes =
+                            parseInt(hours) * 60 + parseInt(minutes) + 30;
                           const endHour = Math.floor(totalMinutes / 60) % 24;
                           const endMin = totalMinutes % 60;
-                          const endTime = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+                          const endTime = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
                           setFormData(prev => ({ ...prev, endTime }));
                         }}
                         className="bg-white hover:bg-blue-100"
@@ -582,11 +759,13 @@ export default function CalendarPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          const [hours, minutes] = formData.startTime.split(':');
-                          const totalMinutes = parseInt(hours) * 60 + parseInt(minutes) + 60;
+                          const [hours, minutes] =
+                            formData.startTime.split(":");
+                          const totalMinutes =
+                            parseInt(hours) * 60 + parseInt(minutes) + 60;
                           const endHour = Math.floor(totalMinutes / 60) % 24;
                           const endMin = totalMinutes % 60;
-                          const endTime = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+                          const endTime = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
                           setFormData(prev => ({ ...prev, endTime }));
                         }}
                         className="bg-white hover:bg-blue-100"
@@ -598,11 +777,13 @@ export default function CalendarPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          const [hours, minutes] = formData.startTime.split(':');
-                          const totalMinutes = parseInt(hours) * 60 + parseInt(minutes) + 120;
+                          const [hours, minutes] =
+                            formData.startTime.split(":");
+                          const totalMinutes =
+                            parseInt(hours) * 60 + parseInt(minutes) + 120;
                           const endHour = Math.floor(totalMinutes / 60) % 24;
                           const endMin = totalMinutes % 60;
-                          const endTime = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+                          const endTime = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
                           setFormData(prev => ({ ...prev, endTime }));
                         }}
                         className="bg-white hover:bg-blue-100"
@@ -616,13 +797,20 @@ export default function CalendarPage() {
 
               <div>
                 <label className="text-sm font-medium">Visibility</label>
-                <Select value={formData.visibility} onValueChange={(value: any) => setFormData({ ...formData, visibility: value })}>
+                <Select
+                  value={formData.visibility}
+                  onValueChange={(value: any) =>
+                    setFormData({ ...formData, visibility: value })
+                  }
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="private">Private (Only Me)</SelectItem>
-                    <SelectItem value="shared">Shared (Selected Users)</SelectItem>
+                    <SelectItem value="shared">
+                      Shared (Selected Users)
+                    </SelectItem>
                     <SelectItem value="public">Public (All Staff)</SelectItem>
                   </SelectContent>
                 </Select>
@@ -633,16 +821,30 @@ export default function CalendarPage() {
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={attendeeInput}
-                    onChange={(e) => setAttendeeInput(e.target.value)}
+                    onChange={e => setAttendeeInput(e.target.value)}
                     placeholder="Enter attendee email"
-                    onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), handleAddAttendee())}
+                    onKeyPress={e =>
+                      e.key === "Enter" &&
+                      (e.preventDefault(), handleAddAttendee())
+                    }
                   />
-                  <Button type="button" onClick={handleAddAttendee} variant="outline">Add</Button>
+                  <Button
+                    type="button"
+                    onClick={handleAddAttendee}
+                    variant="outline"
+                  >
+                    Add
+                  </Button>
                 </div>
                 {formData.attendees.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {formData.attendees.map((attendee, idx) => (
-                      <Badge key={idx} variant="secondary" className="cursor-pointer" onClick={() => handleRemoveAttendee(idx)}>
+                      <Badge
+                        key={idx}
+                        variant="secondary"
+                        className="cursor-pointer"
+                        onClick={() => handleRemoveAttendee(idx)}
+                      >
                         {attendee} ×
                       </Badge>
                     ))}
@@ -651,9 +853,19 @@ export default function CalendarPage() {
               </div>
 
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsModalOpen(false)}
+                >
+                  Cancel
+                </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Saving..." : isEditingEvent ? "Update Event" : "Create Event"}
+                  {isSubmitting
+                    ? "Saving..."
+                    : isEditingEvent
+                      ? "Update Event"
+                      : "Create Event"}
                 </Button>
               </DialogFooter>
             </form>

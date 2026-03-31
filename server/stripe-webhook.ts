@@ -3,7 +3,9 @@ import Stripe from "stripe";
 import { getDb } from "./db";
 import { payments } from "../drizzle/schema";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", { apiVersion: "2026-02-25.clover" });
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
+  apiVersion: "2026-02-25.clover",
+});
 
 export function registerStripeWebhook(app: Express) {
   // MUST use express.raw before json middleware
@@ -24,13 +26,18 @@ export function registerStripeWebhook(app: Express) {
           event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
         }
       } catch (err: any) {
-        console.error("[Stripe Webhook] Signature verification failed:", err.message);
+        console.error(
+          "[Stripe Webhook] Signature verification failed:",
+          err.message
+        );
         return res.status(400).json({ error: `Webhook Error: ${err.message}` });
       }
 
       // Handle test events
       if (event.id.startsWith("evt_test_")) {
-        console.log("[Stripe Webhook] Test event detected, returning verification response");
+        console.log(
+          "[Stripe Webhook] Test event detected, returning verification response"
+        );
         return res.json({ verified: true });
       }
 
@@ -46,10 +53,19 @@ export function registerStripeWebhook(app: Express) {
         switch (event.type) {
           case "payment_intent.succeeded": {
             const pi = event.data.object as Stripe.PaymentIntent;
-            const userId = pi.metadata?.user_id ? parseInt(pi.metadata.user_id) : null;
-            const customerId = pi.metadata?.customer_id ? parseInt(pi.metadata.customer_id) : null;
-            const invoiceId = pi.metadata?.invoice_id ? parseInt(pi.metadata.invoice_id) : null;
-            const method = pi.payment_method_types?.[0] === "us_bank_account" ? "ach" : "card";
+            const userId = pi.metadata?.user_id
+              ? parseInt(pi.metadata.user_id)
+              : null;
+            const customerId = pi.metadata?.customer_id
+              ? parseInt(pi.metadata.customer_id)
+              : null;
+            const invoiceId = pi.metadata?.invoice_id
+              ? parseInt(pi.metadata.invoice_id)
+              : null;
+            const method =
+              pi.payment_method_types?.[0] === "us_bank_account"
+                ? "ach"
+                : "card";
 
             if (userId && customerId && invoiceId) {
               await db.insert(payments).values({

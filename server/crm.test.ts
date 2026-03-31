@@ -4,7 +4,9 @@ import type { TrpcContext } from "./_core/context";
 
 // ─── Mock context factories ───────────────────────────────────────────────────
 
-function makeCtx(role: "admin" | "staff" | "trainer" | "customer" | "user" = "admin"): TrpcContext {
+function makeCtx(
+  role: "admin" | "staff" | "trainer" | "customer" | "user" = "admin"
+): TrpcContext {
   return {
     user: {
       id: 1,
@@ -82,9 +84,21 @@ describe("auth", () => {
   it("logout clears cookie and returns success", async () => {
     const clearedCookies: string[] = [];
     const ctx: TrpcContext = {
-      user: { id: 1, openId: "x", email: "x@x.com", name: "X", loginMethod: "manus", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() },
+      user: {
+        id: 1,
+        openId: "x",
+        email: "x@x.com",
+        name: "X",
+        loginMethod: "manus",
+        role: "admin",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastSignedIn: new Date(),
+      },
       req: { protocol: "https", headers: {} } as TrpcContext["req"],
-      res: { clearCookie: (name: string) => clearedCookies.push(name) } as unknown as TrpcContext["res"],
+      res: {
+        clearCookie: (name: string) => clearedCookies.push(name),
+      } as unknown as TrpcContext["res"],
     };
     const caller = appRouter.createCaller(ctx);
     const result = await caller.auth.logout();
@@ -125,14 +139,28 @@ describe("role-based access", () => {
   it("staff cannot upsert permissions (admin-only)", async () => {
     const caller = appRouter.createCaller(makeStaffCtx());
     await expect(
-      caller.permissions.upsert({ role: "staff", module: "leads", canView: true, canCreate: false, canEdit: false, canDelete: false })
+      caller.permissions.upsert({
+        role: "staff",
+        module: "leads",
+        canView: true,
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+      })
     ).rejects.toThrow();
   });
 
   it("admin can upsert permissions", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
     await expect(
-      caller.permissions.upsert({ role: "staff", module: "leads", canView: true, canCreate: false, canEdit: false, canDelete: false })
+      caller.permissions.upsert({
+        role: "staff",
+        module: "leads",
+        canView: true,
+        canCreate: false,
+        canEdit: false,
+        canDelete: false,
+      })
     ).resolves.toMatchObject({ success: true });
   });
 });
@@ -148,21 +176,32 @@ describe("leadStages", () => {
   it("admin can create a lead stage", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
     await expect(
-      caller.leadStages.create({ name: "Test Stage", color: "#ff0000", position: 99 })
+      caller.leadStages.create({
+        name: "Test Stage",
+        color: "#ff0000",
+        position: 99,
+      })
     ).resolves.toMatchObject({ success: true });
   });
 
   it("staff cannot create a lead stage", async () => {
     const caller = appRouter.createCaller(makeStaffCtx());
     await expect(
-      caller.leadStages.create({ name: "Test Stage", color: "#ff0000", position: 99 })
+      caller.leadStages.create({
+        name: "Test Stage",
+        color: "#ff0000",
+        position: 99,
+      })
     ).rejects.toThrow();
   });
 
   it("admin can reorder lead stages", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
     await expect(
-      caller.leadStages.reorder([{ id: 1, position: 0 }, { id: 2, position: 1 }])
+      caller.leadStages.reorder([
+        { id: 1, position: 0 },
+        { id: 2, position: 1 },
+      ])
     ).resolves.toMatchObject({ success: true });
   });
 });
@@ -178,15 +217,17 @@ describe("leads", () => {
   it("staff can create a lead", async () => {
     const caller = appRouter.createCaller(makeStaffCtx());
     await expect(
-      caller.leads.create({ name: "Test Lead", email: "lead@test.com", priority: "medium" })
+      caller.leads.create({
+        name: "Test Lead",
+        email: "lead@test.com",
+        priority: "medium",
+      })
     ).resolves.toMatchObject({ success: true });
   });
 
   it("customer cannot create a lead", async () => {
     const caller = appRouter.createCaller(makeCustomerCtx());
-    await expect(
-      caller.leads.create({ name: "Test Lead" })
-    ).rejects.toThrow();
+    await expect(caller.leads.create({ name: "Test Lead" })).rejects.toThrow();
   });
 
   it("any user can update lead stage (for Kanban)", async () => {
@@ -217,7 +258,9 @@ describe("customers", () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
     const result = await caller.customers.myProfile();
     // Result can be null (no customer record) or a customer object - both are valid
-    expect(result === null || result === undefined || typeof result === "object").toBe(true);
+    expect(
+      result === null || result === undefined || typeof result === "object"
+    ).toBe(true);
   });
 
   it("staff can create a customer", async () => {
@@ -286,13 +329,27 @@ describe("invoices", () => {
   it("staff can create an invoice (admin user for FK)", async () => {
     // Use admin user id=1 which exists in DB; customer id=1 may not exist, so we test the FORBIDDEN check only
     const staffCtx: TrpcContext = {
-      user: { id: 1, openId: "admin-as-staff", email: "a@a.com", name: "A", loginMethod: "manus", role: "staff", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() },
+      user: {
+        id: 1,
+        openId: "admin-as-staff",
+        email: "a@a.com",
+        name: "A",
+        loginMethod: "manus",
+        role: "staff",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastSignedIn: new Date(),
+      },
       req: { protocol: "https", headers: {} } as TrpcContext["req"],
       res: { clearCookie: () => {} } as unknown as TrpcContext["res"],
     };
     const caller = appRouter.createCaller(staffCtx);
     // Should not throw FORBIDDEN (staff is allowed)
-    const result = caller.invoices.create({ customerId: 999, amount: "100.00", total: "100.00" });
+    const result = caller.invoices.create({
+      customerId: 999,
+      amount: "100.00",
+      total: "100.00",
+    });
     // Either succeeds or fails with DB error, but NOT FORBIDDEN
     await expect(result).rejects.not.toThrowError("FORBIDDEN");
   });
@@ -321,15 +378,27 @@ describe("notifications", () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
     // userId: 1 = the admin user who exists in DB
     // createNotification returns the DB insert result which may be undefined or an object
-    const result = await caller.notifications.create({ userId: 1, title: "Test", message: "Test notification", type: "info" });
+    const result = await caller.notifications.create({
+      userId: 1,
+      title: "Test",
+      message: "Test notification",
+      type: "info",
+    });
     // Should not throw - result can be undefined (void return) or an object
-    expect(result === undefined || result === null || typeof result === "object").toBe(true);
+    expect(
+      result === undefined || result === null || typeof result === "object"
+    ).toBe(true);
   });
 
   it("staff cannot create a notification (admin-only)", async () => {
     const caller = appRouter.createCaller(makeStaffCtx());
     await expect(
-      caller.notifications.create({ userId: 1, title: "Test", message: "Test notification", type: "info" })
+      caller.notifications.create({
+        userId: 1,
+        title: "Test",
+        message: "Test notification",
+        type: "info",
+      })
     ).rejects.toThrow();
   });
 });
@@ -410,7 +479,9 @@ describe("subscriptions", () => {
 
   it("admin can list subscriptions filtered by customerId", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    await expect(caller.subscriptions.list({ customerId: 999 })).resolves.toBeDefined();
+    await expect(
+      caller.subscriptions.list({ customerId: 999 })
+    ).resolves.toBeDefined();
   });
 
   it("admin can list subscription invoices", async () => {
@@ -443,7 +514,9 @@ describe("subscriptions", () => {
 describe("reports", () => {
   it("admin can access recruiter performance report", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    await expect(caller.reports.recruiterPerformance({})).resolves.toBeDefined();
+    await expect(
+      caller.reports.recruiterPerformance({})
+    ).resolves.toBeDefined();
   });
 
   it("admin can access recruiter performance report with date filters", async () => {
@@ -559,7 +632,9 @@ describe("emailTemplates attachments", () => {
 
   it("admin can remove an attachment", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    const result = await caller.emailTemplates.removeAttachment({ attachmentId });
+    const result = await caller.emailTemplates.removeAttachment({
+      attachmentId,
+    });
     expect(result.success).toBe(true);
   });
 
@@ -658,24 +733,35 @@ describe("teams", () => {
 
   it("admin can update a team", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    const created = await caller.teams.create({ name: `Update Test ${Date.now()}` });
-    const result = await caller.teams.update({ id: created.id, name: "Updated Name" });
+    const created = await caller.teams.create({
+      name: `Update Test ${Date.now()}`,
+    });
+    const result = await caller.teams.update({
+      id: created.id,
+      name: "Updated Name",
+    });
     expect(result.success).toBe(true);
   });
 
   it("admin can delete a team", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    const created = await caller.teams.create({ name: `Delete Test ${Date.now()}` });
+    const created = await caller.teams.create({
+      name: `Delete Test ${Date.now()}`,
+    });
     const result = await caller.teams.delete({ id: created.id });
     expect(result.success).toBe(true);
   });
 
   it("non-admin cannot delete a team", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    const created = await caller.teams.create({ name: `Non-Admin Delete ${Date.now()}` });
+    const created = await caller.teams.create({
+      name: `Non-Admin Delete ${Date.now()}`,
+    });
 
     const staffCaller = appRouter.createCaller(makeStaffCtx());
-    await expect(staffCaller.teams.delete({ id: created.id })).rejects.toThrow();
+    await expect(
+      staffCaller.teams.delete({ id: created.id })
+    ).rejects.toThrow();
 
     // Cleanup
     await caller.teams.delete({ id: created.id });
@@ -687,7 +773,9 @@ describe("teams", () => {
 describe("impersonation", () => {
   it("admin can start impersonation by role slug", async () => {
     const caller = appRouter.createCaller(makeCtx("admin"));
-    const result = await caller.impersonation.start({ targetRole: "recruiter" });
+    const result = await caller.impersonation.start({
+      targetRole: "recruiter",
+    });
     expect(result.logId).toBeGreaterThan(0);
     expect(result.targetRoleData).not.toBeNull();
     expect(result.targetRoleData?.slug).toBe("recruiter");

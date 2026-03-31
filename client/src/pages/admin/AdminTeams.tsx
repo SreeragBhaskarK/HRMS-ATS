@@ -62,7 +62,7 @@ function TeamFormDialog({
       utils.teams.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const updateMutation = trpc.teams.update.useMutation({
@@ -71,7 +71,7 @@ function TeamFormDialog({
       utils.teams.list.invalidate();
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const handleSubmit = () => {
@@ -94,15 +94,27 @@ function TeamFormDialog({
         <div className="space-y-4">
           <div>
             <Label>Team Name *</Label>
-            <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Sales Team A" className="mt-1" />
+            <Input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="e.g. Sales Team A"
+              className="mt-1"
+            />
           </div>
           <div>
             <Label>Description</Label>
-            <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="Optional description" className="mt-1" />
+            <Input
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder="Optional description"
+              className="mt-1"
+            />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>
+            Cancel
+          </Button>
           <Button onClick={handleSubmit} disabled={isPending}>
             {isPending ? "Saving..." : isEdit ? "Save Changes" : "Create Team"}
           </Button>
@@ -125,7 +137,8 @@ function AddMemberDialog({
   existingUserIds: number[];
 }) {
   const utils = trpc.useUtils();
-  const { data: usersWithRoles = [] } = trpc.customRoles.listUsersWithRoles.useQuery();
+  const { data: usersWithRoles = [] } =
+    trpc.customRoles.listUsersWithRoles.useQuery();
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [memberRole, setMemberRole] = useState<"member" | "lead">("member");
 
@@ -135,10 +148,12 @@ function AddMemberDialog({
       utils.teams.get.invalidate({ id: teamId });
       onClose();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
-  const availableUsers = usersWithRoles.filter(u => !existingUserIds.includes(u.id));
+  const availableUsers = usersWithRoles.filter(
+    u => !existingUserIds.includes(u.id)
+  );
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
@@ -158,7 +173,9 @@ function AddMemberDialog({
                   <SelectItem key={u.id} value={u.id.toString()}>
                     <div>
                       <div className="font-medium">{u.name}</div>
-                      <div className="text-xs text-gray-400">{u.email} · {u.role}</div>
+                      <div className="text-xs text-gray-400">
+                        {u.email} · {u.role}
+                      </div>
                     </div>
                   </SelectItem>
                 ))}
@@ -167,7 +184,10 @@ function AddMemberDialog({
           </div>
           <div>
             <Label>Team Role</Label>
-            <Select value={memberRole} onValueChange={v => setMemberRole(v as "member" | "lead")}>
+            <Select
+              value={memberRole}
+              onValueChange={v => setMemberRole(v as "member" | "lead")}
+            >
               <SelectTrigger className="mt-1">
                 <SelectValue />
               </SelectTrigger>
@@ -179,11 +199,17 @@ function AddMemberDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
           <Button
             onClick={() => {
               if (!selectedUserId) return toast.error("Select a user");
-              addMutation.mutate({ teamId, userId: parseInt(selectedUserId), memberRole });
+              addMutation.mutate({
+                teamId,
+                userId: parseInt(selectedUserId),
+                memberRole,
+              });
             }}
             disabled={addMutation.isPending || !selectedUserId}
           >
@@ -196,7 +222,13 @@ function AddMemberDialog({
 }
 
 // ─── Team Detail View ─────────────────────────────────────────────────────────
-function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) {
+function TeamDetail({
+  teamId,
+  onBack,
+}: {
+  teamId: number;
+  onBack: () => void;
+}) {
   const utils = trpc.useUtils();
   const { data: team, isLoading } = trpc.teams.get.useQuery({ id: teamId });
   const [showAddMember, setShowAddMember] = useState(false);
@@ -206,7 +238,7 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
       toast.success("Member removed");
       utils.teams.get.invalidate({ id: teamId });
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   const setLeadMutation = trpc.teams.setTeamLead.useMutation({
@@ -214,11 +246,13 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
       toast.success("Team Lead updated");
       utils.teams.get.invalidate({ id: teamId });
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
-  if (isLoading) return <div className="p-8 text-center text-gray-400">Loading team...</div>;
-  if (!team) return <div className="p-8 text-center text-gray-400">Team not found</div>;
+  if (isLoading)
+    return <div className="p-8 text-center text-gray-400">Loading team...</div>;
+  if (!team)
+    return <div className="p-8 text-center text-gray-400">Team not found</div>;
 
   const members = team.members || [];
   const existingUserIds = members.map((m: any) => m.userId);
@@ -231,7 +265,9 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
         </Button>
         <div>
           <h1 className="text-2xl font-bold">{team.name}</h1>
-          {team.description && <p className="text-sm text-gray-500">{team.description}</p>}
+          {team.description && (
+            <p className="text-sm text-gray-500">{team.description}</p>
+          )}
         </div>
         <div className="ml-auto">
           <Button onClick={() => setShowAddMember(true)}>
@@ -242,7 +278,9 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Members ({members.length})</CardTitle>
+          <CardTitle className="text-base">
+            Members ({members.length})
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {members.length === 0 ? (
@@ -270,7 +308,9 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
                         </Badge>
                       )}
                     </div>
-                    <div className="text-xs text-gray-400">{m.userEmail} · {m.userRole}</div>
+                    <div className="text-xs text-gray-400">
+                      {m.userEmail} · {m.userRole}
+                    </div>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -280,14 +320,20 @@ function TeamDetail({ teamId, onBack }: { teamId: number; onBack: () => void }) 
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {m.memberRole !== "lead" && (
-                        <DropdownMenuItem onClick={() => setLeadMutation.mutate({ teamId, userId: m.userId })}>
-                          <Crown className="w-4 h-4 mr-2 text-amber-500" /> Set as Team Lead
+                        <DropdownMenuItem
+                          onClick={() =>
+                            setLeadMutation.mutate({ teamId, userId: m.userId })
+                          }
+                        >
+                          <Crown className="w-4 h-4 mr-2 text-amber-500" /> Set
+                          as Team Lead
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem
                         className="text-red-600"
                         onClick={() => {
-                          if (!confirm(`Remove ${m.userName} from this team?`)) return;
+                          if (!confirm(`Remove ${m.userName} from this team?`))
+                            return;
                           removeMutation.mutate({ teamId, userId: m.userId });
                         }}
                       >
@@ -319,7 +365,7 @@ export default function AdminTeams() {
   const utils = trpc.useUtils();
   const { data: teams = [], isLoading } = trpc.teams.list.useQuery();
   const [showForm, setShowForm] = useState(false);
-  const [editTeam, setEditTeam] = useState<typeof teams[0] | null>(null);
+  const [editTeam, setEditTeam] = useState<(typeof teams)[0] | null>(null);
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
 
   const deleteMutation = trpc.teams.delete.useMutation({
@@ -327,13 +373,16 @@ export default function AdminTeams() {
       toast.success("Team deleted");
       utils.teams.list.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: e => toast.error(e.message),
   });
 
   if (selectedTeamId) {
     return (
       <CRMLayout>
-        <TeamDetail teamId={selectedTeamId} onBack={() => setSelectedTeamId(null)} />
+        <TeamDetail
+          teamId={selectedTeamId}
+          onBack={() => setSelectedTeamId(null)}
+        />
       </CRMLayout>
     );
   }
@@ -359,14 +408,20 @@ export default function AdminTeams() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+              <div
+                key={i}
+                className="h-32 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse"
+              />
             ))}
           </div>
         ) : teams.length === 0 ? (
           <div className="text-center py-16 text-gray-500">
             <Users className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p className="font-medium">No teams yet</p>
-            <p className="text-sm mt-1">Create teams to organize users and apply hierarchical data visibility</p>
+            <p className="text-sm mt-1">
+              Create teams to organize users and apply hierarchical data
+              visibility
+            </p>
             <Button className="mt-4" onClick={() => setShowForm(true)}>
               <Plus className="w-4 h-4 mr-2" /> Create Team
             </Button>
@@ -387,7 +442,9 @@ export default function AdminTeams() {
                         <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
                       </CardTitle>
                       {team.description && (
-                        <p className="text-xs text-gray-500 truncate mt-0.5">{team.description}</p>
+                        <p className="text-xs text-gray-500 truncate mt-0.5">
+                          {team.description}
+                        </p>
                       )}
                     </div>
                     <DropdownMenu>
@@ -402,7 +459,12 @@ export default function AdminTeams() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={e => { e.stopPropagation(); setEditTeam(team); }}>
+                        <DropdownMenuItem
+                          onClick={e => {
+                            e.stopPropagation();
+                            setEditTeam(team);
+                          }}
+                        >
                           <Edit className="w-4 h-4 mr-2" /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -422,7 +484,10 @@ export default function AdminTeams() {
                 <CardContent className="pt-0">
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Users className="w-4 h-4" />
-                    <span>{(team as any).memberCount ?? 0} member{(team as any).memberCount !== 1 ? "s" : ""}</span>
+                    <span>
+                      {(team as any).memberCount ?? 0} member
+                      {(team as any).memberCount !== 1 ? "s" : ""}
+                    </span>
                   </div>
                   <p className="text-xs text-gray-400 mt-1">
                     Created {new Date(team.createdAt).toLocaleDateString()}
@@ -435,10 +500,18 @@ export default function AdminTeams() {
       </div>
 
       {showForm && (
-        <TeamFormDialog open={showForm} onClose={() => setShowForm(false)} initial={null} />
+        <TeamFormDialog
+          open={showForm}
+          onClose={() => setShowForm(false)}
+          initial={null}
+        />
       )}
       {editTeam && (
-        <TeamFormDialog open={!!editTeam} onClose={() => setEditTeam(null)} initial={editTeam} />
+        <TeamFormDialog
+          open={!!editTeam}
+          onClose={() => setEditTeam(null)}
+          initial={editTeam}
+        />
       )}
     </CRMLayout>
   );

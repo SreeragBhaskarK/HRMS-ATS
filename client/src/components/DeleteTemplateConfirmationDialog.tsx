@@ -1,4 +1,13 @@
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { AlertCircle } from "lucide-react";
 
 interface DeleteTemplateConfirmationDialogProps {
@@ -27,7 +36,11 @@ export function DeleteTemplateConfirmationDialog({
             <div>
               <AlertDialogTitle>Delete Template</AlertDialogTitle>
               <AlertDialogDescription className="mt-2">
-                Are you sure you want to delete <span className="font-semibold text-foreground">"{templateName}"</span>?
+                Are you sure you want to delete{" "}
+                <span className="font-semibold text-foreground">
+                  "{templateName}"
+                </span>
+                ?
                 {templateDescription && (
                   <div className="mt-2 text-sm text-muted-foreground italic">
                     "{templateDescription}"
@@ -39,7 +52,8 @@ export function DeleteTemplateConfirmationDialog({
         </AlertDialogHeader>
         <div className="bg-destructive/10 border border-destructive/20 rounded-md p-3 my-4">
           <p className="text-sm text-destructive font-medium">
-            ⚠️ This action cannot be undone. The template will be permanently deleted.
+            ⚠️ This action cannot be undone. The template will be permanently
+            deleted.
           </p>
         </div>
         <AlertDialogFooter>

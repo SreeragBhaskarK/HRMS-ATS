@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 
-
 // Role-based redirect mapping
 const getRoleRedirectPath = (role: string): string => {
   switch (role) {
@@ -38,10 +37,10 @@ export default function Login() {
   const loginMutation = trpc.auth.loginWithEmailPassword.useMutation({
     onSuccess: async () => {
       toast.success("Login successful!");
-      
+
       // Wait a moment for session to be established
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       // Fetch user data to get role for redirect
       try {
         const user = await utils.auth.me.fetch();
@@ -60,18 +59,20 @@ export default function Login() {
         setLocation("/dashboard");
       }
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Login failed");
     },
   });
 
   const forgotPasswordMutation = trpc.auth.requestPasswordReset.useMutation({
     onSuccess: () => {
-      toast.success("If an account exists with this email, a reset link has been sent");
+      toast.success(
+        "If an account exists with this email, a reset link has been sent"
+      );
       setShowForgotPassword(false);
       setForgotEmail("");
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to request password reset");
     },
   });
@@ -118,7 +119,12 @@ export default function Login() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <path d="M10.5 19H21.5" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+                <path
+                  d="M10.5 19H21.5"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
           </div>
@@ -131,7 +137,9 @@ export default function Login() {
           <Card className="bg-white shadow-2xl border-0">
             <CardHeader className="space-y-1">
               <CardTitle className="text-2xl">Sign In</CardTitle>
-              <p className="text-sm text-gray-600">Enter your credentials to access the CRM</p>
+              <p className="text-sm text-gray-600">
+                Enter your credentials to access the CRM
+              </p>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleLogin} className="space-y-4">
@@ -147,7 +155,7 @@ export default function Login() {
                       type="email"
                       placeholder="you@example.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={e => setEmail(e.target.value)}
                       className="pl-10 h-11 border-gray-200"
                       disabled={isLoading}
                     />
@@ -156,7 +164,10 @@ export default function Login() {
 
                 {/* Password Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-gray-700 font-medium">
+                  <Label
+                    htmlFor="password"
+                    className="text-gray-700 font-medium"
+                  >
                     Password
                   </Label>
                   <div className="relative">
@@ -166,7 +177,7 @@ export default function Login() {
                       type="password"
                       placeholder="Enter your password"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={e => setPassword(e.target.value)}
                       className="pl-10 h-11 border-gray-200"
                       disabled={isLoading}
                     />
@@ -204,12 +215,12 @@ export default function Login() {
                 </Button>
               </form>
 
-
-
               {/* Help Text */}
               <p className="text-center text-sm text-gray-600">
                 Don't have an account?{" "}
-                <span className="text-gray-700 font-medium">Contact your administrator to create one</span>
+                <span className="text-gray-700 font-medium">
+                  Contact your administrator to create one
+                </span>
               </p>
             </CardContent>
           </Card>
@@ -219,14 +230,18 @@ export default function Login() {
             <CardHeader className="space-y-1">
               <CardTitle className="text-2xl">Reset Password</CardTitle>
               <p className="text-sm text-gray-600">
-                Enter your email address and we'll send you a password reset link
+                Enter your email address and we'll send you a password reset
+                link
               </p>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleForgotPassword} className="space-y-4">
                 {/* Email Field */}
                 <div className="space-y-2">
-                  <Label htmlFor="forgot-email" className="text-gray-700 font-medium">
+                  <Label
+                    htmlFor="forgot-email"
+                    className="text-gray-700 font-medium"
+                  >
                     Email Address
                   </Label>
                   <div className="relative">
@@ -236,7 +251,7 @@ export default function Login() {
                       type="email"
                       placeholder="you@example.com"
                       value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
+                      onChange={e => setForgotEmail(e.target.value)}
                       className="pl-10 h-11 border-gray-200"
                       disabled={forgotPasswordMutation.isPending}
                     />

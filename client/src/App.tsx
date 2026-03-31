@@ -8,7 +8,6 @@ import { useAuth } from "./_core/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import { getLoginUrl } from "./const";
 
-
 // Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -107,7 +106,10 @@ function AppRouter() {
           <Route path="/admin/activity-logs" component={AdminActivityLogs} />
           <Route path="/admin/reports" component={AdminReports} />
           <Route path="/admin/integrations" component={AdminIntegrations} />
-          <Route path="/admin/integration-settings" component={AdminIntegrationSettings} />
+          <Route
+            path="/admin/integration-settings"
+            component={AdminIntegrationSettings}
+          />
           <Route path="/admin/calendar" component={CalendarPage} />
           <Route path="/admin/calendar-settings" component={CalendarSettings} />
           <Route path="/admin/lead-fields" component={AdminLeadFields} />
@@ -115,20 +117,43 @@ function AppRouter() {
           <Route path="/admin/profile-layout" component={AdminProfileLayout} />
           <Route path="/admin/financial" component={AdminFinancialDashboard} />
           <Route path="/admin/subscriptions" component={AdminSubscriptions} />
-          <Route path="/admin/reports/recruiter" component={AdminRecruiterPerformance} />
-          <Route path="/admin/reports/conversion" component={AdminConversionReport} />
-          <Route path="/admin/reports/revenue" component={AdminRevenueReports} />
+          <Route
+            path="/admin/reports/recruiter"
+            component={AdminRecruiterPerformance}
+          />
+          <Route
+            path="/admin/reports/conversion"
+            component={AdminConversionReport}
+          />
+          <Route
+            path="/admin/reports/revenue"
+            component={AdminRevenueReports}
+          />
           <Route path="/admin/analytics" component={AdminAnalytics} />
           <Route path="/admin/workflow" component={AdminWorkflowManagement} />
-          <Route path="/admin/team-management" component={AdminTeamManagement} />
-          <Route path="/admin/contract-templates" component={AdminContractTemplates} />
+          <Route
+            path="/admin/team-management"
+            component={AdminTeamManagement}
+          />
+          <Route
+            path="/admin/contract-templates"
+            component={AdminContractTemplates}
+          />
           <Route path="/admin/roles" component={AdminRoles} />
           <Route path="/admin/teams" component={AdminTeams} />
           <Route path="/admin/users" component={AdminUserManagement} />
           <Route path="/email-templates" component={EmailTemplates} />
-          <Route path="/admin/leads/:id">{(params: any) => <LeadDetail leadId={parseInt(params.id)} backPath="/admin/leads" />}</Route>
-          <Route path="/leads/:id/convert">{(params: any) => <ConvertLeadPage params={params} />}</Route>
-
+          <Route path="/admin/leads/:id">
+            {(params: any) => (
+              <LeadDetail
+                leadId={parseInt(params.id)}
+                backPath="/admin/leads"
+              />
+            )}
+          </Route>
+          <Route path="/leads/:id/convert">
+            {(params: any) => <ConvertLeadPage params={params} />}
+          </Route>
         </>
       )}
 
@@ -141,10 +166,18 @@ function AppRouter() {
           <Route path="/staff/customers" component={StaffCustomers} />
           <Route path="/staff/tasks" component={StaffTasks} />
           <Route path="/staff/meetings" component={StaffMeetings} />
-          <Route path="/staff/leads/:id">{(params: any) => <LeadDetail leadId={parseInt(params.id)} backPath="/staff/leads" />}</Route>
-          <Route path="/leads/:id/convert">{(params: any) => <ConvertLeadPage params={params} />}</Route>
+          <Route path="/staff/leads/:id">
+            {(params: any) => (
+              <LeadDetail
+                leadId={parseInt(params.id)}
+                backPath="/staff/leads"
+              />
+            )}
+          </Route>
+          <Route path="/leads/:id/convert">
+            {(params: any) => <ConvertLeadPage params={params} />}
+          </Route>
           <Route path="/email-templates" component={EmailTemplates} />
-
         </>
       )}
 
@@ -156,7 +189,14 @@ function AppRouter() {
           <Route path="/trainer/customers" component={TrainerCustomers} />
           <Route path="/trainer/sessions" component={TrainerSessions} />
           <Route path="/trainer/meetings" component={TrainerMeetings} />
-          <Route path="/trainer/leads/:id">{(params: any) => <LeadDetail leadId={parseInt(params.id)} backPath="/trainer/leads" />}</Route>
+          <Route path="/trainer/leads/:id">
+            {(params: any) => (
+              <LeadDetail
+                leadId={parseInt(params.id)}
+                backPath="/trainer/leads"
+              />
+            )}
+          </Route>
         </>
       )}
 

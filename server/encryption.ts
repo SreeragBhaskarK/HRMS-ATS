@@ -1,7 +1,8 @@
 import crypto from "crypto";
 
 // Use a fixed encryption key from environment or generate from JWT_SECRET
-const ENCRYPTION_KEY = process.env.JWT_SECRET || "default-key-change-in-production";
+const ENCRYPTION_KEY =
+  process.env.JWT_SECRET || "default-key-change-in-production";
 
 // Derive a 32-byte key from the JWT_SECRET
 function getEncryptionKey(): Buffer {

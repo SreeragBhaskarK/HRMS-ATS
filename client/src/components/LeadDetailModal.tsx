@@ -44,21 +44,51 @@ interface LeadDetailModalProps {
 
 const DEFAULT_TABS = [
   { id: "profile", label: "Profile", icon: "user", order: 1, isActive: true },
-  { id: "tasks", label: "Tasks", icon: "check-square", order: 2, isActive: true },
-  { id: "attachments", label: "Attachments", icon: "paperclip", order: 3, isActive: true },
-  { id: "reminders", label: "Reminders", icon: "bell", order: 4, isActive: true },
-  { id: "notes", label: "Notes", icon: "message-square", order: 5, isActive: true },
-  { id: "activity", label: "Activity Log", icon: "activity", order: 6, isActive: true },
+  {
+    id: "tasks",
+    label: "Tasks",
+    icon: "check-square",
+    order: 2,
+    isActive: true,
+  },
+  {
+    id: "attachments",
+    label: "Attachments",
+    icon: "paperclip",
+    order: 3,
+    isActive: true,
+  },
+  {
+    id: "reminders",
+    label: "Reminders",
+    icon: "bell",
+    order: 4,
+    isActive: true,
+  },
+  {
+    id: "notes",
+    label: "Notes",
+    icon: "message-square",
+    order: 5,
+    isActive: true,
+  },
+  {
+    id: "activity",
+    label: "Activity Log",
+    icon: "activity",
+    order: 6,
+    isActive: true,
+  },
 ];
 
 const getTabIcon = (iconName: string) => {
   const iconMap: Record<string, React.ReactNode> = {
-    "user": <User className="w-4 h-4" />,
+    user: <User className="w-4 h-4" />,
     "check-square": <CheckCircle2 className="w-4 h-4" />,
-    "paperclip": <Paperclip className="w-4 h-4" />,
-    "bell": <Bell className="w-4 h-4" />,
+    paperclip: <Paperclip className="w-4 h-4" />,
+    bell: <Bell className="w-4 h-4" />,
     "message-square": <MessageSquare className="w-4 h-4" />,
-    "activity": <Activity className="w-4 h-4" />,
+    activity: <Activity className="w-4 h-4" />,
   };
   return iconMap[iconName] || <FileText className="w-4 h-4" />;
 };
@@ -83,7 +113,11 @@ export function LeadDetailModal({
   const [showCreateTask, setShowCreateTask] = useState(false);
   const [showCreateNote, setShowCreateNote] = useState(false);
   const [showCreateReminder, setShowCreateReminder] = useState(false);
-  const [taskForm, setTaskForm] = useState({ title: "", description: "", dueDate: "" });
+  const [taskForm, setTaskForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+  });
   const [noteForm, setNoteForm] = useState({ content: "" });
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
   const [editingNoteContent, setEditingNoteContent] = useState("");
@@ -92,10 +126,12 @@ export function LeadDetailModal({
   const [editingTaskDescription, setEditingTaskDescription] = useState("");
   const [editingTaskDueDate, setEditingTaskDueDate] = useState("");
   const [reminderForm, setReminderForm] = useState({ title: "", dueDate: "" });
-  const [editingReminderId, setEditingReminderId] = useState<number | null>(null);
+  const [editingReminderId, setEditingReminderId] = useState<number | null>(
+    null
+  );
   const [editingReminderTitle, setEditingReminderTitle] = useState("");
   const [editingReminderDueDate, setEditingReminderDueDate] = useState("");
-  
+
   // Upload attachment mutation
   const uploadAttachmentMutation = trpc.leads.uploadAttachment.useMutation();
   const utils = trpc.useUtils();
@@ -115,7 +151,10 @@ export function LeadDetailModal({
     onError: () => toast.error("Failed to update task"),
   });
   const deleteTaskMutation = trpc.tasks.delete.useMutation({
-    onSuccess: () => { utils.tasks.list.invalidate(); toast.success("Task deleted"); },
+    onSuccess: () => {
+      utils.tasks.list.invalidate();
+      toast.success("Task deleted");
+    },
     onError: () => toast.error("Failed to delete task"),
   });
 
@@ -139,7 +178,10 @@ export function LeadDetailModal({
     onError: () => toast.error("Failed to update note"),
   });
   const deleteNoteMutation = trpc.leadNotes.delete.useMutation({
-    onSuccess: () => { utils.leadNotes.list.invalidate(); toast.success("Note deleted"); },
+    onSuccess: () => {
+      utils.leadNotes.list.invalidate();
+      toast.success("Note deleted");
+    },
     onError: () => toast.error("Failed to delete note"),
   });
 
@@ -158,50 +200,56 @@ export function LeadDetailModal({
     onError: () => toast.error("Failed to update reminder"),
   });
   const deleteReminderMutation = trpc.leadReminders.delete.useMutation({
-    onSuccess: () => { utils.leadReminders.list.invalidate(); toast.success("Reminder deleted"); },
+    onSuccess: () => {
+      utils.leadReminders.list.invalidate();
+      toast.success("Reminder deleted");
+    },
     onError: () => toast.error("Failed to delete reminder"),
   });
 
   // Attachment delete mutation
   const deleteAttachmentMutation = trpc.leads.deleteAttachment.useMutation({
-    onSuccess: () => { attachmentsQuery.refetch(); toast.success("Attachment deleted"); },
+    onSuccess: () => {
+      attachmentsQuery.refetch();
+      toast.success("Attachment deleted");
+    },
     onError: () => toast.error("Failed to delete attachment"),
   });
-  
+
   // Fetch attachments
   const attachmentsQuery = trpc.leads.listAttachments.useQuery(
     { leadId: lead?.id || 0 },
     { enabled: !!lead?.id }
   );
-  
+
   useEffect(() => {
     if (attachmentsQuery.data) {
       setAttachments(attachmentsQuery.data);
     }
   }, [attachmentsQuery.data]);
-  
+
   const handleFileUpload = async (file: File) => {
     try {
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = async e => {
         const fileContent = e.target?.result as string;
-        const base64Content = fileContent.split(',')[1] || fileContent;
-        
+        const base64Content = fileContent.split(",")[1] || fileContent;
+
         await uploadAttachmentMutation.mutateAsync({
           leadId: lead?.id || 0,
           filename: file.name,
           fileContent: base64Content,
-          mimeType: file.type || 'application/octet-stream'
+          mimeType: file.type || "application/octet-stream",
         });
-        
+
         // Refresh attachments list
         await attachmentsQuery.refetch();
         toast.success(`${file.name} uploaded successfully`);
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      console.error('Upload error:', error);
-      toast.error('Failed to upload file');
+      console.error("Upload error:", error);
+      toast.error("Failed to upload file");
     }
   };
 
@@ -225,14 +273,17 @@ export function LeadDetailModal({
     const files = Array.from(e.target.files || []);
     files.forEach(file => handleFileUpload(file));
   };
-  
+
   // Fetch tabs from database
   const { data: dbTabs = [] } = trpc.leadTabs.list.useQuery();
-  
+
   // Use database tabs if available, otherwise use defaults
-  const displayTabs = dbTabs.length > 0 
-    ? dbTabs.filter(t => t.isActive).sort((a, b) => (a.order || 0) - (b.order || 0))
-    : DEFAULT_TABS.filter(t => t.isActive);
+  const displayTabs =
+    dbTabs.length > 0
+      ? dbTabs
+          .filter(t => t.isActive)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+      : DEFAULT_TABS.filter(t => t.isActive);
   const [notifiedEditLock, setNotifiedEditLock] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editFormData, setEditFormData] = useState<any>(null);
@@ -278,7 +329,10 @@ export function LeadDetailModal({
     if (currentLock) {
       setEditLock(currentLock);
       // Send notification if another user is editing
-      if (currentLock.userId !== user?.id && currentLock.userId !== notifiedEditLock) {
+      if (
+        currentLock.userId !== user?.id &&
+        currentLock.userId !== notifiedEditLock
+      ) {
         addNotification(
           "Lead Being Edited",
           `${currentLock.userName} is currently editing this lead`,
@@ -303,7 +357,13 @@ export function LeadDetailModal({
       );
       setNotifiedEditLock(null);
     }
-  }, [currentLock, user?.id, notifiedEditLock, addNotification, user?.notificationPreference]);
+  }, [
+    currentLock,
+    user?.id,
+    notifiedEditLock,
+    addNotification,
+    user?.notificationPreference,
+  ]);
 
   useEffect(() => {
     if (history) {
@@ -376,7 +436,7 @@ export function LeadDetailModal({
     if (isLoading) {
       return (
         <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3].map(i => (
             <div key={i} className="h-12 bg-gray-200 rounded animate-pulse" />
           ))}
         </div>
@@ -399,7 +459,7 @@ export function LeadDetailModal({
                 {isEditing ? (
                   <Input
                     value={editFormData?.name || ""}
-                    onChange={(e) => handleFieldChange("name", e.target.value)}
+                    onChange={e => handleFieldChange("name", e.target.value)}
                     className="mt-1 text-sm"
                   />
                 ) : (
@@ -415,7 +475,9 @@ export function LeadDetailModal({
                 {isEditing ? (
                   <Input
                     value={editFormData?.position || ""}
-                    onChange={(e) => handleFieldChange("position", e.target.value)}
+                    onChange={e =>
+                      handleFieldChange("position", e.target.value)
+                    }
                     className="mt-1 text-sm"
                   />
                 ) : (
@@ -432,7 +494,7 @@ export function LeadDetailModal({
                   <Input
                     type="email"
                     value={editFormData?.email || ""}
-                    onChange={(e) => handleFieldChange("email", e.target.value)}
+                    onChange={e => handleFieldChange("email", e.target.value)}
                     className="mt-1 text-sm"
                   />
                 ) : (
@@ -462,7 +524,7 @@ export function LeadDetailModal({
                 {isEditing ? (
                   <Input
                     value={editFormData?.phone || ""}
-                    onChange={(e) => handleFieldChange("phone", e.target.value)}
+                    onChange={e => handleFieldChange("phone", e.target.value)}
                     className="mt-1 text-sm"
                   />
                 ) : (
@@ -558,7 +620,10 @@ export function LeadDetailModal({
                           : "bg-gray-100 text-gray-800"
                     }`}
                   >
-                    {lead?.status ? lead.status.charAt(0).toUpperCase() + lead.status.slice(1) : "—"}
+                    {lead?.status
+                      ? lead.status.charAt(0).toUpperCase() +
+                        lead.status.slice(1)
+                      : "—"}
                   </span>
                 </div>
               </div>
@@ -567,11 +632,12 @@ export function LeadDetailModal({
                   Assigned To
                 </label>
                 <p className="text-sm text-gray-700 mt-1">
-                  {typeof lead?.assignedTo === 'object' && lead?.assignedTo?.name
+                  {typeof lead?.assignedTo === "object" &&
+                  lead?.assignedTo?.name
                     ? lead.assignedTo.name
-                    : typeof lead?.assignedTo === 'string'
-                    ? lead.assignedTo
-                    : "—"}
+                    : typeof lead?.assignedTo === "string"
+                      ? lead.assignedTo
+                      : "—"}
                 </p>
               </div>
               <div>
@@ -689,9 +755,7 @@ export function LeadDetailModal({
           <div>
             <h2 className="text-2xl font-bold">{lead?.name || "Lead"}</h2>
             {lead?.id && (
-              <p className="text-red-100 text-sm mt-1">
-                Lead ID: #{lead.id}
-              </p>
+              <p className="text-red-100 text-sm mt-1">Lead ID: #{lead.id}</p>
             )}
           </div>
           <button
@@ -707,7 +771,7 @@ export function LeadDetailModal({
         {/* TABS NAVIGATION */}
         {/* ═══════════════════════════════════════════════════════════════ */}
         <div className="border-b border-gray-200 bg-gray-50 px-8 py-0 flex items-center gap-0 flex-shrink-0 overflow-x-auto scrollbar-hide z-10">
-          {displayTabs.map((tab) => (
+          {displayTabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
@@ -792,27 +856,33 @@ export function LeadDetailModal({
               >
                 + Create Task
               </button>
-              
+
               {showCreateTask && (
                 <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-3">
                   <input
                     type="text"
                     placeholder="Task title"
                     value={taskForm.title}
-                    onChange={(e) => setTaskForm({...taskForm, title: e.target.value})}
+                    onChange={e =>
+                      setTaskForm({ ...taskForm, title: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                   />
                   <textarea
                     placeholder="Description (optional)"
                     value={taskForm.description}
-                    onChange={(e) => setTaskForm({...taskForm, description: e.target.value})}
+                    onChange={e =>
+                      setTaskForm({ ...taskForm, description: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     rows={2}
                   />
                   <input
                     type="date"
                     value={taskForm.dueDate}
-                    onChange={(e) => setTaskForm({...taskForm, dueDate: e.target.value})}
+                    onChange={e =>
+                      setTaskForm({ ...taskForm, dueDate: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                   />
                   <div className="flex gap-2">
@@ -823,7 +893,9 @@ export function LeadDetailModal({
                             title: taskForm.title,
                             description: taskForm.description || undefined,
                             relatedLeadId: lead?.id,
-                            dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : undefined,
+                            dueDate: taskForm.dueDate
+                              ? new Date(taskForm.dueDate)
+                              : undefined,
                           });
                         }
                       }}
@@ -841,26 +913,34 @@ export function LeadDetailModal({
                   </div>
                 </div>
               )}
-              
+
               {tasks && tasks.length > 0 ? (
                 <div className="space-y-2">
                   {tasks.map((task: any) => {
-                    const canDelete = user?.id === task.createdBy || user?.role === 'admin';
+                    const canDelete =
+                      user?.id === task.createdBy || user?.role === "admin";
                     return (
-                      <div key={task.id} className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+                      <div
+                        key={task.id}
+                        className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:bg-gray-50"
+                      >
                         <input
                           type="checkbox"
                           checked={task.status === "completed"}
-                          onChange={(e) => {
+                          onChange={e => {
                             updateTaskMutation.mutate({
                               id: task.id,
-                              status: e.target.checked ? "completed" : "pending",
+                              status: e.target.checked
+                                ? "completed"
+                                : "pending",
                             });
                           }}
                           className="w-4 h-4 cursor-pointer"
                         />
                         <div className="flex-1">
-                          <p className={`text-sm font-medium ${task.status === "completed" ? "line-through text-gray-400" : "text-gray-900"}`}>
+                          <p
+                            className={`text-sm font-medium ${task.status === "completed" ? "line-through text-gray-400" : "text-gray-900"}`}
+                          >
                             {task.title}
                           </p>
                           {task.dueDate && (
@@ -869,7 +949,19 @@ export function LeadDetailModal({
                             </p>
                           )}
                         </div>
-                        {canDelete && (<button onClick={() => { if (confirm("Delete this task?")) { deleteTaskMutation.mutate({ id: task.id }); } }} className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded" title="Delete">🗑️</button>)}
+                        {canDelete && (
+                          <button
+                            onClick={() => {
+                              if (confirm("Delete this task?")) {
+                                deleteTaskMutation.mutate({ id: task.id });
+                              }
+                            }}
+                            className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                            title="Delete"
+                          >
+                            🗑️
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -884,16 +976,32 @@ export function LeadDetailModal({
           )}
           {activeTab === "attachments" && (
             <div className="space-y-4">
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-teal-400 hover:bg-teal-50 transition cursor-pointer" onDragOver={handleDragOver}>
+              <div
+                className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-teal-400 hover:bg-teal-50 transition cursor-pointer"
+                onDragOver={handleDragOver}
+              >
                 <Paperclip className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">Drag and drop files here or click to upload</p>
-                <input type="file" multiple onChange={handleFileInputChange} className="hidden" id="file-upload" />
-                <label htmlFor="file-upload" className="cursor-pointer">Click to browse</label>
+                <p className="text-sm text-gray-600">
+                  Drag and drop files here or click to upload
+                </p>
+                <input
+                  type="file"
+                  multiple
+                  onChange={handleFileInputChange}
+                  className="hidden"
+                  id="file-upload"
+                />
+                <label htmlFor="file-upload" className="cursor-pointer">
+                  Click to browse
+                </label>
               </div>
               {attachments && attachments.length > 0 ? (
                 <div className="space-y-3">
                   {attachments.map((attachment: any) => (
-                    <div key={attachment.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                    <div
+                      key={attachment.id}
+                      className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:bg-gray-50 transition"
+                    >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <Paperclip className="w-4 h-4 text-gray-500 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
@@ -907,7 +1015,10 @@ export function LeadDetailModal({
                             {attachment.filename}
                           </a>
                           <p className="text-xs text-gray-500 mt-1">
-                            {attachment.uploaderName} • {new Date(attachment.createdAt).toLocaleDateString()}
+                            {attachment.uploaderName} •{" "}
+                            {new Date(
+                              attachment.createdAt
+                            ).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
@@ -934,40 +1045,247 @@ export function LeadDetailModal({
           )}
           {activeTab === "reminders" && (
             <div className="space-y-4">
-              <button onClick={() => setShowCreateReminder(!showCreateReminder)} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium">+ Create Reminder</button>
+              <button
+                onClick={() => setShowCreateReminder(!showCreateReminder)}
+                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium"
+              >
+                + Create Reminder
+              </button>
               {showCreateReminder && (
                 <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-3">
-                  <input type="text" placeholder="Reminder title" value={reminderForm.title} onChange={(e) => setReminderForm({...reminderForm, title: e.target.value})} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-                  <input type="date" value={reminderForm.dueDate} onChange={(e) => setReminderForm({...reminderForm, dueDate: e.target.value})} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                  <input
+                    type="text"
+                    placeholder="Reminder title"
+                    value={reminderForm.title}
+                    onChange={e =>
+                      setReminderForm({
+                        ...reminderForm,
+                        title: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  />
+                  <input
+                    type="date"
+                    value={reminderForm.dueDate}
+                    onChange={e =>
+                      setReminderForm({
+                        ...reminderForm,
+                        dueDate: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  />
                   <div className="flex gap-2">
-                    <button onClick={() => { if (reminderForm.title.trim() && reminderForm.dueDate) { createReminderMutation.mutate({ leadId: lead?.id || 0, title: reminderForm.title, dueAt: new Date(reminderForm.dueDate) }); } }} className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700" disabled={createReminderMutation.isPending}>{createReminderMutation.isPending ? "Saving..." : "Save"}</button>
-                    <button onClick={() => setShowCreateReminder(false)} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">Cancel</button>
+                    <button
+                      onClick={() => {
+                        if (reminderForm.title.trim() && reminderForm.dueDate) {
+                          createReminderMutation.mutate({
+                            leadId: lead?.id || 0,
+                            title: reminderForm.title,
+                            dueAt: new Date(reminderForm.dueDate),
+                          });
+                        }
+                      }}
+                      className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700"
+                      disabled={createReminderMutation.isPending}
+                    >
+                      {createReminderMutation.isPending ? "Saving..." : "Save"}
+                    </button>
+                    <button
+                      onClick={() => setShowCreateReminder(false)}
+                      className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               )}
               {reminders && reminders.length > 0 ? (
-                <div className="space-y-2">{reminders.map((reminder: any) => (<div key={reminder.id} className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200"><input type="checkbox" checked={reminder.isCompleted} onChange={(e) => { updateReminderMutation.mutate({ id: reminder.id, isCompleted: e.target.checked }); }} className="w-4 h-4 cursor-pointer" /><div className="flex-1"><p className={`text-sm font-medium ${reminder.isCompleted ? "line-through text-gray-400" : "text-gray-900"}`}>{reminder.title}</p><p className="text-xs text-gray-500 mt-1">Due: {new Date(reminder.dueAt).toLocaleDateString()}</p></div><button onClick={() => { if (confirm("Delete this reminder?")) { deleteReminderMutation.mutate({ id: reminder.id }); } }} className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded" title="Delete">🗑️</button></div>))}</div>
+                <div className="space-y-2">
+                  {reminders.map((reminder: any) => (
+                    <div
+                      key={reminder.id}
+                      className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={reminder.isCompleted}
+                        onChange={e => {
+                          updateReminderMutation.mutate({
+                            id: reminder.id,
+                            isCompleted: e.target.checked,
+                          });
+                        }}
+                        className="w-4 h-4 cursor-pointer"
+                      />
+                      <div className="flex-1">
+                        <p
+                          className={`text-sm font-medium ${reminder.isCompleted ? "line-through text-gray-400" : "text-gray-900"}`}
+                        >
+                          {reminder.title}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Due: {new Date(reminder.dueAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          if (confirm("Delete this reminder?")) {
+                            deleteReminderMutation.mutate({ id: reminder.id });
+                          }
+                        }}
+                        className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                        title="Delete"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <div className="text-center py-8"><Bell className="w-8 h-8 text-gray-300 mx-auto mb-2" /><p className="text-sm text-gray-500">No reminders yet</p></div>
+                <div className="text-center py-8">
+                  <Bell className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                  <p className="text-sm text-gray-500">No reminders yet</p>
+                </div>
               )}
             </div>
           )}
           {activeTab === "notes" && (
             <div className="space-y-4">
-              <button onClick={() => setShowCreateNote(!showCreateNote)} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium">+ Add Note</button>
+              <button
+                onClick={() => setShowCreateNote(!showCreateNote)}
+                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium"
+              >
+                + Add Note
+              </button>
               {showCreateNote && (
                 <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-3">
-                  <textarea placeholder="Write your note here..." value={noteForm.content} onChange={(e) => setNoteForm({content: e.target.value})} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" rows={3} />
+                  <textarea
+                    placeholder="Write your note here..."
+                    value={noteForm.content}
+                    onChange={e => setNoteForm({ content: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    rows={3}
+                  />
                   <div className="flex gap-2">
-                    <button onClick={() => { if (noteForm.content.trim()) { createNoteMutation.mutate({ leadId: lead?.id || 0, content: noteForm.content }); } }} className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700" disabled={createNoteMutation.isPending}>{createNoteMutation.isPending ? "Saving..." : "Save"}</button>
-                    <button onClick={() => setShowCreateNote(false)} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">Cancel</button>
+                    <button
+                      onClick={() => {
+                        if (noteForm.content.trim()) {
+                          createNoteMutation.mutate({
+                            leadId: lead?.id || 0,
+                            content: noteForm.content,
+                          });
+                        }
+                      }}
+                      className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700"
+                      disabled={createNoteMutation.isPending}
+                    >
+                      {createNoteMutation.isPending ? "Saving..." : "Save"}
+                    </button>
+                    <button
+                      onClick={() => setShowCreateNote(false)}
+                      className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               )}
               {notes && notes.length > 0 ? (
-                <div className="space-y-3">{notes.map((note: any) => (<div key={note.id} className="bg-white p-4 rounded-lg border border-gray-200"><div className="flex items-start justify-between mb-2"><div><p className="text-sm font-semibold text-gray-900">{note.authorName}</p><p className="text-xs text-gray-500">{new Date(note.createdAt).toLocaleString()}</p></div>{(user?.id === note.authorId || user?.role === 'admin') && (<div className="flex gap-2"><button onClick={() => { setEditingNoteId(note.id); setEditingNoteContent(note.content); }} className="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded" title="Edit">✏️</button><button onClick={() => { if (confirm("Delete this note?")) { deleteNoteMutation.mutate({ id: note.id }); } }} className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded" title="Delete">🗑️</button></div>)}</div>{editingNoteId === note.id ? (<div className="space-y-2"><textarea value={editingNoteContent} onChange={(e) => setEditingNoteContent(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" rows={3} /><div className="flex gap-2"><button onClick={() => { if (editingNoteContent.trim()) { updateNoteMutation.mutate({ id: note.id, content: editingNoteContent }); } }} className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700" disabled={updateNoteMutation.isPending}>{updateNoteMutation.isPending ? "Saving..." : "Save"}</button><button onClick={() => { setEditingNoteId(null); setEditingNoteContent(""); }} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">Cancel</button></div></div>) : (<p className="text-sm text-gray-700 whitespace-pre-wrap">{note.content}</p>)}</div>))}</div>
+                <div className="space-y-3">
+                  {notes.map((note: any) => (
+                    <div
+                      key={note.id}
+                      className="bg-white p-4 rounded-lg border border-gray-200"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {note.authorName}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {new Date(note.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                        {(user?.id === note.authorId ||
+                          user?.role === "admin") && (
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => {
+                                setEditingNoteId(note.id);
+                                setEditingNoteContent(note.content);
+                              }}
+                              className="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+                              title="Edit"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm("Delete this note?")) {
+                                  deleteNoteMutation.mutate({ id: note.id });
+                                }
+                              }}
+                              className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                              title="Delete"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      {editingNoteId === note.id ? (
+                        <div className="space-y-2">
+                          <textarea
+                            value={editingNoteContent}
+                            onChange={e =>
+                              setEditingNoteContent(e.target.value)
+                            }
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                            rows={3}
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => {
+                                if (editingNoteContent.trim()) {
+                                  updateNoteMutation.mutate({
+                                    id: note.id,
+                                    content: editingNoteContent,
+                                  });
+                                }
+                              }}
+                              className="px-3 py-1 bg-teal-600 text-white rounded text-sm hover:bg-teal-700"
+                              disabled={updateNoteMutation.isPending}
+                            >
+                              {updateNoteMutation.isPending
+                                ? "Saving..."
+                                : "Save"}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingNoteId(null);
+                                setEditingNoteContent("");
+                              }}
+                              className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                          {note.content}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <div className="text-center py-8"><MessageSquare className="w-8 h-8 text-gray-300 mx-auto mb-2" /><p className="text-sm text-gray-500">No notes yet</p></div>
+                <div className="text-center py-8">
+                  <MessageSquare className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                  <p className="text-sm text-gray-500">No notes yet</p>
+                </div>
               )}
             </div>
           )}
@@ -986,7 +1304,8 @@ export function LeadDetailModal({
                     <strong>{editLock.userName}</strong> is editing this lead
                   </p>
                   <p className="text-xs text-yellow-700 mt-1">
-                    Lock expires at {new Date(editLock.expiresAt).toLocaleTimeString()}
+                    Lock expires at{" "}
+                    {new Date(editLock.expiresAt).toLocaleTimeString()}
                   </p>
                 </div>
               )}
@@ -1007,11 +1326,12 @@ export function LeadDetailModal({
                               {entry.action === "assigned"
                                 ? "Assigned"
                                 : entry.action === "unassigned"
-                                ? "Unassigned"
-                                : "Role changed"}
+                                  ? "Unassigned"
+                                  : "Role changed"}
                             </strong>
                             {entry.action === "assigned" && ` to ${entry.role}`}
-                            {entry.action === "role_changed" && ` from ${entry.previousRole} to ${entry.role}`}
+                            {entry.action === "role_changed" &&
+                              ` from ${entry.previousRole} to ${entry.role}`}
                           </p>
                           <p className="text-xs text-gray-500 mt-1">
                             {new Date(entry.changedAt).toLocaleString()}
@@ -1030,19 +1350,21 @@ export function LeadDetailModal({
                     Change History
                   </h3>
                   <div className="space-y-3">
-                    {changeHistory.slice(0, 10).map((entry: any, idx: number) => (
-                      <div key={idx} className="flex gap-3 text-sm">
-                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-1.5 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-gray-900">
-                            <strong>{entry.fieldName}</strong> was changed
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {new Date(entry.changedAt).toLocaleString()}
-                          </p>
+                    {changeHistory
+                      .slice(0, 10)
+                      .map((entry: any, idx: number) => (
+                        <div key={idx} className="flex gap-3 text-sm">
+                          <div className="w-2 h-2 bg-blue-600 rounded-full mt-1.5 flex-shrink-0" />
+                          <div className="flex-1">
+                            <p className="text-gray-900">
+                              <strong>{entry.fieldName}</strong> was changed
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {new Date(entry.changedAt).toLocaleString()}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
                   </div>
                 </div>
               )}

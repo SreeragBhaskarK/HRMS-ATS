@@ -46,7 +46,9 @@ describe("Dynamic Roles System", () => {
       // Check if custom roles are sorted
       if (roles.custom.length > 1) {
         for (let i = 0; i < roles.custom.length - 1; i++) {
-          expect(roles.custom[i].name.localeCompare(roles.custom[i + 1].name)).toBeLessThanOrEqual(0);
+          expect(
+            roles.custom[i].name.localeCompare(roles.custom[i + 1].name)
+          ).toBeLessThanOrEqual(0);
         }
       }
     });
@@ -61,10 +63,12 @@ describe("Dynamic Roles System", () => {
 
       // This would require a custom role to exist in the database
       // For now, we're testing the structure
-      const result = await caller.users.assignCustomRole({
-        userId: 2,
-        customRoleId: 1,
-      }).catch((e) => ({ error: e.message }));
+      const result = await caller.users
+        .assignCustomRole({
+          userId: 2,
+          customRoleId: 1,
+        })
+        .catch(e => ({ error: e.message }));
 
       // Should either succeed or fail with a meaningful error
       expect(result).toBeDefined();
@@ -78,9 +82,11 @@ describe("Dynamic Roles System", () => {
         req: {} as any,
       } as any);
 
-      const result = await caller.users.removeCustomRole({
-        userId: 2,
-      }).catch((e) => ({ error: e.message }));
+      const result = await caller.users
+        .removeCustomRole({
+          userId: 2,
+        })
+        .catch(e => ({ error: e.message }));
 
       expect(result).toBeDefined();
     });

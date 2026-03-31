@@ -118,7 +118,7 @@ If you have existing files:
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  
+
   # Don't rewrite if it's a real file
   RewriteCond %{REQUEST_FILENAME} !-f
   # Don't rewrite if it's a real directory
@@ -247,6 +247,7 @@ If you want to send emails from your domain:
 **Cause:** index.html not found or not configured
 
 **Solution:**
+
 1. Verify `index.html` is in `public_html/`
 2. Check `.htaccess` is properly configured
 3. Clear browser cache (Ctrl+Shift+Del)
@@ -257,6 +258,7 @@ If you want to send emails from your domain:
 **Cause:** SPA routing not configured
 
 **Solution:**
+
 1. Verify `.htaccess` file exists in `public_html/`
 2. Check rewrite rules are correct
 3. Ensure `RewriteEngine On` is present
@@ -267,6 +269,7 @@ If you want to send emails from your domain:
 **Cause:** Incorrect asset paths
 
 **Solution:**
+
 1. Check browser console for 404 errors
 2. Verify `assets/` folder exists in `public_html/`
 3. Check file permissions (should be 644)
@@ -277,6 +280,7 @@ If you want to send emails from your domain:
 **Cause:** OAuth redirect URI misconfigured
 
 **Solution:**
+
 1. In Manus, update OAuth redirect URI to match domain
 2. Verify frontend is using correct backend URL
 3. Check `VITE_OAUTH_PORTAL_URL` environment variable
@@ -286,6 +290,7 @@ If you want to send emails from your domain:
 **Cause:** Backend server not running
 
 **Solution:**
+
 1. Verify backend is running on Manus platform
 2. Check backend URL is correct
 3. Verify firewall allows HTTPS connections
@@ -296,6 +301,7 @@ If you want to send emails from your domain:
 **Cause:** Large bundle size or slow network
 
 **Solution:**
+
 1. Enable gzip compression (in `.htaccess`)
 2. Enable browser caching (in `.htaccess`)
 3. Use CDN (Cloudflare) for faster delivery
@@ -320,6 +326,7 @@ If you want to send emails from your domain:
 ### Enable Caching
 
 Add to `.htaccess`:
+
 ```apache
 <IfModule mod_expires.c>
   ExpiresActive On
@@ -356,6 +363,7 @@ Add to `.htaccess`:
 If something goes wrong:
 
 1. **Restore from Backup:**
+
    ```bash
    # In Hostinger File Manager
    # Right-click public_html → Restore from backup

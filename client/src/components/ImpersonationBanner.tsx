@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Eye, X } from "lucide-react";
 
 export default function ImpersonationBanner() {
-  const { isImpersonating, impersonationLabel, endImpersonation } = useImpersonation();
+  const { isImpersonating, impersonationLabel, endImpersonation } =
+    useImpersonation();
 
   if (!isImpersonating) return null;
 
@@ -17,8 +18,8 @@ export default function ImpersonationBanner() {
         <Eye className="w-4 h-4 shrink-0" />
         <span>
           You are viewing as{" "}
-          <strong className="font-bold">{impersonationLabel}</strong>
-          {" "}— read-only preview mode
+          <strong className="font-bold">{impersonationLabel}</strong> —
+          read-only preview mode
         </span>
       </div>
       <Button

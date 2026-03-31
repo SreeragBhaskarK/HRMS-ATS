@@ -35,7 +35,9 @@ interface ZoomMeetingResponse {
 /**
  * Get Zoom OAuth access token
  */
-async function getZoomAccessToken(credentials: ZoomCredentials): Promise<string> {
+async function getZoomAccessToken(
+  credentials: ZoomCredentials
+): Promise<string> {
   try {
     const response = await axios.post(ZOOM_API_BASE, null, {
       params: {
@@ -78,7 +80,9 @@ export async function createZoomMeeting(
 
     let credentials: ZoomCredentials;
     try {
-      credentials = decryptData(settings.encryptedConfig) as unknown as ZoomCredentials;
+      credentials = decryptData(
+        settings.encryptedConfig
+      ) as unknown as ZoomCredentials;
     } catch (e) {
       throw new Error("Failed to decrypt Zoom credentials");
     }
@@ -128,9 +132,7 @@ export async function createZoomMeeting(
 /**
  * Get recording for a meeting
  */
-export async function getZoomRecording(
-  meetingId: string
-) {
+export async function getZoomRecording(meetingId: string) {
   try {
     const settings = await getIntegrationSettings("zoom");
     if (!settings) {
@@ -139,7 +141,9 @@ export async function getZoomRecording(
 
     let credentials: ZoomCredentials;
     try {
-      credentials = decryptData(settings.encryptedConfig) as unknown as ZoomCredentials;
+      credentials = decryptData(
+        settings.encryptedConfig
+      ) as unknown as ZoomCredentials;
     } catch (e) {
       throw new Error("Failed to decrypt Zoom credentials");
     }
@@ -155,7 +159,10 @@ export async function getZoomRecording(
       }
     );
 
-    if (response.data.recording_files && response.data.recording_files.length > 0) {
+    if (
+      response.data.recording_files &&
+      response.data.recording_files.length > 0
+    ) {
       return {
         recordingUrl: response.data.recording_files[0].download_url,
         recordingStatus: "completed" as const,
@@ -192,7 +199,9 @@ export async function testZoomConnection(): Promise<boolean> {
 
     let credentials: ZoomCredentials;
     try {
-      credentials = decryptData(settings.encryptedConfig) as unknown as ZoomCredentials;
+      credentials = decryptData(
+        settings.encryptedConfig
+      ) as unknown as ZoomCredentials;
     } catch (e) {
       return false;
     }

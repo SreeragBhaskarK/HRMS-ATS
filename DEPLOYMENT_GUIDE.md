@@ -3,6 +3,7 @@
 ## Overview
 
 This CRM Application uses a **hybrid deployment architecture**:
+
 - **Frontend:** Static HTML/CSS/JS deployed on Hostinger
 - **Backend API:** Node.js Express server running on Manus platform
 - **Database:** MySQL/TiDB hosted on Manus platform
@@ -96,17 +97,17 @@ pnpm build
 
 The backend requires these environment variables (already pre-configured on Manus):
 
-| Variable | Purpose | Status |
-|----------|---------|--------|
-| `DATABASE_URL` | MySQL connection string | ✅ Pre-configured |
-| `JWT_SECRET` | Session cookie signing key | ✅ Pre-configured |
-| `VITE_APP_ID` | Manus OAuth app ID | ✅ Pre-configured |
-| `OAUTH_SERVER_URL` | Manus OAuth server | ✅ Pre-configured |
-| `VITE_OAUTH_PORTAL_URL` | Manus login portal | ✅ Pre-configured |
-| `STRIPE_SECRET_KEY` | Stripe API key (if using payments) | ⚠️ Manual setup needed |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret | ⚠️ Manual setup needed |
-| `BUILT_IN_FORGE_API_KEY` | Manus built-in APIs key | ✅ Pre-configured |
-| `BUILT_IN_FORGE_API_URL` | Manus built-in APIs endpoint | ✅ Pre-configured |
+| Variable                 | Purpose                            | Status                 |
+| ------------------------ | ---------------------------------- | ---------------------- |
+| `DATABASE_URL`           | MySQL connection string            | ✅ Pre-configured      |
+| `JWT_SECRET`             | Session cookie signing key         | ✅ Pre-configured      |
+| `VITE_APP_ID`            | Manus OAuth app ID                 | ✅ Pre-configured      |
+| `OAUTH_SERVER_URL`       | Manus OAuth server                 | ✅ Pre-configured      |
+| `VITE_OAUTH_PORTAL_URL`  | Manus login portal                 | ✅ Pre-configured      |
+| `STRIPE_SECRET_KEY`      | Stripe API key (if using payments) | ⚠️ Manual setup needed |
+| `STRIPE_WEBHOOK_SECRET`  | Stripe webhook secret              | ⚠️ Manual setup needed |
+| `BUILT_IN_FORGE_API_KEY` | Manus built-in APIs key            | ✅ Pre-configured      |
+| `BUILT_IN_FORGE_API_URL` | Manus built-in APIs endpoint       | ✅ Pre-configured      |
 
 ### Step 2: Stripe Integration (Optional)
 
@@ -216,7 +217,8 @@ tail -f /home/ubuntu/crm-application/.manus-logs/networkRequests.log
 
 ### Issue: "CORS Error" in Browser Console
 
-**Solution:** 
+**Solution:**
+
 1. Verify OAuth redirect URI includes your Hostinger domain
 2. Check that backend CORS headers are correct
 3. Ensure API calls use correct backend URL
@@ -224,6 +226,7 @@ tail -f /home/ubuntu/crm-application/.manus-logs/networkRequests.log
 ### Issue: "Failed to Load" for Assets
 
 **Solution:**
+
 1. Check that all files were uploaded to `public_html/`
 2. Verify file permissions (should be 644 for files, 755 for directories)
 3. Check browser console for exact file paths
@@ -231,6 +234,7 @@ tail -f /home/ubuntu/crm-application/.manus-logs/networkRequests.log
 ### Issue: "Authentication Failed"
 
 **Solution:**
+
 1. Verify `VITE_APP_ID` and `OAUTH_SERVER_URL` are correct
 2. Check that OAuth redirect URI matches your domain
 3. Clear browser cookies and try again
@@ -238,6 +242,7 @@ tail -f /home/ubuntu/crm-application/.manus-logs/networkRequests.log
 ### Issue: "Database Connection Error"
 
 **Solution:**
+
 1. Verify `DATABASE_URL` environment variable is set
 2. Check database credentials in Manus Settings
 3. Ensure database server is running on Manus platform

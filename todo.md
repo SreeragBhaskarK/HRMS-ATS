@@ -1,6 +1,7 @@
 # CRM Application TODO
 
 ## Phase 1: Database Schema & Setup
+
 - [x] Extended user roles schema (admin, staff, trainer, customer)
 - [x] Role permissions table
 - [x] Leads table with pipeline stages
@@ -16,6 +17,7 @@
 - [x] Zoom call logs table
 
 ## Phase 2: Backend API
+
 - [x] Auth procedures (login, logout, Manus OAuth, JWT)
 - [x] Role-based middleware (admin, staff, trainer, customer procedures)
 - [x] User management CRUD router
@@ -34,6 +36,7 @@
 - [x] Stripe webhook handler
 
 ## Phase 3: Admin Panel
+
 - [x] Admin dashboard with data tables (leads overview, customer stats, revenue)
 - [x] User management (Staff, Trainers, Customers CRUD)
 - [x] Role permissions editor (per-role module access: view/create/edit/delete)
@@ -47,6 +50,7 @@
 - [x] Integrations page (Google Calendar, Zoom, Stripe, WhatsApp setup guides)
 
 ## Phase 4: Staff Panel
+
 - [x] Staff dashboard
 - [x] Leads management (permission-based)
 - [x] Customer communication view
@@ -55,6 +59,7 @@
 - [x] Permission-restricted navigation
 
 ## Phase 5: Trainer Panel
+
 - [x] Trainer dashboard
 - [x] Assigned customers view
 - [x] Training sessions management
@@ -62,6 +67,7 @@
 - [x] Limited CRM data access
 
 ## Phase 6: Customer Portal
+
 - [x] Customer dashboard
 - [x] Invoices list and PDF download
 - [x] Payment history
@@ -69,12 +75,14 @@
 - [x] Stripe payment (card + ACH via Stripe Checkout)
 
 ## Phase 7: Lead Management (Kanban)
+
 - [x] Kanban board with drag-and-drop (dnd-kit)
 - [x] Custom pipeline stages (Admin-controlled)
 - [x] Lead cards with priority, value, assignment
 - [x] Stage transition via drag
 
 ## Phase 8: Integrations
+
 - [x] Google Calendar integration stub with setup guide (credentials needed)
 - [x] Zoom Meetings integration stub with setup guide (credentials needed)
 - [x] Zoom Phone integration stub
@@ -82,6 +90,7 @@
 - [x] Stripe Payments (fully integrated)
 
 ## Phase 9: Advanced Features
+
 - [x] Activity logs UI (with entity type filter)
 - [x] In-app notification system (bell icon, unread count, mark read)
 - [x] CSV export for leads, customers, invoices
@@ -91,6 +100,7 @@
 - [x] Call Logs page
 
 ## Phase 10: Polish & QA
+
 - [x] Mobile responsive design (hamburger menu, responsive tables)
 - [x] Role-based sidebar navigation
 - [x] Notification bell with live unread count (30s polling)
@@ -98,6 +108,7 @@
 - [x] Final checkpoint
 
 ## Known Limitations / Future Work
+
 - [ ] Google Calendar two-way sync (requires GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Settings → Secrets)
 - [ ] Zoom meeting creation (requires ZOOM_ACCOUNT_ID + ZOOM_CLIENT_ID + ZOOM_CLIENT_SECRET in Settings → Secrets)
 - [ ] WhatsApp messaging (requires Meta Business API credentials)
@@ -107,6 +118,7 @@
 ## Enhancement Round 2
 
 ### 1. Dynamic Lead Fields
+
 - [x] leadFieldDefinitions table (id, name, label, type, options, required, order, isActive)
 - [x] leadFieldValues table (leadId, fieldDefinitionId, value JSON)
 - [x] Admin: Lead Fields editor (add/edit/delete custom fields with type selector)
@@ -115,6 +127,7 @@
 - [x] Dynamic fields shown in lead detail view
 
 ### 2. Staff Management Fix
+
 - [x] Admin can create new users (name, email, phone, role, status)
 - [x] Admin can edit existing users
 - [x] Admin can delete/deactivate users
@@ -122,6 +135,7 @@
 - [x] Status toggle: Active/Inactive
 
 ### 3. Multi-Assign Leads
+
 - [x] leadAssignments table (leadId, userId, role: recruiter/trainer/marketing/other)
 - [x] Multi-select assignment field in lead create/edit
 - [x] Show all assigned users in lead detail
@@ -129,6 +143,7 @@
 - [x] Permissions: who can assign leads
 
 ### 4. Inline Action Icons on Lead Row
+
 - [x] Meeting icon (Zoom) → create/start Zoom meeting
 - [x] Call icon (Zoom Phone) → log call / click-to-call
 - [x] Email icon → email modal with pre-filled recipient
@@ -138,12 +153,14 @@
 - [x] Responsive and clean UI
 
 ### 5. Integration Optimization
+
 - [x] One-click create Zoom meeting from lead row
 - [x] One-click log call from lead row
 - [x] Activity auto-logged on each action
 - [x] Google Calendar sync note in meeting creation
 
 ### 6. Permissions Enhancement
+
 - [x] canAssignLeads permission per role
 - [x] canViewAllAssignments permission per role
 - [x] Enforce in backend procedures
@@ -151,12 +168,14 @@
 ## Enhancement Round 3 — Lead Profile Tabs, Notes, Activity Panel
 
 ### 1. Lead Profile Tab System
+
 - [ ] leadTabDefinitions table (id, label, icon, order, isDefault, isActive, roles JSON)
 - [ ] Seed default tabs: Profile, Contract, Proposals, Tasks, Attachments, Notes, Reminders
 - [ ] Scrollable tab bar UI matching screenshot design
 - [ ] Admin tab management: add/remove/reorder tabs, role visibility
 
 ### 2. Notes with Collaboration
+
 - [ ] leadNotes table (id, leadId, authorId, content, createdAt, updatedAt)
 - [ ] noteMentions table (noteId, userId, notifiedAt)
 - [ ] noteReadStatus table (noteId, userId, seenAt, deliveredAt)
@@ -166,18 +185,21 @@
 - [ ] In-app notification on mention
 
 ### 3. Attachments Module
+
 - [ ] leadAttachments table (id, leadId, uploaderId, filename, fileUrl, fileKey, mimeType, size)
 - [ ] Upload files to S3 via server
 - [ ] Preview images inline, download all file types
 - [ ] Tag files to specific leads
 
 ### 4. Reminders Module
+
 - [ ] leadReminders table (id, leadId, createdBy, title, dueAt, isCompleted, notified)
 - [ ] Create reminders with date/time picker
 - [ ] In-app notification when reminder is due
 - [ ] Mark reminders as complete
 
 ### 5. Eye Button Activity Panel
+
 - [ ] Eye icon button on every lead row
 - [ ] Side drawer/modal showing unified timeline
 - [ ] Aggregate: notes, meetings, calls, attachments, reminders, activity logs
@@ -188,6 +210,7 @@
 - [ ] "Create Lead from Activity" option for unmapped items
 
 ### 6. Admin Tab Customization
+
 - [ ] Admin → Lead Tabs page (add/remove/reorder)
 - [ ] Role visibility toggles per tab
 - [ ] Custom tab labels and icons
@@ -253,6 +276,7 @@
 ## Enhancement Round 5 — Collaborative Lead Editing
 
 ### 1. Multiple User Assignment & Editing
+
 - [x] Allow multiple team members to be assigned to the same lead
 - [x] Show all assigned users in LeadDetailModal
 - [x] Track who is currently editing a lead (edit lock mechanism)
@@ -262,6 +286,7 @@
 - [ ] Notification when another user starts/stops editing (future enhancement)
 
 ### 2. Assignment History Tracking
+
 - [x] Create leadAssignmentHistory table to track all assignment changes
 - [x] Record who assigned the lead to whom and when
 - [x] Track assignment role changes (recruiter to trainer, etc.)
@@ -271,6 +296,7 @@
 - [ ] Filter activity by type (assignments, edits, etc.) (future enhancement)
 
 ### 3. Backend Implementation
+
 - [x] Create leadEditLocks table for edit lock tracking
 - [x] Create leadChangeHistory table for audit trail
 - [x] Create leadAssignmentHistory table for assignment tracking
@@ -280,6 +306,7 @@
 - [x] Implement database helpers: getLeadFullHistory, cleanupExpiredLocks
 
 ### 4. tRPC Procedures
+
 - [x] leads.acquireEditLock mutation
 - [x] leads.releaseEditLock mutation
 - [x] leads.getEditLock query
@@ -289,6 +316,7 @@
 - [x] leads.getFullHistory query
 
 ### 5. Frontend Integration
+
 - [x] Update LeadDetailModal to fetch and display edit lock status
 - [x] Display edit lock indicator when another user is editing
 - [x] Show assignment history timeline in Activity Log tab
@@ -297,6 +325,7 @@
 - [x] Format timestamps and user names in history display
 
 ### 6. Integration with UI Actions
+
 - [x] Record assignment changes when leads are assigned via setAssignments procedure
 - [x] Detect new assignments, removed assignments, and role changes
 - [x] Record field changes when leads are updated via update procedure
@@ -304,6 +333,7 @@
 - [x] Log change type (field_edit) for audit trail
 
 ### 7. Cleanup & Maintenance
+
 - [x] Create cleanupExpiredLocks job that runs every 5 minutes
 - [x] Auto-remove expired edit locks to prevent stale locks
 - [x] Import cleanup job in server startup
@@ -312,10 +342,12 @@
 ## Enhancement Round 6 — Customizable Real-time Notifications
 
 ### 1. Database & Schema
+
 - [x] Add notificationPreference field to users table
 - [x] Run migration to add new field with default value 'right-to-left'
 
 ### 2. WhatsApp-style Toast Component
+
 - [x] Create WhatsAppNotification component with animations
 - [x] Support right-to-left and left-to-right variants
 - [x] Auto-dismiss after 5 seconds
@@ -324,6 +356,7 @@
 - [x] Different colors for notification types
 
 ### 3. Notification Service & Context
+
 - [x] Create useNotificationService hook for preference-based sending
 - [x] Create NotificationContext for global notification management
 - [x] Check user's notification preference before showing toast
@@ -331,6 +364,7 @@
 - [x] Support different notification types (info, success, warning, error)
 
 ### 4. Integration with Collaborative Editing
+
 - [x] Send notification when another user starts editing a lead
 - [x] Send notification when another user stops editing
 - [x] Integrated into LeadDetailModal with edit lock detection
@@ -338,15 +372,16 @@
 - [ ] Send notification when lead assignment changes (future)
 
 ### 5. User Settings
+
 - [ ] Add notification preference selector in user settings
 - [ ] Show three options: Right-to-Left, Left-to-Right, Bell Icon Only
 - [ ] Save preference to database
 - [ ] Real-time preference update without page reload
 
-
 ## Enhancement Round 7 — User Settings, Assignment Notifications & WebSocket
 
 ### 1. User Settings Page
+
 - [ ] Create Settings page route in App.tsx
 - [ ] Add Settings link in user profile dropdown menu
 - [ ] Settings page layout with tabs (Notifications, Account, Preferences)
@@ -361,6 +396,7 @@
 - [ ] Preferences tab: Other user settings (future)
 
 ### 2. Assignment Change Notifications
+
 - [ ] Add notification trigger in setAssignments procedure
 - [ ] Send notification when new user is assigned to lead
 - [ ] Send notification when user is removed from lead assignment
@@ -371,6 +407,7 @@
 - [ ] Test with multiple users
 
 ### 3. WebSocket Infrastructure
+
 - [ ] Create WebSocket server endpoint at /api/ws/pipeline
 - [ ] Implement connection manager for tracking active clients
 - [ ] Create message types for different events (edit_lock, assignment, notification)
@@ -381,6 +418,7 @@
 - [ ] Broadcast notifications to relevant users
 
 ### 4. WebSocket Client Integration
+
 - [ ] Create useWebSocket hook for client-side connection
 - [ ] Connect on component mount, disconnect on unmount
 - [ ] Handle reconnection with exponential backoff
@@ -392,6 +430,7 @@
 - [ ] Show connection status indicator (optional)
 
 ### 5. Real-time Features
+
 - [ ] Edit lock updates via WebSocket (instant instead of 5s polling)
 - [ ] Assignment notifications via WebSocket (instant delivery)
 - [ ] Lead change notifications via WebSocket
@@ -400,10 +439,10 @@
 - [ ] Test with rapid assignment changes
 - [ ] Performance optimization: batch updates if needed
 
-
 ## Enhancement Round 8 — User Management System
 
 ### 1. Database Schema Updates
+
 - [ ] Add department field to users table
 - [ ] Add manager_id field (foreign key to users)
 - [ ] Add team_lead_id field (foreign key to users)
@@ -415,6 +454,7 @@
 - [ ] Create migration and apply to database
 
 ### 2. tRPC CRUD Procedures
+
 - [ ] users.list - Get all users with filters
 - [ ] users.getById - Get single user details
 - [ ] users.create - Create new user
@@ -425,6 +465,7 @@
 - [ ] users.bulkChangeStatus - Change status for multiple users
 
 ### 3. User Management Page
+
 - [ ] Create UserManagement.tsx page component
 - [ ] Build users list table with pagination
 - [ ] Add search functionality
@@ -433,11 +474,11 @@
 - [ ] Implement user selection (checkboxes)
 
 ### 4. User Detail Panel (Tab-based)
+
 - [ ] Tab 1: Basic Information
 - [ ] Tab 2: Assignment & Hierarchy
 - [ ] Tab 3: Permissions
 - [ ] Tab 4: Activity Log
-
 
 ## Enhancement Round 9 — Inline Lead Editing
 
@@ -447,10 +488,10 @@
 - [ ] Remove old LeadEditModal
 - [ ] Test inline editing workflow
 
-
 ## Enhancement Round 10 — Attachment Management & Resume Parsing
 
 ### 1. File Upload & Storage
+
 - [x] Fix attachment upload functionality in Attachments tab
 - [x] Create leadAttachments table to store file metadata
 - [x] Implement S3 storage for attachment files
@@ -458,6 +499,7 @@
 - [ ] Display upload progress indicator
 
 ### 2. File Preview & Download
+
 - [x] Add hover effect to show preview/download buttons on attachments
 - [x] Implement file preview in new tab for PDFs, images, documents
 - [x] Add download button to save files locally
@@ -465,42 +507,46 @@
 - [x] Support multiple file types (PDF, DOC, DOCX, JPG, PNG, etc.)
 
 ### 3. Resume Parsing Integration
+
 - [x] Route parsed resume files to Attachments tab (not Resume tab)
 - [x] Store original resume file as attachment after parsing
 - [x] Link parsed data to attachment for reference
 - [ ] Show resume parsing status in attachment metadata
 
 ### 4. Attachment Management
+
 - [x] Delete attachment with confirmation dialog
 - [ ] Rename attachment files
 - [ ] Sort attachments by date, type, or name
 - [ ] Show total attachment count in tab badge
 
-
 ## Enhancement Round 11 — Editable Lead Detail Tabs
 
 ### 1. Tab Configuration Management
+
 - [x] Create leadTabDefinitions table (id, label, icon, order, isActive, isDefault, roles)
 - [x] Add tRPC procedures for tab CRUD (create, update, delete, reorder)
 - [x] Create admin page for tab management with toggle/reorder UI
 - [x] Seed default tabs: Profile, Tasks, Attachments, Reminders, Notes, Activity Log
 
 ### 2. Dynamic Tab Loading
+
 - [x] Update LeadDetailModal to fetch tabs from database
 - [x] Cache tabs in context to avoid repeated queries
 - [x] Respect role-based tab visibility
 - [x] Maintain active tab state across modal reopens
 
 ### 3. Tab Customization UI
+
 - [x] Admin tab management page with toggle switches (show/hide tabs)
 - [x] Drag-and-drop reordering for tab order
 - [x] Role visibility selector per tab
 - [x] Preview of tab order in real-time
 
-
 ## URGENT: Implement Functional Tabs in LeadDetailModal
 
 ### Tasks Tab
+
 - [x] Fetch tasks for lead using trpc.tasks.list
 - [x] Display task list with checkbox, title, assignee, due date
 - [x] Add "Create Task" button with modal form
@@ -509,6 +555,7 @@
 - [ ] Delete task with confirmation
 
 ### Notes Tab
+
 - [x] Fetch notes for lead using trpc.leadNotes.list
 - [x] Display notes thread with creator, timestamp, content
 - [x] Add "Add Note" button with textarea
@@ -517,6 +564,7 @@
 - [ ] Edit/delete notes (creator + admin only)
 
 ### Reminders Tab
+
 - [x] Fetch reminders for lead using trpc.leadReminders.list
 - [x] Display reminder list with due date, title, completion status
 - [x] Add "Create Reminder" button with date picker
@@ -525,12 +573,12 @@
 - [ ] Delete reminder with confirmation
 
 ### Attachments Tab
+
 - [x] Add file upload area (drag & drop)
 - [x] Upload file to S3 via trpc.leads.uploadAttachment
 - [ ] Display upload progress
 - [x] Show file list with download/delete buttons
 - [ ] Handle upload errors gracefully
-
 
 ## Note Edit/Delete Functionality
 
@@ -541,7 +589,6 @@
 - [x] Delete note with confirmation dialog
 - [ ] Only show edit/delete for note creator or admin
 - [x] Refresh notes list after edit/delete
-
 
 ## Role-Based Permissions for Notes
 
@@ -571,7 +618,6 @@
 - [ ] Show success message after upload
 - [ ] Automatically refresh attachments list
 
-
 ## Remaining Implementation Tasks
 
 - [x] Add delete button to tasks
@@ -579,7 +625,6 @@
 - [x] Implement drag-and-drop file upload in Attachments tab
 - [ ] Show upload progress indicator
 - [x] Add role-based permissions check for notes delete
-
 
 ## BUG: Non-Functional Tabs (Except Profile) ✅ FIXED
 
@@ -592,7 +637,6 @@
 - [x] Restarted server to apply database connection fix
 - [x] Ensure Profile tab remains functional after fixes
 
-
 ## BUG: Tab Content Not Rendering (Except Profile) ✅ FIXED
 
 - [x] Attachments tab shows blank - drag-drop UI now visible with drag-and-drop zone
@@ -602,7 +646,6 @@
 - [x] Activity Log tab - check if content is rendering
 - [x] Profile tab works fine - not broken
 
-
 ## Comprehensive Tab Testing ✅ COMPLETED
 
 - [x] Create sample test lead in database (Test Lead - John Smith, Lead #600001)
@@ -611,10 +654,9 @@
 - [x] Test Attachments tab - drag-and-drop upload zone visible, file list shows
 - [x] Test Reminders tab - shows 2 existing reminders, Add Reminder button works
 - [x] Test Notes tab - shows 2 existing notes, Add Note button works
-- [x] Fix AuthContext import path (changed from @/contexts/AuthContext to @/_core/hooks/useAuth)
+- [x] Fix AuthContext import path (changed from @/contexts/AuthContext to @/\_core/hooks/useAuth)
 - [x] Fix component signature to accept leadId prop directly from App.tsx route
 - [x] Verify no other features are impacted - Dashboard, Leads list, other tabs all working
-
 
 ## BUG: LeadDetail Full-Page View Not Fully Editable ✅ FIXED
 
@@ -629,7 +671,6 @@
 - [x] Save button updates lead data via tRPC mutation
 - [x] Cancel button reverts changes and exits edit mode
 - [x] All other tabs remain fully functional while in edit mode
-
 
 ## FEATURE: Replace OAuth with Email/Password Authentication ✅ COMPLETED
 

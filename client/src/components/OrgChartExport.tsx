@@ -1,5 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Download, FileText } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,11 +21,14 @@ interface OrgChartExportProps {
   teamName?: string;
 }
 
-export function OrgChartExport({ teamMembers, teamName = "Organization" }: OrgChartExportProps) {
+export function OrgChartExport({
+  teamMembers,
+  teamName = "Organization",
+}: OrgChartExportProps) {
   const generateSVGOrgChart = (): string => {
-    const managers = teamMembers.filter((m) => m.role === "manager");
-    const teamLeads = teamMembers.filter((m) => m.role === "team_lead");
-    const agents = teamMembers.filter((m) => m.role === "agent");
+    const managers = teamMembers.filter(m => m.role === "manager");
+    const teamLeads = teamMembers.filter(m => m.role === "team_lead");
+    const agents = teamMembers.filter(m => m.role === "agent");
 
     const boxWidth = 200;
     const boxHeight = 80;
@@ -57,11 +66,15 @@ export function OrgChartExport({ teamMembers, teamName = "Organization" }: OrgCh
       `;
 
       // Team leads under this manager
-      const managerTeamLeads = teamLeads.filter((tl) => tl.managerId === manager.id);
+      const managerTeamLeads = teamLeads.filter(
+        tl => tl.managerId === manager.id
+      );
       yOffset += verticalGap;
 
       managerTeamLeads.forEach((lead, leadIdx) => {
-        const leadXOffset = xOffset + (leadIdx - managerTeamLeads.length / 2) * (boxWidth + horizontalGap);
+        const leadXOffset =
+          xOffset +
+          (leadIdx - managerTeamLeads.length / 2) * (boxWidth + horizontalGap);
         svg += `
           <line x1="${xOffset + boxWidth / 2}" y1="${yOffset - verticalGap}" x2="${leadXOffset + boxWidth / 2}" y2="${yOffset}" class="line"/>
           <rect x="${leadXOffset}" y="${yOffset}" width="${boxWidth}" height="${boxHeight}" class="lead-box" rx="5"/>
@@ -70,11 +83,13 @@ export function OrgChartExport({ teamMembers, teamName = "Organization" }: OrgCh
         `;
 
         // Agents under this team lead
-        const leadAgents = agents.filter((a) => a.managerId === lead.id);
+        const leadAgents = agents.filter(a => a.managerId === lead.id);
         const agentYOffset = yOffset + verticalGap;
 
         leadAgents.forEach((agent, agentIdx) => {
-          const agentXOffset = leadXOffset + (agentIdx - leadAgents.length / 2) * (boxWidth + horizontalGap);
+          const agentXOffset =
+            leadXOffset +
+            (agentIdx - leadAgents.length / 2) * (boxWidth + horizontalGap);
           svg += `
             <line x1="${leadXOffset + boxWidth / 2}" y1="${yOffset}" x2="${agentXOffset + boxWidth / 2}" y2="${agentYOffset}" class="line"/>
             <rect x="${agentXOffset}" y="${agentYOffset}" width="${boxWidth}" height="${boxHeight}" class="agent-box" rx="5"/>
@@ -151,7 +166,9 @@ export function OrgChartExport({ teamMembers, teamName = "Organization" }: OrgCh
           <FileText className="h-5 w-5" />
           Export Organizational Chart
         </CardTitle>
-        <CardDescription>Download your team hierarchy as an image or SVG file</CardDescription>
+        <CardDescription>
+          Download your team hierarchy as an image or SVG file
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
@@ -165,7 +182,8 @@ export function OrgChartExport({ teamMembers, teamName = "Organization" }: OrgCh
           </Button>
         </div>
         <p className="text-sm text-gray-600">
-          {teamMembers.length} team members will be included in the organizational chart
+          {teamMembers.length} team members will be included in the
+          organizational chart
         </p>
       </CardContent>
     </Card>

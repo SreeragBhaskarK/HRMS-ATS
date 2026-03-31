@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Zap, Plus, Trash2 } from "lucide-react";
@@ -84,7 +90,7 @@ export function AutomationRuleBuilder({
           {rules.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-semibold text-sm">Active Rules</h3>
-              {rules.map((rule) => (
+              {rules.map(rule => (
                 <div
                   key={rule.id}
                   className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
@@ -92,11 +98,10 @@ export function AutomationRuleBuilder({
                   <div className="flex-1">
                     <p className="font-medium text-sm">{rule.name}</p>
                     <p className="text-xs text-gray-600">
-                      {TRIGGER_TYPES.find((t) => t.value === rule.triggerType)
-                        ?.label ||
-                        rule.triggerType}{" "}
+                      {TRIGGER_TYPES.find(t => t.value === rule.triggerType)
+                        ?.label || rule.triggerType}{" "}
                       →{" "}
-                      {ACTIONS.find((a) => a.value === rule.action)?.label ||
+                      {ACTIONS.find(a => a.value === rule.action)?.label ||
                         rule.action}
                     </p>
                   </div>
@@ -138,7 +143,7 @@ export function AutomationRuleBuilder({
                 <Input
                   placeholder="e.g., Auto-assign high-value leads"
                   value={newRule.name}
-                  onChange={(e) =>
+                  onChange={e =>
                     setNewRule({ ...newRule, name: e.target.value })
                   }
                 />
@@ -150,7 +155,7 @@ export function AutomationRuleBuilder({
                 </label>
                 <select
                   value={newRule.triggerType}
-                  onChange={(e) =>
+                  onChange={e =>
                     setNewRule({
                       ...newRule,
                       triggerType: e.target.value as any,
@@ -158,7 +163,7 @@ export function AutomationRuleBuilder({
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm"
                 >
-                  {TRIGGER_TYPES.map((t) => (
+                  {TRIGGER_TYPES.map(t => (
                     <option key={t.value} value={t.value}>
                       {t.label}
                     </option>
@@ -167,17 +172,15 @@ export function AutomationRuleBuilder({
               </div>
 
               <div>
-                <label className="text-sm font-medium mb-1 block">
-                  Action
-                </label>
+                <label className="text-sm font-medium mb-1 block">Action</label>
                 <select
                   value={newRule.action}
-                  onChange={(e) =>
+                  onChange={e =>
                     setNewRule({ ...newRule, action: e.target.value as any })
                   }
                   className="w-full px-3 py-2 border rounded-md text-sm"
                 >
-                  {ACTIONS.map((a) => (
+                  {ACTIONS.map(a => (
                     <option key={a.value} value={a.value}>
                       {a.label}
                     </option>
@@ -186,11 +189,7 @@ export function AutomationRuleBuilder({
               </div>
 
               <div className="flex gap-2">
-                <Button
-                  onClick={handleCreateRule}
-                  size="sm"
-                  className="flex-1"
-                >
+                <Button onClick={handleCreateRule} size="sm" className="flex-1">
                   Create Rule
                 </Button>
                 <Button
@@ -206,8 +205,8 @@ export function AutomationRuleBuilder({
           )}
 
           <p className="text-xs text-gray-600 pt-2">
-            💡 Tip: Combine multiple rules to create complex automation workflows
-            for your team
+            💡 Tip: Combine multiple rules to create complex automation
+            workflows for your team
           </p>
         </CardContent>
       </Card>

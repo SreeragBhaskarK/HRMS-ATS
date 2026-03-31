@@ -1,5 +1,11 @@
 import { useState, useRef } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { X, Upload, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
@@ -12,19 +18,27 @@ interface ResumeParseModalProps {
   onParsed: (data: any) => void;
 }
 
-export function ResumeParseModal({ isOpen, onClose, onParsed }: ResumeParseModalProps) {
+export function ResumeParseModal({
+  isOpen,
+  onClose,
+  onParsed,
+}: ResumeParseModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const parseResumeMutation = trpc.leads.parseResume.useMutation({
-    onSuccess: (data) => {
-      toast.success("Resume Parsed Successfully! Preview the extracted data and create the lead.");
+    onSuccess: data => {
+      toast.success(
+        "Resume Parsed Successfully! Preview the extracted data and create the lead."
+      );
       onParsed(data);
       onClose();
     },
-    onError: (error) => {
-      toast.error(error.message || "Failed to parse the resume. Please try again.");
+    onError: error => {
+      toast.error(
+        error.message || "Failed to parse the resume. Please try again."
+      );
     },
   });
 
@@ -47,9 +61,16 @@ export function ResumeParseModal({ isOpen, onClose, onParsed }: ResumeParseModal
   };
 
   const handleFileSelect = (selectedFile: File) => {
-    const validTypes = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain"];
+    const validTypes = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "text/plain",
+    ];
     if (!validTypes.includes(selectedFile.type)) {
-      toast.error("Invalid File Type. Please upload a PDF, DOC, DOCX, or TXT file.");
+      toast.error(
+        "Invalid File Type. Please upload a PDF, DOC, DOCX, or TXT file."
+      );
       return;
     }
 
@@ -79,7 +100,7 @@ export function ResumeParseModal({ isOpen, onClose, onParsed }: ResumeParseModal
 
     try {
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = async e => {
         const content = e.target?.result as string;
         const base64Content = content.split(",")[1] || content;
 
@@ -106,7 +127,8 @@ export function ResumeParseModal({ isOpen, onClose, onParsed }: ResumeParseModal
         <DialogHeader>
           <DialogTitle>Parse Resume</DialogTitle>
           <DialogDescription>
-            Upload a resume file to automatically extract candidate information and create a lead.
+            Upload a resume file to automatically extract candidate information
+            and create a lead.
           </DialogDescription>
         </DialogHeader>
 
@@ -155,7 +177,9 @@ export function ResumeParseModal({ isOpen, onClose, onParsed }: ResumeParseModal
               <div className="space-y-3">
                 <CheckCircle2 className="h-12 w-12 mx-auto text-green-500" />
                 <div>
-                  <p className="text-lg font-medium text-gray-900">{file.name}</p>
+                  <p className="text-lg font-medium text-gray-900">
+                    {file.name}
+                  </p>
                   <p className="text-sm text-gray-500">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>

@@ -4,7 +4,13 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { X, Edit2, MoreVertical } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
@@ -73,26 +79,32 @@ const TABS = [
   { id: "notes", label: "📝 Notes", badge: 1 },
 ];
 
-export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEditModalProps) {
+export default function LeadEditModal({
+  isOpen,
+  lead,
+  onClose,
+  onSave,
+}: LeadEditModalProps) {
   const [formData, setFormData] = useState<Lead>(lead || {});
   const [tags, setTags] = useState<string[]>(lead?.tags || []);
   const [tagInput, setTagInput] = useState("");
   const [activeTab, setActiveTab] = useState("profile");
-  
+
   // Fetch workflow data
   const { data: categories = [] } = trpc.workflow.getCategories.useQuery();
   const { data: statuses = [] } = trpc.workflow.getStatuses.useQuery();
-  const { data: backoutReasons = [] } = trpc.workflow.getBackoutReasons.useQuery();
-  
+  const { data: backoutReasons = [] } =
+    trpc.workflow.getBackoutReasons.useQuery();
+
   // Get statuses for selected category
-  const selectedCategoryStatuses = formData.categoryId 
+  const selectedCategoryStatuses = formData.categoryId
     ? statuses.filter((s: any) => s.categoryId === formData.categoryId)
     : [];
 
   if (!lead) return null;
 
   const handleInputChange = (field: string, value: any) => {
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [field]: value,
     }));
@@ -106,7 +118,7 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
   };
 
   const handleRemoveTag = (tagToRemove: string) => {
-    setTags(tags.filter((tag) => tag !== tagToRemove));
+    setTags(tags.filter(tag => tag !== tagToRemove));
   };
 
   const handleSave = () => {
@@ -125,11 +137,14 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           <label className="block text-sm font-medium text-gray-700 mb-2">
             <span className="text-red-500">*</span> Category
           </label>
-          <Select value={formData.categoryId?.toString() || "1"} onValueChange={(value) => {
-            handleInputChange("categoryId", parseInt(value));
-            handleInputChange("statusId", undefined); // Reset status when category changes
-            handleInputChange("backoutReasonId", undefined);
-          }}>
+          <Select
+            value={formData.categoryId?.toString() || "1"}
+            onValueChange={value => {
+              handleInputChange("categoryId", parseInt(value));
+              handleInputChange("statusId", undefined); // Reset status when category changes
+              handleInputChange("backoutReasonId", undefined);
+            }}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select category" />
             </SelectTrigger>
@@ -147,7 +162,12 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           <label className="block text-sm font-medium text-gray-700 mb-2">
             <span className="text-red-500">*</span> Status
           </label>
-          <Select value={formData.statusId?.toString() || ""} onValueChange={(value) => handleInputChange("statusId", parseInt(value))}>
+          <Select
+            value={formData.statusId?.toString() || ""}
+            onValueChange={value =>
+              handleInputChange("statusId", parseInt(value))
+            }
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select status" />
             </SelectTrigger>
@@ -163,8 +183,15 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
         {formData.categoryId === 3 && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Backout Reason</label>
-            <Select value={formData.backoutReasonId?.toString() || ""} onValueChange={(value) => handleInputChange("backoutReasonId", parseInt(value))}>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Backout Reason
+            </label>
+            <Select
+              value={formData.backoutReasonId?.toString() || ""}
+              onValueChange={value =>
+                handleInputChange("backoutReasonId", parseInt(value))
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select reason" />
               </SelectTrigger>
@@ -182,17 +209,19 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
       {/* Source, Assigned Row */}
       <div className="grid grid-cols-2 gap-6">
-
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             <span className="text-red-500">*</span> Source
           </label>
-          <Select value={formData.source || ""} onValueChange={(value) => handleInputChange("source", value)}>
+          <Select
+            value={formData.source || ""}
+            onValueChange={value => handleInputChange("source", value)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select source" />
             </SelectTrigger>
             <SelectContent>
-              {SOURCES.map((source) => (
+              {SOURCES.map(source => (
                 <SelectItem key={source} value={source}>
                   {source}
                 </SelectItem>
@@ -205,13 +234,20 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
       {/* Assigned Row */}
       <div className="grid grid-cols-1 gap-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Assigned</label>
-          <Select value={formData.assignedToId?.toString() || ""} onValueChange={(value) => handleInputChange("assignedToId", parseInt(value))}>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Assigned
+          </label>
+          <Select
+            value={formData.assignedToId?.toString() || ""}
+            onValueChange={value =>
+              handleInputChange("assignedToId", parseInt(value))
+            }
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select staff" />
             </SelectTrigger>
             <SelectContent>
-              {STAFF_MEMBERS.map((member) => (
+              {STAFF_MEMBERS.map(member => (
                 <SelectItem key={member.id} value={member.id.toString()}>
                   {member.name}
                 </SelectItem>
@@ -223,12 +259,20 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
       {/* Tags */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">🏷️ Tags</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          🏷️ Tags
+        </label>
         <div className="flex flex-wrap gap-2 mb-3">
-          {tags.map((tag) => (
-            <div key={tag} className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full flex items-center gap-2 text-sm">
+          {tags.map(tag => (
+            <div
+              key={tag}
+              className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full flex items-center gap-2 text-sm"
+            >
               {tag}
-              <button onClick={() => handleRemoveTag(tag)} className="text-gray-600 hover:text-gray-800">
+              <button
+                onClick={() => handleRemoveTag(tag)}
+                className="text-gray-600 hover:text-gray-800"
+              >
                 <X className="w-3 h-3" />
               </button>
             </div>
@@ -238,8 +282,8 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           <Input
             placeholder="Add tag..."
             value={tagInput}
-            onChange={(e) => setTagInput(e.target.value)}
-            onKeyPress={(e) => e.key === "Enter" && handleAddTag()}
+            onChange={e => setTagInput(e.target.value)}
+            onKeyPress={e => e.key === "Enter" && handleAddTag()}
           />
           <Button onClick={handleAddTag} variant="outline">
             Add
@@ -252,43 +296,49 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
         {/* Left Column - Lead Information */}
         <div className="space-y-4">
           <h3 className="font-semibold text-gray-900 mb-4">Lead Information</h3>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <span className="text-red-500">*</span> Name
             </label>
             <Input
               value={formData.name || ""}
-              onChange={(e) => handleInputChange("name", e.target.value)}
+              onChange={e => handleInputChange("name", e.target.value)}
               placeholder="Lead name"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Position</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Position
+            </label>
             <Input
               value={formData.position || ""}
-              onChange={(e) => handleInputChange("position", e.target.value)}
+              onChange={e => handleInputChange("position", e.target.value)}
               placeholder="Position"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email Address
+            </label>
             <Input
               type="email"
               value={formData.email || ""}
-              onChange={(e) => handleInputChange("email", e.target.value)}
+              onChange={e => handleInputChange("email", e.target.value)}
               placeholder="email@example.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Website</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Website
+            </label>
             <div className="flex gap-2">
               <Input
                 value={formData.website || ""}
-                onChange={(e) => handleInputChange("website", e.target.value)}
+                onChange={e => handleInputChange("website", e.target.value)}
                 placeholder="website.com"
               />
               <Button variant="outline" size="sm">
@@ -298,21 +348,27 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone
+            </label>
             <Input
               value={formData.phone || ""}
-              onChange={(e) => handleInputChange("phone", e.target.value)}
+              onChange={e => handleInputChange("phone", e.target.value)}
               placeholder="+1 (555) 000-0000"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Lead value</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Lead value
+            </label>
             <div className="flex gap-2">
               <Input
                 type="number"
                 value={formData.leadValue || ""}
-                onChange={(e) => handleInputChange("leadValue", parseFloat(e.target.value))}
+                onChange={e =>
+                  handleInputChange("leadValue", parseFloat(e.target.value))
+                }
                 placeholder="0.00"
               />
               <Button variant="outline" size="sm" className="px-3">
@@ -322,10 +378,12 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Company</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Company
+            </label>
             <Input
               value={formData.company || ""}
-              onChange={(e) => handleInputChange("company", e.target.value)}
+              onChange={e => handleInputChange("company", e.target.value)}
               placeholder="Company name"
             />
           </div>
@@ -333,43 +391,56 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
         {/* Middle Column - General Information */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-gray-900 mb-4">General Information</h3>
-          
+          <h3 className="font-semibold text-gray-900 mb-4">
+            General Information
+          </h3>
+
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Address
+            </label>
             <Input
               value={formData.address || ""}
-              onChange={(e) => handleInputChange("address", e.target.value)}
+              onChange={e => handleInputChange("address", e.target.value)}
               placeholder="Street address"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              City
+            </label>
             <Input
               value={formData.city || ""}
-              onChange={(e) => handleInputChange("city", e.target.value)}
+              onChange={e => handleInputChange("city", e.target.value)}
               placeholder="City"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              State
+            </label>
             <Input
               value={formData.state || ""}
-              onChange={(e) => handleInputChange("state", e.target.value)}
+              onChange={e => handleInputChange("state", e.target.value)}
               placeholder="State"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-            <Select value={formData.country || ""} onValueChange={(value) => handleInputChange("country", value)}>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Country
+            </label>
+            <Select
+              value={formData.country || ""}
+              onValueChange={value => handleInputChange("country", value)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select country" />
               </SelectTrigger>
               <SelectContent>
-                {COUNTRIES.map((country) => (
+                {COUNTRIES.map(country => (
                   <SelectItem key={country} value={country}>
                     {country}
                   </SelectItem>
@@ -379,22 +450,31 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Zip Code</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Zip Code
+            </label>
             <Input
               value={formData.zipCode || ""}
-              onChange={(e) => handleInputChange("zipCode", e.target.value)}
+              onChange={e => handleInputChange("zipCode", e.target.value)}
               placeholder="Zip code"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Default Language</label>
-            <Select value={formData.defaultLanguage || ""} onValueChange={(value) => handleInputChange("defaultLanguage", value)}>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Default Language
+            </label>
+            <Select
+              value={formData.defaultLanguage || ""}
+              onValueChange={value =>
+                handleInputChange("defaultLanguage", value)
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select language" />
               </SelectTrigger>
               <SelectContent>
-                {LANGUAGES.map((lang) => (
+                {LANGUAGES.map(lang => (
                   <SelectItem key={lang} value={lang}>
                     {lang}
                   </SelectItem>
@@ -407,111 +487,145 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
         {/* Right Column - Custom Fields */}
         <div className="space-y-4">
           <h3 className="font-semibold text-gray-900 mb-4">Custom Fields</h3>
-          
+
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">BS Year</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              BS Year
+            </label>
             <Input
               value={formData.bsYear || ""}
-              onChange={(e) => handleInputChange("bsYear", e.target.value)}
+              onChange={e => handleInputChange("bsYear", e.target.value)}
               placeholder="BS Year"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">MS Year</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              MS Year
+            </label>
             <Input
               value={formData.msYear || ""}
-              onChange={(e) => handleInputChange("msYear", e.target.value)}
+              onChange={e => handleInputChange("msYear", e.target.value)}
               placeholder="MS Year"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Visa Status</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Visa Status
+            </label>
             <Input
               value={formData.visaStatus || ""}
-              onChange={(e) => handleInputChange("visaStatus", e.target.value)}
+              onChange={e => handleInputChange("visaStatus", e.target.value)}
               placeholder="Visa Status"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Year of Experience</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Year of Experience
+            </label>
             <Input
               value={formData.yearOfExperience || ""}
-              onChange={(e) => handleInputChange("yearOfExperience", e.target.value)}
+              onChange={e =>
+                handleInputChange("yearOfExperience", e.target.value)
+              }
               placeholder="Year of Experience"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Technology</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Technology
+            </label>
             <Input
               value={formData.technology || ""}
-              onChange={(e) => handleInputChange("technology", e.target.value)}
+              onChange={e => handleInputChange("technology", e.target.value)}
               placeholder="Technology"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Team Lead</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Team Lead
+            </label>
             <Input
               value={formData.teamLead || ""}
-              onChange={(e) => handleInputChange("teamLead", e.target.value)}
+              onChange={e => handleInputChange("teamLead", e.target.value)}
               placeholder="Team Lead"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Day Marketing</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Day Marketing
+            </label>
             <Input
               value={formData.dayMarketing || ""}
-              onChange={(e) => handleInputChange("dayMarketing", e.target.value)}
+              onChange={e => handleInputChange("dayMarketing", e.target.value)}
               placeholder="Day Marketing"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Trainer</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Trainer
+            </label>
             <Input
               value={formData.trainer || ""}
-              onChange={(e) => handleInputChange("trainer", e.target.value)}
+              onChange={e => handleInputChange("trainer", e.target.value)}
               placeholder="Trainer"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Onboarding Month</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Onboarding Month
+            </label>
             <Input
               value={formData.onboardingMonth || ""}
-              onChange={(e) => handleInputChange("onboardingMonth", e.target.value)}
+              onChange={e =>
+                handleInputChange("onboardingMonth", e.target.value)
+              }
               placeholder="Onboarding Month"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Testing Happy Flow</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Testing Happy Flow
+            </label>
             <Input
               value={formData.testingHappyFlow || ""}
-              onChange={(e) => handleInputChange("testingHappyFlow", e.target.value)}
+              onChange={e =>
+                handleInputChange("testingHappyFlow", e.target.value)
+              }
               placeholder="Testing Happy Flow"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Min Committed Income</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Min Committed Income
+            </label>
             <Input
               value={formData.minCommittedIncome || ""}
-              onChange={(e) => handleInputChange("minCommittedIncome", e.target.value)}
+              onChange={e =>
+                handleInputChange("minCommittedIncome", e.target.value)
+              }
               placeholder="Min Committed Income"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Open to Relocate</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Open to Relocate
+            </label>
             <Input
               value={formData.openToRelocate || ""}
-              onChange={(e) => handleInputChange("openToRelocate", e.target.value)}
+              onChange={e =>
+                handleInputChange("openToRelocate", e.target.value)
+              }
               placeholder="Open to Relocate"
             />
           </div>
@@ -525,17 +639,39 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
       case "profile":
         return renderProfileTab();
       case "contract":
-        return <div className="py-8 text-center text-gray-500">No contracts available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">
+            No contracts available
+          </div>
+        );
       case "proposals":
-        return <div className="py-8 text-center text-gray-500">1 proposal available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">
+            1 proposal available
+          </div>
+        );
       case "tasks":
-        return <div className="py-8 text-center text-gray-500">No tasks available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">
+            No tasks available
+          </div>
+        );
       case "attachments":
-        return <div className="py-8 text-center text-gray-500">1 attachment available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">
+            1 attachment available
+          </div>
+        );
       case "reminders":
-        return <div className="py-8 text-center text-gray-500">No reminders available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">
+            No reminders available
+          </div>
+        );
       case "notes":
-        return <div className="py-8 text-center text-gray-500">1 note available</div>;
+        return (
+          <div className="py-8 text-center text-gray-500">1 note available</div>
+        );
       default:
         return renderProfileTab();
     }
@@ -543,12 +679,21 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-7xl w-[95vw] h-[90vh] flex flex-col p-0 gap-0" showCloseButton={false}>
+      <DialogContent
+        className="max-w-7xl w-[95vw] h-[90vh] flex flex-col p-0 gap-0"
+        showCloseButton={false}
+      >
         {/* Green Header */}
         <div className="bg-gradient-to-r from-teal-500 to-green-500 text-white px-6 py-4 flex items-center justify-between flex-shrink-0 rounded-t-lg">
-          <h2 className="text-xl font-semibold">#{lead.id} - {lead.name}</h2>
+          <h2 className="text-xl font-semibold">
+            #{lead.id} - {lead.name}
+          </h2>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="text-white hover:bg-white/20">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-white hover:bg-white/20"
+            >
               🖨️ Print
             </Button>
             <Button
@@ -564,7 +709,7 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
         {/* Tab Navigation */}
         <div className="bg-gray-100 border-b border-gray-200 px-6 py-3 flex items-center gap-2 flex-shrink-0 overflow-x-auto">
-          {TABS.map((tab) => (
+          {TABS.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
@@ -588,10 +733,16 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
         <div className="bg-white px-6 py-3 flex items-center justify-between border-b border-gray-200 flex-shrink-0">
           <div></div>
           <div className="flex items-center gap-2">
-            <Button onClick={handleSave} className="bg-gray-900 hover:bg-gray-800 text-white">
+            <Button
+              onClick={handleSave}
+              className="bg-gray-900 hover:bg-gray-800 text-white"
+            >
               Save
             </Button>
-            <Button variant="outline" className="border-teal-500 text-teal-500 hover:bg-teal-50">
+            <Button
+              variant="outline"
+              className="border-teal-500 text-teal-500 hover:bg-teal-50"
+            >
               <Edit2 className="w-4 h-4 mr-2" />
               Edit
             </Button>
@@ -608,10 +759,7 @@ export default function LeadEditModal({ isOpen, lead, onClose, onSave }: LeadEdi
 
         {/* Close Button in Footer */}
         <div className="bg-white border-t border-gray-200 px-6 py-3 flex items-center justify-end flex-shrink-0 rounded-b-lg">
-          <Button
-            variant="outline"
-            onClick={onClose}
-          >
+          <Button variant="outline" onClick={onClose}>
             Close
           </Button>
         </div>

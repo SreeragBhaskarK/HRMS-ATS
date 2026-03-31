@@ -7,7 +7,11 @@ import { Loader2, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { CRMLayout } from "@/components/CRMLayout";
 
-export default function ConvertLeadPage({ params }: { params?: { id: string } }) {
+export default function ConvertLeadPage({
+  params,
+}: {
+  params?: { id: string };
+}) {
   const leadId = params ? parseInt(params.id) : 0;
   const [, navigate] = useLocation();
   const [isConverting, setIsConverting] = useState(false);
@@ -26,7 +30,7 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
         navigate("/admin/leads");
       }, 2000);
     },
-    onError: (error) => {
+    onError: error => {
       setConversionStatus("error");
       setErrorMessage(error.message || "Failed to convert lead");
       toast.error(error.message || "Failed to convert lead");
@@ -102,7 +106,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
               <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-green-900">Conversion Successful!</p>
+                  <p className="font-semibold text-green-900">
+                    Conversion Successful!
+                  </p>
                   <p className="text-sm text-green-800 mt-1">
                     The lead has been converted to a customer. Redirecting...
                   </p>
@@ -114,7 +120,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-red-900">Conversion Failed</p>
+                  <p className="font-semibold text-red-900">
+                    Conversion Failed
+                  </p>
                   <p className="text-sm text-red-800 mt-1">{errorMessage}</p>
                 </div>
               </div>
@@ -138,7 +146,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
                   Email
                 </label>
                 <p className="text-lg font-semibold text-gray-900 mt-2">
-                  {leadData.email || <span className="text-gray-400">Not provided</span>}
+                  {leadData.email || (
+                    <span className="text-gray-400">Not provided</span>
+                  )}
                 </p>
               </div>
 
@@ -148,7 +158,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
                   Phone
                 </label>
                 <p className="text-lg font-semibold text-gray-900 mt-2">
-                  {leadData.phone || <span className="text-gray-400">Not provided</span>}
+                  {leadData.phone || (
+                    <span className="text-gray-400">Not provided</span>
+                  )}
                 </p>
               </div>
 
@@ -158,7 +170,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
                   Company
                 </label>
                 <p className="text-lg font-semibold text-gray-900 mt-2">
-                  {leadData.company || <span className="text-gray-400">Not provided</span>}
+                  {leadData.company || (
+                    <span className="text-gray-400">Not provided</span>
+                  )}
                 </p>
               </div>
 
@@ -168,7 +182,9 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
                   Source
                 </label>
                 <p className="text-lg font-semibold text-gray-900 mt-2">
-                  {leadData.source || <span className="text-gray-400">Not provided</span>}
+                  {leadData.source || (
+                    <span className="text-gray-400">Not provided</span>
+                  )}
                 </p>
               </div>
 
@@ -178,9 +194,11 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
                   Lead Value
                 </label>
                 <p className="text-lg font-semibold text-gray-900 mt-2">
-                  {leadData.value
-                    ? `$${Number(leadData.value).toLocaleString()}`
-                    : <span className="text-gray-400">Not provided</span>}
+                  {leadData.value ? (
+                    `$${Number(leadData.value).toLocaleString()}`
+                  ) : (
+                    <span className="text-gray-400">Not provided</span>
+                  )}
                 </p>
               </div>
             </div>
@@ -188,9 +206,10 @@ export default function ConvertLeadPage({ params }: { params?: { id: string } })
             {/* Info Box */}
             <div className="p-4 bg-green-50 border border-green-200 rounded-lg mb-8">
               <p className="text-sm text-green-900">
-                <strong>What happens next:</strong> A new customer record will be created with the
-                above information. The lead status will be marked as "won" and will no longer
-                appear in your open leads list. This action cannot be undone.
+                <strong>What happens next:</strong> A new customer record will
+                be created with the above information. The lead status will be
+                marked as "won" and will no longer appear in your open leads
+                list. This action cannot be undone.
               </p>
             </div>
 

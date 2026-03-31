@@ -18,7 +18,14 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Edit2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface DraggableItem {
   id: number;
@@ -42,7 +49,14 @@ interface DraggableWorkflowTableProps {
 }
 
 function DraggableRow({ item, columns, showColor, onEdit, onDelete }: any) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: item.id,
   });
 
@@ -55,13 +69,21 @@ function DraggableRow({ item, columns, showColor, onEdit, onDelete }: any) {
   const isInUse = item.leadsCount > 0;
 
   return (
-    <TableRow ref={setNodeRef} style={style} className={isDragging ? "bg-gray-100" : ""}>
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      className={isDragging ? "bg-gray-100" : ""}
+    >
       <TableCell className="w-10">
-        <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-1">
+        <button
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing p-1"
+        >
           <GripVertical className="w-4 h-4 text-gray-400" />
         </button>
       </TableCell>
-      {columns.map((col) => (
+      {columns.map(col => (
         <TableCell key={col.key}>
           {col.render ? col.render(item) : item[col.key]}
         </TableCell>
@@ -75,7 +97,11 @@ function DraggableRow({ item, columns, showColor, onEdit, onDelete }: any) {
           size="sm"
           onClick={() => onDelete(item)}
           disabled={isInUse}
-          title={isInUse ? `Cannot delete - ${item.leadsCount} lead${item.leadsCount !== 1 ? 's' : ''} assigned` : ""}
+          title={
+            isInUse
+              ? `Cannot delete - ${item.leadsCount} lead${item.leadsCount !== 1 ? "s" : ""} assigned`
+              : ""
+          }
         >
           <Trash2 className="w-4 h-4" />
         </Button>
@@ -105,28 +131,35 @@ export function DraggableWorkflowTable({
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = items.findIndex((item) => item.id === active.id);
-      const newIndex = items.findIndex((item) => item.id === over.id);
+      const oldIndex = items.findIndex(item => item.id === active.id);
+      const newIndex = items.findIndex(item => item.id === over.id);
       const newItems = arrayMove(items, oldIndex, newIndex);
       onReorder(newItems);
     }
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10"></TableHead>
-            {columns.map((col) => (
+            {columns.map(col => (
               <TableHead key={col.key}>{col.label}</TableHead>
             ))}
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-            {items.map((item) => (
+          <SortableContext
+            items={items.map(i => i.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {items.map(item => (
               <DraggableRow
                 key={item.id}
                 item={item}

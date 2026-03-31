@@ -3,7 +3,10 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 
 export type NotificationType = "info" | "success" | "warning" | "error";
-export type NotificationDirection = "right-to-left" | "left-to-right" | "bell-only";
+export type NotificationDirection =
+  | "right-to-left"
+  | "left-to-right"
+  | "bell-only";
 
 export interface SendNotificationParams {
   title: string;
@@ -14,12 +17,12 @@ export interface SendNotificationParams {
 
 /**
  * Hook to send notifications based on user preferences
- * 
+ *
  * User preferences:
  * - "right-to-left": Show toast notification sliding from right to left
  * - "left-to-right": Show toast notification sliding from left to right
  * - "bell-only": Only show in bell icon, no toast
- * 
+ *
  * All notifications are always sent to the bell icon regardless of preference
  */
 export function useNotificationService() {
@@ -43,8 +46,7 @@ export function useNotificationService() {
         // Return notification preference for UI to decide on toast
         return {
           preference: user.notificationPreference || "right-to-left",
-          shouldShowToast:
-            user.notificationPreference !== "bell-only",
+          shouldShowToast: user.notificationPreference !== "bell-only",
           direction: user.notificationPreference as NotificationDirection,
         };
       } catch (error) {

@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronRight, Users, Edit2 } from "lucide-react";
@@ -61,7 +67,9 @@ function TreeNode({
       <div
         className={cn(
           "flex items-center gap-3 p-3 rounded-lg border transition-colors",
-          level === 0 ? "bg-slate-50 border-slate-200" : "bg-white border-gray-200 hover:bg-gray-50"
+          level === 0
+            ? "bg-slate-50 border-slate-200"
+            : "bg-white border-gray-200 hover:bg-gray-50"
         )}
       >
         {hasSubordinates && (
@@ -107,7 +115,7 @@ function TreeNode({
 
       {isExpanded && hasSubordinates && (
         <div className="ml-6 pl-4 border-l-2 border-gray-200 space-y-2">
-          {member.subordinates!.map((subordinate) => (
+          {member.subordinates!.map(subordinate => (
             <TreeNode
               key={subordinate.id}
               member={subordinate}
@@ -131,10 +139,14 @@ export function TeamHierarchyTree({
       <Card>
         <CardHeader>
           <CardTitle>Team Hierarchy</CardTitle>
-          <CardDescription>Organizational structure with team members</CardDescription>
+          <CardDescription>
+            Organizational structure with team members
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">Loading team hierarchy...</div>
+          <div className="text-center py-8 text-gray-500">
+            Loading team hierarchy...
+          </div>
         </CardContent>
       </Card>
     );
@@ -145,10 +157,14 @@ export function TeamHierarchyTree({
       <Card>
         <CardHeader>
           <CardTitle>Team Hierarchy</CardTitle>
-          <CardDescription>Organizational structure with team members</CardDescription>
+          <CardDescription>
+            Organizational structure with team members
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">No team hierarchy data available</div>
+          <div className="text-center py-8 text-gray-500">
+            No team hierarchy data available
+          </div>
         </CardContent>
       </Card>
     );
@@ -158,11 +174,13 @@ export function TeamHierarchyTree({
     <Card>
       <CardHeader>
         <CardTitle>Team Hierarchy</CardTitle>
-        <CardDescription>Organizational structure with team members and quick assignment</CardDescription>
+        <CardDescription>
+          Organizational structure with team members and quick assignment
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {data.map((manager) => (
+          {data.map(manager => (
             <TreeNode
               key={manager.id}
               member={manager}

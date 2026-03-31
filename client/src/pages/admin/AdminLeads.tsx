@@ -77,10 +77,17 @@ export default function AdminLeads() {
   const { data: leads = [], isLoading, error } = trpc.leads.list.useQuery({});
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<string>("Pipeline");
-  
+
   // Debug logging
   useEffect(() => {
-    console.log("[AdminLeads] Component mounted. Leads:", leads.length, "Loading:", isLoading, "Error:", error);
+    console.log(
+      "[AdminLeads] Component mounted. Leads:",
+      leads.length,
+      "Loading:",
+      isLoading,
+      "Error:",
+      error
+    );
   }, [leads, isLoading, error]);
   const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
   const [showFilters, setShowFilters] = useState(true);
@@ -138,11 +145,13 @@ export default function AdminLeads() {
       Backout: ["lost"],
       Placed: [],
     };
-    
+
     if (categoryName === "Placed") {
-      return leads.filter(l => !["open", "won", "lost"].includes(l.status || "")).length;
+      return leads.filter(
+        l => !["open", "won", "lost"].includes(l.status || "")
+      ).length;
     }
-    
+
     const statuses = categoryMapping[categoryName] || [];
     return leads.filter(l => statuses.includes(l.status || "")).length;
   };
@@ -150,7 +159,7 @@ export default function AdminLeads() {
   // Filter leads based on all filter criteria AND selected category
   const filteredLeads = useMemo(() => {
     let categoryFilteredLeads = leads;
-    
+
     // Apply category filter
     const categoryMapping: { [key: string]: string[] } = {
       Pipeline: ["open"],
@@ -158,21 +167,27 @@ export default function AdminLeads() {
       Backout: ["lost"],
       Placed: [],
     };
-    
+
     if (selectedCategory === "Placed") {
-      categoryFilteredLeads = leads.filter(l => !["open", "won", "lost"].includes(l.status || ""));
+      categoryFilteredLeads = leads.filter(
+        l => !["open", "won", "lost"].includes(l.status || "")
+      );
     } else {
       const statuses = categoryMapping[selectedCategory] || [];
-      categoryFilteredLeads = leads.filter(l => statuses.includes(l.status || ""));
+      categoryFilteredLeads = leads.filter(l =>
+        statuses.includes(l.status || "")
+      );
     }
-    
+
     // Then apply other filters
-    return categoryFilteredLeads.filter((lead) => {
+    return categoryFilteredLeads.filter(lead => {
       const conditions: boolean[] = [];
 
       // Name filter
       if (filters.name) {
-        const matches = lead.name?.toLowerCase().includes(filters.name.toLowerCase());
+        const matches = lead.name
+          ?.toLowerCase()
+          .includes(filters.name.toLowerCase());
         conditions.push(matches || false);
       }
 
@@ -184,14 +199,21 @@ export default function AdminLeads() {
 
       // Added By filter
       if (filters.addedBy) {
-        const assignedToName = typeof lead.assignedTo === 'object' ? lead.assignedTo?.name : lead.assignedTo;
-        const matches = assignedToName?.toLowerCase().includes(filters.addedBy.toLowerCase());
+        const assignedToName =
+          typeof lead.assignedTo === "object"
+            ? lead.assignedTo?.name
+            : lead.assignedTo;
+        const matches = assignedToName
+          ?.toLowerCase()
+          .includes(filters.addedBy.toLowerCase());
         conditions.push(matches || false);
       }
 
       // Email filter
       if (filters.email) {
-        const matches = lead.email?.toLowerCase().includes(filters.email.toLowerCase());
+        const matches = lead.email
+          ?.toLowerCase()
+          .includes(filters.email.toLowerCase());
         conditions.push(matches || false);
       }
 
@@ -205,7 +227,7 @@ export default function AdminLeads() {
       if (conditions.length === 0) return true;
 
       // Apply AND/OR logic (simplified: all conditions must be true for AND)
-      return conditions.every((c) => c === true);
+      return conditions.every(c => c === true);
     });
   }, [leads, filters, selectedCategory]);
 
@@ -219,7 +241,7 @@ export default function AdminLeads() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedLeads(new Set(paginatedLeads.map((lead) => lead.id)));
+      setSelectedLeads(new Set(paginatedLeads.map(lead => lead.id)));
     } else {
       setSelectedLeads(new Set());
     }
@@ -281,7 +303,7 @@ export default function AdminLeads() {
       "Assigned To",
       "Created",
     ];
-    const rows = filteredLeads.map((lead) => [
+    const rows = filteredLeads.map(lead => [
       lead.name,
       lead.email,
       lead.phone,
@@ -294,11 +316,7 @@ export default function AdminLeads() {
 
     const csv = [
       headers.join(","),
-      ...rows.map((row) =>
-        row
-          .map((cell) => `"${cell || ""}"`)
-          .join(",")
-      ),
+      ...rows.map(row => row.map(cell => `"${cell || ""}"`).join(",")),
     ].join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -344,7 +362,7 @@ export default function AdminLeads() {
   };
 
   const toggleFilterVisibility = (filter: FilterField) => {
-    setVisibleFilters((prev) => ({
+    setVisibleFilters(prev => ({
       ...prev,
       [filter]: !prev[filter],
     }));
@@ -414,14 +432,16 @@ export default function AdminLeads() {
                     { key: "addedBy" as FilterField, label: "Added By" },
                     { key: "email" as FilterField, label: "Email" },
                     { key: "phone" as FilterField, label: "Phone" },
-                  ].map((field) => (
+                  ].map(field => (
                     <label
                       key={field.key}
                       className="flex items-center gap-2 cursor-pointer"
                     >
                       <Checkbox
                         checked={visibleFilters[field.key]}
-                        onCheckedChange={() => toggleFilterVisibility(field.key)}
+                        onCheckedChange={() =>
+                          toggleFilterVisibility(field.key)
+                        }
                       />
                       <span className="text-sm text-muted-foreground">
                         {field.label}
@@ -445,7 +465,7 @@ export default function AdminLeads() {
                       <Input
                         placeholder="Enter name..."
                         value={filters.name}
-                        onChange={(e) =>
+                        onChange={e =>
                           setFilters({ ...filters, name: e.target.value })
                         }
                         className="h-9"
@@ -461,8 +481,11 @@ export default function AdminLeads() {
                       </label>
                       <Select
                         value={filters.status || "all"}
-                        onValueChange={(value) =>
-                          setFilters({ ...filters, status: value === "all" ? "" : value })
+                        onValueChange={value =>
+                          setFilters({
+                            ...filters,
+                            status: value === "all" ? "" : value,
+                          })
                         }
                       >
                         <SelectTrigger className="h-9">
@@ -486,8 +509,11 @@ export default function AdminLeads() {
                       </label>
                       <Select
                         value={filters.addedBy || "all"}
-                        onValueChange={(value) =>
-                          setFilters({ ...filters, addedBy: value === "all" ? "" : value })
+                        onValueChange={value =>
+                          setFilters({
+                            ...filters,
+                            addedBy: value === "all" ? "" : value,
+                          })
                         }
                       >
                         <SelectTrigger className="h-9">
@@ -512,7 +538,7 @@ export default function AdminLeads() {
                       <Input
                         placeholder="Enter email..."
                         value={filters.email}
-                        onChange={(e) =>
+                        onChange={e =>
                           setFilters({ ...filters, email: e.target.value })
                         }
                         className="h-9"
@@ -529,7 +555,7 @@ export default function AdminLeads() {
                       <Input
                         placeholder="Enter phone..."
                         value={filters.phone}
-                        onChange={(e) =>
+                        onChange={e =>
                           setFilters({ ...filters, phone: e.target.value })
                         }
                         className="h-9"
@@ -625,7 +651,11 @@ export default function AdminLeads() {
                 Parse Resume
               </Button>
 
-              <Button variant="outline" size="sm" onClick={() => setShowBulkUploadModal(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowBulkUploadModal(true)}
+              >
                 <Upload className="w-4 h-4 mr-2" />
                 Bulk Upload
               </Button>
@@ -655,15 +685,14 @@ export default function AdminLeads() {
                 onClose={() => setShowBulkUploadModal(false)}
                 onSuccess={() => {
                   setShowBulkUploadModal(false);
-                  toast.success("Bulk upload completed. Leads created successfully.");
+                  toast.success(
+                    "Bulk upload completed. Leads created successfully."
+                  );
                 }}
               />
 
               <div className="flex-1 min-w-[200px]">
-                <Input
-                  placeholder="Search..."
-                  className="h-9"
-                />
+                <Input placeholder="Search..." className="h-9" />
               </div>
             </div>
           </div>
@@ -672,7 +701,7 @@ export default function AdminLeads() {
         {/* Category Tabs */}
         <div className="mb-6">
           <div className="flex gap-4 border-b border-border pb-0">
-            {CATEGORIES.map((category) => (
+            {CATEGORIES.map(category => (
               <button
                 key={category.id}
                 onClick={() => {
@@ -755,7 +784,9 @@ export default function AdminLeads() {
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={9} className="text-center py-8">
-                      <div className="text-muted-foreground">Loading leads...</div>
+                      <div className="text-muted-foreground">
+                        Loading leads...
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : paginatedLeads.length === 0 ? (
@@ -767,18 +798,21 @@ export default function AdminLeads() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  paginatedLeads.map((lead) => (
-                    <TableRow key={lead.id} className="border-border hover:bg-muted/30">
+                  paginatedLeads.map(lead => (
+                    <TableRow
+                      key={lead.id}
+                      className="border-border hover:bg-muted/30"
+                    >
                       <TableCell>
                         <Checkbox
                           checked={selectedLeads.has(lead.id)}
-                          onCheckedChange={(checked) =>
+                          onCheckedChange={checked =>
                             handleSelectLead(lead.id, checked as boolean)
                           }
                         />
                       </TableCell>
-                      <TableCell 
-                        className="font-medium text-foreground cursor-pointer hover:text-teal-600 hover:underline" 
+                      <TableCell
+                        className="font-medium text-foreground cursor-pointer hover:text-teal-600 hover:underline"
                         onClick={() => {
                           console.log("[AdminLeads] Clicked lead:", lead);
                           setSelectedLead(lead);
@@ -799,7 +833,9 @@ export default function AdminLeads() {
                       )}
                       {visibleColumns.has("assigned") && (
                         <TableCell className="text-muted-foreground">
-                          {typeof lead.assignedTo === 'object' ? lead.assignedTo?.name : lead.assignedTo || "Unassigned"}
+                          {typeof lead.assignedTo === "object"
+                            ? lead.assignedTo?.name
+                            : lead.assignedTo || "Unassigned"}
                         </TableCell>
                       )}
                       {visibleColumns.has("status") && (
@@ -809,14 +845,15 @@ export default function AdminLeads() {
                               lead.status === "open"
                                 ? "bg-green-100 text-green-700"
                                 : lead.status === "won"
-                                ? "bg-blue-100 text-blue-700"
-                                : lead.status === "lost"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-gray-100 text-gray-700"
+                                  ? "bg-blue-100 text-blue-700"
+                                  : lead.status === "lost"
+                                    ? "bg-red-100 text-red-700"
+                                    : "bg-gray-100 text-gray-700"
                             }`}
                           >
                             {lead.status
-                              ? lead.status.charAt(0).toUpperCase() + lead.status.slice(1)
+                              ? lead.status.charAt(0).toUpperCase() +
+                                lead.status.slice(1)
                               : "Pending"}
                           </span>
                         </TableCell>
@@ -862,12 +899,10 @@ export default function AdminLeads() {
                 </Button>
                 <div className="flex items-center gap-1">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (page) => (
+                    page => (
                       <Button
                         key={page}
-                        variant={
-                          currentPage === page ? "default" : "outline"
-                        }
+                        variant={currentPage === page ? "default" : "outline"}
                         size="sm"
                         onClick={() => setCurrentPage(page)}
                         className={
@@ -899,7 +934,7 @@ export default function AdminLeads() {
 
       {/* Lead Detail Modal */}
       {selectedLead && (
-        <LeadDetailModal 
+        <LeadDetailModal
           leadId={selectedLead.id}
           lead={selectedLead}
           onClose={() => {
@@ -921,7 +956,7 @@ export default function AdminLeads() {
           setShowEditModal(false);
           setSelectedLead(null);
         }}
-        onSave={(updatedLead) => {
+        onSave={updatedLead => {
           console.log("Lead updated:", updatedLead);
           setShowEditModal(false);
           setSelectedLead(null);

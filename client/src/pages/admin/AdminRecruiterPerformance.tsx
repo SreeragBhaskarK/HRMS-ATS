@@ -4,17 +4,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
-function exportCSV(rows: any[], stages: { stageId: number; stageName: string }[]) {
+function exportCSV(
+  rows: any[],
+  stages: { stageId: number; stageName: string }[]
+) {
   const headers = ["Recruiter", "Total Leads", ...stages.map(s => s.stageName)];
   const csvRows = [headers.join(",")];
   for (const row of rows) {
     const cells = [
       `"${row.name}"`,
       row.total,
-      ...stages.map(s => row.stages.find((rs: any) => rs.stageId === s.stageId)?.count ?? 0),
+      ...stages.map(
+        s => row.stages.find((rs: any) => rs.stageId === s.stageId)?.count ?? 0
+      ),
     ];
     csvRows.push(cells.join(","));
   }
@@ -33,11 +44,12 @@ export default function AdminRecruiterPerformance() {
   const [recruiterId, setRecruiterId] = useState<string>("all");
 
   const { data: allUsers } = trpc.users.list.useQuery({ role: "staff" });
-  const { data: report, isLoading } = trpc.reports.recruiterPerformance.useQuery({
-    fromDate: fromDate ? new Date(fromDate) : undefined,
-    toDate: toDate ? new Date(toDate) : undefined,
-    recruiterId: recruiterId !== "all" ? parseInt(recruiterId) : undefined,
-  });
+  const { data: report, isLoading } =
+    trpc.reports.recruiterPerformance.useQuery({
+      fromDate: fromDate ? new Date(fromDate) : undefined,
+      toDate: toDate ? new Date(toDate) : undefined,
+      recruiterId: recruiterId !== "all" ? parseInt(recruiterId) : undefined,
+    });
 
   const stages = report?.[0]?.stages ?? [];
 
@@ -46,7 +58,9 @@ export default function AdminRecruiterPerformance() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Recruiter Performance</h1>
-          <p className="text-muted-foreground text-sm mt-1">Stage-wise lead counts per recruiter</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            Stage-wise lead counts per recruiter
+          </p>
         </div>
         <Button
           variant="outline"
@@ -91,7 +105,9 @@ export default function AdminRecruiterPerformance() {
                 <SelectContent>
                   <SelectItem value="all">All Recruiters</SelectItem>
                   {(allUsers ?? []).map(u => (
-                    <SelectItem key={u.id} value={String(u.id)}>{u.name}</SelectItem>
+                    <SelectItem key={u.id} value={String(u.id)}>
+                      {u.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -102,7 +118,11 @@ export default function AdminRecruiterPerformance() {
               variant="ghost"
               size="sm"
               className="mt-2"
-              onClick={() => { setFromDate(""); setToDate(""); setRecruiterId("all"); }}
+              onClick={() => {
+                setFromDate("");
+                setToDate("");
+                setRecruiterId("all");
+              }}
             >
               Clear Filters
             </Button>
@@ -115,22 +135,31 @@ export default function AdminRecruiterPerformance() {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="p-6 space-y-2">
-              {[1, 2, 3].map(i => <div key={i} className="h-10 bg-muted animate-pulse rounded" />)}
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-10 bg-muted animate-pulse rounded" />
+              ))}
             </div>
           ) : !report || report.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground">
               <p className="text-lg font-medium">No data found</p>
-              <p className="text-sm mt-1">No recruiter assignments match the selected filters.</p>
+              <p className="text-sm mt-1">
+                No recruiter assignments match the selected filters.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">
-                    <th className="text-left px-4 py-3 font-medium">Recruiter</th>
+                    <th className="text-left px-4 py-3 font-medium">
+                      Recruiter
+                    </th>
                     <th className="text-center px-4 py-3 font-medium">Total</th>
                     {stages.map(s => (
-                      <th key={s.stageId} className="text-center px-4 py-3 font-medium whitespace-nowrap">
+                      <th
+                        key={s.stageId}
+                        className="text-center px-4 py-3 font-medium whitespace-nowrap"
+                      >
                         {s.stageName}
                       </th>
                     ))}
@@ -138,13 +167,18 @@ export default function AdminRecruiterPerformance() {
                 </thead>
                 <tbody>
                   {report.map(row => (
-                    <tr key={row.userId} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                    <tr
+                      key={row.userId}
+                      className="border-b last:border-0 hover:bg-muted/30 transition-colors"
+                    >
                       <td className="px-4 py-3 font-medium">{row.name}</td>
                       <td className="px-4 py-3 text-center">
                         <Badge variant="secondary">{row.total}</Badge>
                       </td>
                       {stages.map(s => {
-                        const stageRow = row.stages.find(rs => rs.stageId === s.stageId);
+                        const stageRow = row.stages.find(
+                          rs => rs.stageId === s.stageId
+                        );
                         const count = stageRow?.count ?? 0;
                         return (
                           <td key={s.stageId} className="px-4 py-3 text-center">
@@ -167,7 +201,13 @@ export default function AdminRecruiterPerformance() {
                     </td>
                     {stages.map(s => (
                       <td key={s.stageId} className="px-4 py-3 text-center">
-                        {report.reduce((sum, r) => sum + (r.stages.find(rs => rs.stageId === s.stageId)?.count ?? 0), 0)}
+                        {report.reduce(
+                          (sum, r) =>
+                            sum +
+                            (r.stages.find(rs => rs.stageId === s.stageId)
+                              ?.count ?? 0),
+                          0
+                        )}
                       </td>
                     ))}
                   </tr>

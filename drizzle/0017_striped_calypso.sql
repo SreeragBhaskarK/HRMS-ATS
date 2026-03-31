@@ -1,4 +1,4 @@
-CREATE TABLE `backout_reasons` (
+CREATE TABLE IF NOT EXISTS `backout_reasons` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`position` int NOT NULL DEFAULT 0,
@@ -7,7 +7,7 @@ CREATE TABLE `backout_reasons` (
 	CONSTRAINT `backout_reasons_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `calendar_event_permissions` (
+CREATE TABLE IF NOT EXISTS `calendar_event_permissions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`eventId` int NOT NULL,
 	`userId` int NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE `calendar_event_permissions` (
 	CONSTRAINT `calendar_event_permissions_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `calendar_sharing` (
+CREATE TABLE IF NOT EXISTS `calendar_sharing` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`calendarOwnerId` int NOT NULL,
 	`sharedWithUserId` int NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE `calendar_sharing` (
 	CONSTRAINT `calendar_sharing_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `calendar_subscriptions` (
+CREATE TABLE IF NOT EXISTS `calendar_subscriptions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`subscriberId` int NOT NULL,
 	`calendarOwnerId` int NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE `calendar_subscriptions` (
 	CONSTRAINT `calendar_subscriptions_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `candidate_journey` (
+CREATE TABLE IF NOT EXISTS `candidate_journey` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`candidateId` int NOT NULL,
 	`department` enum('recruitment','training','marketing') NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE `candidate_journey` (
 	CONSTRAINT `candidate_journey_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `categories` (
+CREATE TABLE IF NOT EXISTS `categories` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`position` int NOT NULL DEFAULT 0,
@@ -59,7 +59,7 @@ CREATE TABLE `categories` (
 	CONSTRAINT `categories_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `department_activity_log` (
+CREATE TABLE IF NOT EXISTS `department_activity_log` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`candidateJourneyId` int NOT NULL,
 	`department` enum('recruitment','training','marketing') NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE `department_activity_log` (
 	CONSTRAINT `department_activity_log_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `marketing_activities` (
+CREATE TABLE IF NOT EXISTS `marketing_activities` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`candidateJourneyId` int NOT NULL,
 	`agentId` int NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE `marketing_activities` (
 	CONSTRAINT `marketing_activities_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `recruitment_activities` (
+CREATE TABLE IF NOT EXISTS `recruitment_activities` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`candidateJourneyId` int NOT NULL,
 	`agentId` int NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE `recruitment_activities` (
 	CONSTRAINT `recruitment_activities_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `resume_audit_logs` (
+CREATE TABLE IF NOT EXISTS `resume_audit_logs` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`leadId` int NOT NULL,
 	`action` enum('upload','replace','delete','restore') NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE `resume_audit_logs` (
 	CONSTRAINT `resume_audit_logs_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `resume_parsing_logs` (
+CREATE TABLE IF NOT EXISTS `resume_parsing_logs` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`fileName` varchar(255) NOT NULL,
 	`fileSize` int NOT NULL,
@@ -130,7 +130,7 @@ CREATE TABLE `resume_parsing_logs` (
 	CONSTRAINT `resume_parsing_logs_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `resume_versions` (
+CREATE TABLE IF NOT EXISTS `resume_versions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`leadId` int NOT NULL,
 	`resumeUrl` text NOT NULL,
@@ -143,7 +143,7 @@ CREATE TABLE `resume_versions` (
 	CONSTRAINT `resume_versions_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `statuses` (
+CREATE TABLE IF NOT EXISTS `statuses` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`categoryId` int NOT NULL,
 	`name` varchar(255) NOT NULL,
@@ -154,7 +154,7 @@ CREATE TABLE `statuses` (
 	CONSTRAINT `statuses_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `team_calendar_members` (
+CREATE TABLE IF NOT EXISTS `team_calendar_members` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`calendarId` int NOT NULL,
 	`userId` int NOT NULL,
@@ -163,7 +163,7 @@ CREATE TABLE `team_calendar_members` (
 	CONSTRAINT `team_calendar_members_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `team_calendars` (
+CREATE TABLE IF NOT EXISTS `team_calendars` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(128) NOT NULL,
 	`description` text,
@@ -176,7 +176,7 @@ CREATE TABLE `team_calendars` (
 	CONSTRAINT `team_calendars_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `training_activities` (
+CREATE TABLE IF NOT EXISTS `training_activities` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`candidateJourneyId` int NOT NULL,
 	`trainerId` int NOT NULL,
@@ -192,7 +192,7 @@ CREATE TABLE `training_activities` (
 	CONSTRAINT `training_activities_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `user_calendar_visibility` (
+CREATE TABLE IF NOT EXISTS `user_calendar_visibility` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`userId` int NOT NULL,
 	`isPublic` boolean NOT NULL DEFAULT false,
@@ -203,7 +203,7 @@ CREATE TABLE `user_calendar_visibility` (
 	CONSTRAINT `user_calendar_visibility_userId_unique` UNIQUE(`userId`)
 );
 --> statement-breakpoint
-CREATE TABLE `workflow_templates` (
+CREATE TABLE IF NOT EXISTS `workflow_templates` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`description` text,
@@ -251,11 +251,11 @@ ALTER TABLE `calendar_subscriptions` ADD CONSTRAINT `calendar_subscriptions_cale
 ALTER TABLE `candidate_journey` ADD CONSTRAINT `candidate_journey_candidateId_candidates_id_fk` FOREIGN KEY (`candidateId`) REFERENCES `candidates`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `candidate_journey` ADD CONSTRAINT `candidate_journey_assignedToId_users_id_fk` FOREIGN KEY (`assignedToId`) REFERENCES `users`(`id`) ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `candidate_journey` ADD CONSTRAINT `candidate_journey_backoutReasonId_backout_reasons_id_fk` FOREIGN KEY (`backoutReasonId`) REFERENCES `backout_reasons`(`id`) ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `department_activity_log` ADD CONSTRAINT `department_activity_log_candidateJourneyId_candidate_journey_id_fk` FOREIGN KEY (`candidateJourneyId`) REFERENCES `candidate_journey`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `department_activity_log` ADD CONSTRAINT `dal_candidateJourneyId_cj_id_fk` FOREIGN KEY (`candidateJourneyId`) REFERENCES `candidate_journey`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `department_activity_log` ADD CONSTRAINT `department_activity_log_agentId_users_id_fk` FOREIGN KEY (`agentId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `marketing_activities` ADD CONSTRAINT `marketing_activities_candidateJourneyId_candidate_journey_id_fk` FOREIGN KEY (`candidateJourneyId`) REFERENCES `candidate_journey`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `marketing_activities` ADD CONSTRAINT `marketing_activities_agentId_users_id_fk` FOREIGN KEY (`agentId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `recruitment_activities` ADD CONSTRAINT `recruitment_activities_candidateJourneyId_candidate_journey_id_fk` FOREIGN KEY (`candidateJourneyId`) REFERENCES `candidate_journey`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `recruitment_activities` ADD CONSTRAINT `ra_candidateJourneyId_cj_id_fk` FOREIGN KEY (`candidateJourneyId`) REFERENCES `candidate_journey`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `recruitment_activities` ADD CONSTRAINT `recruitment_activities_agentId_users_id_fk` FOREIGN KEY (`agentId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `resume_audit_logs` ADD CONSTRAINT `resume_audit_logs_leadId_leads_id_fk` FOREIGN KEY (`leadId`) REFERENCES `leads`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `resume_audit_logs` ADD CONSTRAINT `resume_audit_logs_userId_users_id_fk` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE restrict ON UPDATE no action;--> statement-breakpoint

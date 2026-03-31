@@ -5,7 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
-import { Upload, Loader2, CheckCircle2, AlertCircle, X, FileText } from "lucide-react";
+import {
+  Upload,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  FileText,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface ParsedResume {
@@ -56,7 +63,7 @@ export function BulkResumeParser() {
       return;
     }
 
-    const validFiles = selectedFiles.filter((f) => {
+    const validFiles = selectedFiles.filter(f => {
       const ext = f.name.split(".").pop()?.toLowerCase();
       if (!["pdf", "doc", "docx", "txt"].includes(ext || "")) {
         toast.error(`${f.name} - Invalid format. Use PDF, DOC, DOCX, or TXT`);
@@ -97,7 +104,7 @@ export function BulkResumeParser() {
     try {
       // Convert files to base64 for API transmission
       const fileData = await Promise.all(
-        files.map(async (file) => {
+        files.map(async file => {
           const buffer = await file.arrayBuffer();
           const bytes = new Uint8Array(buffer);
           let binary = "";
@@ -127,7 +134,7 @@ export function BulkResumeParser() {
       const results = await response.json();
 
       // Update resume states with results
-      setResumes((prev) =>
+      setResumes(prev =>
         prev.map((resume, idx) => {
           const result = results[idx] as any;
           return {
@@ -145,8 +152,8 @@ export function BulkResumeParser() {
       setCreateCandidatesMode(true);
     } catch (err) {
       toast.error("Parsing failed. Please try again.");
-      setResumes((prev) =>
-        prev.map((r) => ({
+      setResumes(prev =>
+        prev.map(r => ({
           ...r,
           status: "error",
           error: "Parsing failed",
@@ -158,7 +165,7 @@ export function BulkResumeParser() {
   };
 
   const handleCreateCandidates = async () => {
-    const validResumes = resumes.filter((r) => r.status === "success" && r.data);
+    const validResumes = resumes.filter(r => r.status === "success" && r.data);
 
     if (validResumes.length === 0) {
       toast.error("No valid resumes to create candidates from");
@@ -169,8 +176,9 @@ export function BulkResumeParser() {
     let successCount = 0;
     for (const r of validResumes) {
       // Validate that we have at least a name
-      const candidateName = r.data?.name?.trim() || r.filename.replace(/\.[^/.]+$/, "").trim();
-      
+      const candidateName =
+        r.data?.name?.trim() || r.filename.replace(/\.[^/.]+$/, "").trim();
+
       if (!candidateName) {
         toast.error(`Skipped ${r.filename} - No name found`);
         continue;
@@ -185,7 +193,9 @@ export function BulkResumeParser() {
           currentCompany: r.data?.currentCompany?.trim() || undefined,
           yearsExperience: r.data?.yearsExperience || undefined,
           location: r.data?.location?.trim() || undefined,
-          expectedSalary: r.data?.expectedSalary ? parseFloat(r.data.expectedSalary.toString()) : undefined,
+          expectedSalary: r.data?.expectedSalary
+            ? parseFloat(r.data.expectedSalary.toString())
+            : undefined,
           availability: r.data?.availability?.trim() || undefined,
           skills: r.data?.skills || [],
           degree: r.data?.education?.split(",")[0]?.trim() || undefined,
@@ -198,7 +208,7 @@ export function BulkResumeParser() {
         console.error(`Failed to create candidate from ${r.filename}:`, err);
       }
     }
-    
+
     toast.success(`Created ${successCount} candidates from parsed resumes`);
     setResumes([]);
     setFiles([]);
@@ -206,15 +216,15 @@ export function BulkResumeParser() {
   };
 
   const removeFile = (idx: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== idx));
+    setFiles(prev => prev.filter((_, i) => i !== idx));
   };
 
   const removeResume = (id: string) => {
-    setResumes((prev) => prev.filter((r) => r.id !== id));
+    setResumes(prev => prev.filter(r => r.id !== id));
   };
 
-  const successCount = resumes.filter((r) => r.status === "success").length;
-  const errorCount = resumes.filter((r) => r.status === "error").length;
+  const successCount = resumes.filter(r => r.status === "success").length;
+  const errorCount = resumes.filter(r => r.status === "error").length;
 
   return (
     <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
@@ -222,7 +232,9 @@ export function BulkResumeParser() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">Field Mapping Configuration</CardTitle>
+            <CardTitle className="text-lg">
+              Field Mapping Configuration
+            </CardTitle>
             <Button
               variant="outline"
               size="sm"
@@ -240,24 +252,35 @@ export function BulkResumeParser() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label className="text-sm">Name Field</Label>
-                <p className="text-xs text-gray-600 mt-1">Extracted from: name</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Extracted from: name
+                </p>
               </div>
               <div>
                 <Label className="text-sm">Email Field</Label>
-                <p className="text-xs text-gray-600 mt-1">Extracted from: email</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Extracted from: email
+                </p>
               </div>
               <div>
                 <Label className="text-sm">Phone Field</Label>
-                <p className="text-xs text-gray-600 mt-1">Extracted from: phone</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Extracted from: phone
+                </p>
               </div>
               <div>
                 <Label className="text-sm">Skills Field</Label>
-                <p className="text-xs text-gray-600 mt-1">Extracted from: skills</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Extracted from: skills
+                </p>
               </div>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
               <p className="font-medium">✓ Mapping is configured</p>
-              <p className="text-xs mt-1">Resume data will be extracted and mapped to candidate fields during parsing.</p>
+              <p className="text-xs mt-1">
+                Resume data will be extracted and mapped to candidate fields
+                during parsing.
+              </p>
             </div>
           </CardContent>
         )}
@@ -268,20 +291,25 @@ export function BulkResumeParser() {
         <CardHeader>
           <CardTitle className="text-lg">Bulk Resume Parser</CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Upload up to 100 resumes to extract data and create candidate profiles
+            Upload up to 100 resumes to extract data and create candidate
+            profiles
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Drag-Drop Zone */}
           <div
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={e => e.preventDefault()}
             onDrop={handleDragDrop}
             className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-green-500 hover:bg-green-50 transition-colors cursor-pointer"
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-            <p className="font-medium text-gray-900">Drag & drop resumes here</p>
-            <p className="text-sm text-gray-600 mt-1">or click to browse (PDF, DOC, DOCX, TXT up to 10MB each)</p>
+            <p className="font-medium text-gray-900">
+              Drag & drop resumes here
+            </p>
+            <p className="text-sm text-gray-600 mt-1">
+              or click to browse (PDF, DOC, DOCX, TXT up to 10MB each)
+            </p>
             <p className="text-xs text-gray-500 mt-2">Max 100 files</p>
           </div>
 
@@ -302,7 +330,10 @@ export function BulkResumeParser() {
               </p>
               <div className="space-y-1 max-h-32 overflow-y-auto">
                 {files.map((file, idx) => (
-                  <div key={idx} className="flex items-center justify-between bg-gray-50 p-2 rounded">
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between bg-gray-50 p-2 rounded"
+                  >
                     <span className="text-sm text-gray-700">{file.name}</span>
                     <button
                       onClick={() => removeFile(idx)}
@@ -349,12 +380,17 @@ export function BulkResumeParser() {
           <CardContent className="space-y-4">
             <ScrollArea className="h-64 border rounded-lg p-4">
               <div className="space-y-3">
-                {resumes.map((resume) => (
-                  <div key={resume.id} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg">
+                {resumes.map(resume => (
+                  <div
+                    key={resume.id}
+                    className="flex items-start justify-between p-3 bg-gray-50 rounded-lg"
+                  >
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <FileText size={16} className="text-gray-600" />
-                        <span className="font-medium text-sm">{resume.filename}</span>
+                        <span className="font-medium text-sm">
+                          {resume.filename}
+                        </span>
                         {resume.status === "success" && (
                           <CheckCircle2 size={16} className="text-green-600" />
                         )}
@@ -364,14 +400,25 @@ export function BulkResumeParser() {
                       </div>
                       {resume.data && (
                         <div className="mt-2 text-xs text-gray-600 space-y-1">
-                          <p><strong>Name:</strong> {resume.data.name || "N/A"}</p>
-                          <p><strong>Email:</strong> {resume.data.email || "N/A"}</p>
-                          <p><strong>Phone:</strong> {resume.data.phone || "N/A"}</p>
-                          <p><strong>Skills:</strong> {resume.data.skills?.join(", ") || "N/A"}</p>
+                          <p>
+                            <strong>Name:</strong> {resume.data.name || "N/A"}
+                          </p>
+                          <p>
+                            <strong>Email:</strong> {resume.data.email || "N/A"}
+                          </p>
+                          <p>
+                            <strong>Phone:</strong> {resume.data.phone || "N/A"}
+                          </p>
+                          <p>
+                            <strong>Skills:</strong>{" "}
+                            {resume.data.skills?.join(", ") || "N/A"}
+                          </p>
                         </div>
                       )}
                       {resume.error && (
-                        <p className="text-xs text-red-600 mt-2">{resume.error}</p>
+                        <p className="text-xs text-red-600 mt-2">
+                          {resume.error}
+                        </p>
                       )}
                     </div>
                     <button
@@ -389,7 +436,9 @@ export function BulkResumeParser() {
               <div className="mt-4 pt-4 border-t">
                 <Button
                   onClick={handleCreateCandidates}
-                  disabled={createCandidateMutation.isPending || successCount === 0}
+                  disabled={
+                    createCandidateMutation.isPending || successCount === 0
+                  }
                   className="w-full"
                 >
                   {createCandidateMutation.isPending && (

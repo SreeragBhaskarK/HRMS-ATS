@@ -97,7 +97,7 @@ export default function CalendarPreview() {
           </div>
         ) : (
           <div className="space-y-3">
-            {events.slice(0, 3).map((event) => (
+            {events.slice(0, 3).map(event => (
               <div
                 key={event.id}
                 className="border border-border rounded-lg p-3 hover:bg-accent transition-colors"

@@ -1,9 +1,24 @@
 import { useState, useRef } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { X, Upload, Loader2, CheckCircle2, AlertCircle, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  X,
+  Upload,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -15,7 +30,11 @@ interface BulkResumeUploadModalProps {
 
 type ModalStep = "upload" | "results" | "preview" | "creating";
 
-export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResumeUploadModalProps) {
+export function BulkResumeUploadModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: BulkResumeUploadModalProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [step, setStep] = useState<ModalStep>("upload");
@@ -24,19 +43,21 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const batchParseMutation = trpc.leads.batchParseResumes.useMutation({
-    onSuccess: (data) => {
+    onSuccess: data => {
       setResults(data);
       setStep("results");
-      toast.success(`Batch processing complete: ${data.successful} successful, ${data.failed} failed`);
+      toast.success(
+        `Batch processing complete: ${data.successful} successful, ${data.failed} failed`
+      );
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to process resumes");
       setStep("upload");
     },
   });
 
   const bulkCreateMutation = trpc.leads.bulkCreate.useMutation({
-    onSuccess: (data) => {
+    onSuccess: data => {
       toast.success(`Successfully created ${data.createdCount} leads`);
       setStep("upload");
       setFiles([]);
@@ -44,7 +65,7 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
       onSuccess();
       onClose();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to create leads");
       setStep("preview");
     },
@@ -79,9 +100,11 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
       "text/plain",
     ];
 
-    const validFiles = newFiles.filter((file) => {
+    const validFiles = newFiles.filter(file => {
       if (!validTypes.includes(file.type)) {
-        toast.error(`${file.name} - Invalid file type. Use PDF, DOC, DOCX, or TXT`);
+        toast.error(
+          `${file.name} - Invalid file type. Use PDF, DOC, DOCX, or TXT`
+        );
         return false;
       }
       if (file.size > 10 * 1024 * 1024) {
@@ -91,11 +114,11 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
       return true;
     });
 
-    setFiles((prev) => [...prev, ...validFiles]);
+    setFiles(prev => [...prev, ...validFiles]);
   };
 
   const removeFile = (index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleParse = async () => {
@@ -105,10 +128,14 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
     }
 
     const fileContents = await Promise.all(
-      files.map(async (file) => {
+      files.map(async file => {
         const reader = new FileReader();
-        return new Promise<{ fileContent: string; fileName: string; mimeType: string }>((resolve) => {
-          reader.onload = (e) => {
+        return new Promise<{
+          fileContent: string;
+          fileName: string;
+          mimeType: string;
+        }>(resolve => {
+          reader.onload = e => {
             const content = e.target?.result as string;
             const base64Content = content.split(",")[1] || content;
             resolve({
@@ -177,7 +204,8 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
         <DialogHeader>
           <DialogTitle>Bulk Resume Upload</DialogTitle>
           <DialogDescription>
-            {step === "upload" && "Upload multiple resume files to parse and create leads in batch"}
+            {step === "upload" &&
+              "Upload multiple resume files to parse and create leads in batch"}
             {step === "results" && "Review parsing results"}
             {step === "preview" && "Review leads to be created"}
             {step === "creating" && "Creating leads..."}
@@ -192,13 +220,21 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-gray-50"
+                isDragging
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-300 bg-gray-50"
               }`}
             >
               <Upload className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-              <p className="text-sm font-medium text-gray-700 mb-1">Drag and drop resume files here</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">
+                Drag and drop resume files here
+              </p>
               <p className="text-xs text-gray-500 mb-3">or</p>
-              <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
                 Click to browse
               </Button>
               <input
@@ -209,18 +245,29 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
                 onChange={handleFileSelect}
                 className="hidden"
               />
-              <p className="text-xs text-gray-500 mt-3">Supported: PDF, DOC, DOCX, TXT (Max 10MB each)</p>
+              <p className="text-xs text-gray-500 mt-3">
+                Supported: PDF, DOC, DOCX, TXT (Max 10MB each)
+              </p>
             </div>
 
             {files.length > 0 && (
               <Card className="p-4">
-                <h3 className="text-sm font-medium mb-3">Selected Files ({files.length})</h3>
+                <h3 className="text-sm font-medium mb-3">
+                  Selected Files ({files.length})
+                </h3>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {files.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-2 bg-gray-50 rounded"
+                    >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{file.name}</p>
-                        <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                        <p className="text-sm font-medium truncate">
+                          {file.name}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {(file.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
                       </div>
                       <button
                         onClick={() => removeFile(index)}
@@ -235,7 +282,11 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
             )}
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={handleClose} className="flex-1">
+              <Button
+                variant="outline"
+                onClick={handleClose}
+                className="flex-1"
+              >
                 Cancel
               </Button>
               <Button
@@ -264,22 +315,31 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <Card className="p-4 text-center">
-                <p className="text-2xl font-bold text-gray-900">{results.total}</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {results.total}
+                </p>
                 <p className="text-xs text-gray-500">Total Files</p>
               </Card>
               <Card className="p-4 text-center bg-green-50 border-green-200">
-                <p className="text-2xl font-bold text-green-600">{results.successful}</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {results.successful}
+                </p>
                 <p className="text-xs text-green-700">Successful</p>
               </Card>
               <Card className="p-4 text-center bg-red-50 border-red-200">
-                <p className="text-2xl font-bold text-red-600">{results.failed}</p>
+                <p className="text-2xl font-bold text-red-600">
+                  {results.failed}
+                </p>
                 <p className="text-xs text-red-700">Failed</p>
               </Card>
             </div>
 
             <div className="space-y-2">
               <p className="text-sm font-medium">Parsing Progress</p>
-              <Progress value={(results.successful / results.total) * 100} className="h-2" />
+              <Progress
+                value={(results.successful / results.total) * 100}
+                className="h-2"
+              />
             </div>
 
             <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -288,7 +348,9 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
                 <div
                   key={index}
                   className={`flex items-start gap-3 p-3 rounded border ${
-                    result.success ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"
+                    result.success
+                      ? "bg-green-50 border-green-200"
+                      : "bg-red-50 border-red-200"
                   }`}
                 >
                   {result.success ? (
@@ -297,10 +359,13 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
                     <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{result.fileName}</p>
+                    <p className="text-sm font-medium truncate">
+                      {result.fileName}
+                    </p>
                     {result.success ? (
                       <p className="text-xs text-green-700">
-                        Parsed: {Object.keys(result.parsedData || {}).length} fields extracted
+                        Parsed: {Object.keys(result.parsedData || {}).length}{" "}
+                        fields extracted
                       </p>
                     ) : (
                       <p className="text-xs text-red-700">{result.error}</p>
@@ -311,10 +376,18 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
             </div>
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={handleClose} className="flex-1">
+              <Button
+                variant="outline"
+                onClick={handleClose}
+                className="flex-1"
+              >
                 Close
               </Button>
-              <Button onClick={handleCreateLeads} disabled={results.successful === 0} className="flex-1">
+              <Button
+                onClick={handleCreateLeads}
+                disabled={results.successful === 0}
+                className="flex-1"
+              >
                 Review & Create {results.successful} Leads
               </Button>
             </div>
@@ -326,7 +399,10 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
           <div className="space-y-4">
             <Card className="p-4 bg-blue-50 border-blue-200">
               <p className="text-sm text-blue-800">
-                <strong>Review Summary:</strong> You are about to create {results.results.filter((r: any) => r.success).length} leads from the parsed resumes. Review the data below before confirming.
+                <strong>Review Summary:</strong> You are about to create{" "}
+                {results.results.filter((r: any) => r.success).length} leads
+                from the parsed resumes. Review the data below before
+                confirming.
               </p>
             </Card>
 
@@ -342,8 +418,12 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
-                        <p className="text-sm font-medium">{result.parsedData?.name || "Unknown"}</p>
-                        <p className="text-xs text-gray-500">{result.fileName}</p>
+                        <p className="text-sm font-medium">
+                          {result.parsedData?.name || "Unknown"}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {result.fileName}
+                        </p>
                       </div>
                       {expandedItems.has(result.fileName) ? (
                         <ChevronUp className="w-4 h-4 text-gray-400" />
@@ -358,8 +438,12 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
                           .filter(([, v]) => v)
                           .map(([key, value]) => (
                             <div key={key} className="text-xs">
-                              <span className="font-medium text-gray-700">{key}:</span>
-                              <span className="text-gray-600 ml-2">{String(value).substring(0, 100)}</span>
+                              <span className="font-medium text-gray-700">
+                                {key}:
+                              </span>
+                              <span className="text-gray-600 ml-2">
+                                {String(value).substring(0, 100)}
+                              </span>
                             </div>
                           ))}
                       </div>
@@ -369,7 +453,11 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
             </div>
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => setStep("results")} className="flex-1">
+              <Button
+                variant="outline"
+                onClick={() => setStep("results")}
+                className="flex-1"
+              >
                 Back
               </Button>
               <Button onClick={handleConfirmAndCreate} className="flex-1">
@@ -384,7 +472,9 @@ export function BulkResumeUploadModal({ isOpen, onClose, onSuccess }: BulkResume
           <div className="space-y-4 py-8 text-center">
             <Loader2 className="w-12 h-12 mx-auto animate-spin text-blue-600" />
             <p className="text-sm font-medium">Creating leads...</p>
-            <p className="text-xs text-gray-500">Please wait while we create the leads from parsed resumes.</p>
+            <p className="text-xs text-gray-500">
+              Please wait while we create the leads from parsed resumes.
+            </p>
           </div>
         )}
       </DialogContent>

@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,7 +36,11 @@ interface BackoutReason {
   position: number;
 }
 
-export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTemplateModalProps) {
+export function CreateTemplateModal({
+  open,
+  onOpenChange,
+  onSuccess,
+}: CreateTemplateModalProps) {
   const [templateName, setTemplateName] = useState("");
   const [description, setDescription] = useState("");
   const [categories, setCategories] = useState<Category[]>([
@@ -39,8 +48,18 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
     { name: "Onboarded", position: 2 },
   ]);
   const [statuses, setStatuses] = useState<Status[]>([
-    { categoryName: "Pipeline", name: "New Lead", color: "#3b82f6", position: 1 },
-    { categoryName: "Pipeline", name: "Follow Up", color: "#8b5cf6", position: 2 },
+    {
+      categoryName: "Pipeline",
+      name: "New Lead",
+      color: "#3b82f6",
+      position: 1,
+    },
+    {
+      categoryName: "Pipeline",
+      name: "Follow Up",
+      color: "#8b5cf6",
+      position: 2,
+    },
   ]);
   const [reasons, setReasons] = useState<BackoutReason[]>([
     { name: "Budget Constraints", position: 1 },
@@ -52,7 +71,10 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
   const handleAddCategory = () => {
     setCategories([
       ...categories,
-      { name: `Category ${categories.length + 1}`, position: categories.length + 1 },
+      {
+        name: `Category ${categories.length + 1}`,
+        position: categories.length + 1,
+      },
     ]);
   };
 
@@ -112,8 +134,14 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
       return;
     }
 
-    if (categories.length === 0 || statuses.length === 0 || reasons.length === 0) {
-      toast.error("Template must have at least one category, status, and reason");
+    if (
+      categories.length === 0 ||
+      statuses.length === 0 ||
+      reasons.length === 0
+    ) {
+      toast.error(
+        "Template must have at least one category, status, and reason"
+      );
       return;
     }
 
@@ -138,8 +166,18 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
         { name: "Onboarded", position: 2 },
       ]);
       setStatuses([
-        { categoryName: "Pipeline", name: "New Lead", color: "#3b82f6", position: 1 },
-        { categoryName: "Pipeline", name: "Follow Up", color: "#8b5cf6", position: 2 },
+        {
+          categoryName: "Pipeline",
+          name: "New Lead",
+          color: "#3b82f6",
+          position: 1,
+        },
+        {
+          categoryName: "Pipeline",
+          name: "Follow Up",
+          color: "#8b5cf6",
+          position: 2,
+        },
       ]);
       setReasons([
         { name: "Budget Constraints", position: 1 },
@@ -168,7 +206,7 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
               <Input
                 placeholder="e.g., My Custom Workflow"
                 value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
+                onChange={e => setTemplateName(e.target.value)}
                 className="mt-1"
               />
             </div>
@@ -177,7 +215,7 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
               <Textarea
                 placeholder="Describe this template..."
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={e => setDescription(e.target.value)}
                 className="mt-1"
                 rows={2}
               />
@@ -203,7 +241,7 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
                 <div key={idx} className="flex gap-2">
                   <Input
                     value={cat.name}
-                    onChange={(e) => handleUpdateCategory(idx, e.target.value)}
+                    onChange={e => handleUpdateCategory(idx, e.target.value)}
                     placeholder="Category name"
                   />
                   <Button
@@ -238,10 +276,12 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
                 <div key={idx} className="flex gap-2">
                   <select
                     value={status.categoryName}
-                    onChange={(e) => handleUpdateStatus(idx, "categoryName", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "categoryName", e.target.value)
+                    }
                     className="px-3 py-2 border rounded-md text-sm"
                   >
-                    {categories.map((cat) => (
+                    {categories.map(cat => (
                       <option key={cat.name} value={cat.name}>
                         {cat.name}
                       </option>
@@ -249,13 +289,17 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
                   </select>
                   <Input
                     value={status.name}
-                    onChange={(e) => handleUpdateStatus(idx, "name", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "name", e.target.value)
+                    }
                     placeholder="Status name"
                   />
                   <input
                     type="color"
                     value={status.color}
-                    onChange={(e) => handleUpdateStatus(idx, "color", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "color", e.target.value)
+                    }
                     className="w-10 h-10 border rounded"
                   />
                   <Button
@@ -290,7 +334,7 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
                 <div key={idx} className="flex gap-2">
                   <Input
                     value={reason.name}
-                    onChange={(e) => handleUpdateReason(idx, e.target.value)}
+                    onChange={e => handleUpdateReason(idx, e.target.value)}
                     placeholder="Reason name"
                   />
                   <Button
@@ -315,7 +359,9 @@ export function CreateTemplateModal({ open, onOpenChange, onSuccess }: CreateTem
               onClick={handleCreateTemplate}
               disabled={createTemplateMutation.isPending}
             >
-              {createTemplateMutation.isPending ? "Creating..." : "Create Template"}
+              {createTemplateMutation.isPending
+                ? "Creating..."
+                : "Create Template"}
             </Button>
           </div>
         </div>

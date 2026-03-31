@@ -85,7 +85,7 @@ export async function createGoogleCalendarEvent(
         dateTime: event.endTime.toISOString(),
         timeZone: "UTC",
       },
-      attendees: event.attendees?.map((email) => ({ email })),
+      attendees: event.attendees?.map(email => ({ email })),
     };
 
     const response = await calendar.events.insert({
@@ -144,7 +144,7 @@ export async function updateGoogleCalendarEvent(
             timeZone: "UTC",
           }
         : existingEvent.data.end,
-      attendees: event.attendees?.map((email) => ({ email })),
+      attendees: event.attendees?.map(email => ({ email })),
     };
 
     const response = await calendar.events.update({
@@ -164,7 +164,10 @@ export async function updateGoogleCalendarEvent(
 /**
  * Delete an event from Google Calendar
  */
-export async function deleteGoogleCalendarEvent(userId: number, eventId: string) {
+export async function deleteGoogleCalendarEvent(
+  userId: number,
+  eventId: string
+) {
   try {
     const auth = await getGoogleCalendarClient(userId);
 

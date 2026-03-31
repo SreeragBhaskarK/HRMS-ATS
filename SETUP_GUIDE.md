@@ -7,6 +7,7 @@ This guide explains how to set up and run the CRM application locally on your se
 This application uses **Email/Password authentication only** (no OAuth).
 
 Users login with:
+
 - Email address
 - Password
 
@@ -87,21 +88,21 @@ Create a `.env.local` file with the following variables:
 
 ### Required Variables
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DATABASE_URL` | MySQL connection string | `mysql://root:password@localhost:3306/crm_app` |
-| `JWT_SECRET` | Secret key for session tokens | `your-secret-key-min-32-chars` |
+| Variable       | Description                   | Example                                        |
+| -------------- | ----------------------------- | ---------------------------------------------- |
+| `DATABASE_URL` | MySQL connection string       | `mysql://root:password@localhost:3306/crm_app` |
+| `JWT_SECRET`   | Secret key for session tokens | `your-secret-key-min-32-chars`                 |
 
 ### Optional Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `VITE_APP_ID` | Application identifier | `crm-app-local` |
-| `VITE_APP_TITLE` | App title in UI | `CRM Application` |
-| `VITE_APP_LOGO` | Logo URL | (empty) |
-| `STRIPE_SECRET_KEY` | Stripe API key (for payments) | (empty) |
-| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe public key | (empty) |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret | (empty) |
+| Variable                      | Description                   | Default           |
+| ----------------------------- | ----------------------------- | ----------------- |
+| `VITE_APP_ID`                 | Application identifier        | `crm-app-local`   |
+| `VITE_APP_TITLE`              | App title in UI               | `CRM Application` |
+| `VITE_APP_LOGO`               | Logo URL                      | (empty)           |
+| `STRIPE_SECRET_KEY`           | Stripe API key (for payments) | (empty)           |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe public key             | (empty)           |
+| `STRIPE_WEBHOOK_SECRET`       | Stripe webhook secret         | (empty)           |
 
 ### Complete .env.local Example
 
@@ -289,6 +290,7 @@ pnpm preview
 **Problem:** `Error: connect ECONNREFUSED 127.0.0.1:3306`
 
 **Solution:**
+
 - Ensure MySQL is running: `sudo systemctl start mysql` (Linux)
 - Check DATABASE_URL in `.env.local`
 - Verify database exists: `mysql -u root -p -e "SHOW DATABASES;"`
@@ -298,6 +300,7 @@ pnpm preview
 **Problem:** `Error: listen EADDRINUSE :::3000`
 
 **Solution:**
+
 ```bash
 # Find process using port 3000
 lsof -i :3000
@@ -314,6 +317,7 @@ PORT=3001 pnpm dev
 **Problem:** `Error: JWT_SECRET is not defined`
 
 **Solution:**
+
 - Ensure `.env.local` has `JWT_SECRET` set
 - Restart dev server after adding the variable
 
@@ -322,6 +326,7 @@ PORT=3001 pnpm dev
 **Problem:** `Error: User has not set up email/password login`
 
 **Solution:**
+
 - Ensure user has `passwordHash` field set in database
 - Use the registration endpoint to create users properly
 

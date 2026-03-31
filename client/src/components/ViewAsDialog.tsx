@@ -20,15 +20,18 @@ interface ViewAsDialogProps {
 }
 
 function DataScopeIcon({ scope }: { scope: string }) {
-  if (scope === "global") return <Globe className="w-3.5 h-3.5 text-green-500" />;
+  if (scope === "global")
+    return <Globe className="w-3.5 h-3.5 text-green-500" />;
   if (scope === "team") return <Users className="w-3.5 h-3.5 text-green-600" />;
   return <User className="w-3.5 h-3.5 text-gray-400" />;
 }
 
 export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
-  const { startImpersonation, isImpersonating, endImpersonation } = useImpersonation();
+  const { startImpersonation, isImpersonating, endImpersonation } =
+    useImpersonation();
   const { data: roles = [] } = trpc.customRoles.list.useQuery();
-  const { data: usersWithRoles = [] } = trpc.customRoles.listUsersWithRoles.useQuery();
+  const { data: usersWithRoles = [] } =
+    trpc.customRoles.listUsersWithRoles.useQuery();
   const [loading, setLoading] = useState(false);
 
   const handleViewAsRole = async (slug: string) => {
@@ -81,13 +84,18 @@ export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
         )}
 
         <p className="text-sm text-gray-500">
-          Preview the system exactly as another role or user would see it. Your admin session is preserved — this is read-only preview mode.
+          Preview the system exactly as another role or user would see it. Your
+          admin session is preserved — this is read-only preview mode.
         </p>
 
         <Tabs defaultValue="role">
           <TabsList className="w-full">
-            <TabsTrigger value="role" className="flex-1">View as Role</TabsTrigger>
-            <TabsTrigger value="user" className="flex-1">View as User</TabsTrigger>
+            <TabsTrigger value="role" className="flex-1">
+              View as Role
+            </TabsTrigger>
+            <TabsTrigger value="user" className="flex-1">
+              View as User
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="role" className="space-y-2 mt-3">
@@ -106,7 +114,9 @@ export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-sm">{role.name}</div>
                     {role.description && (
-                      <div className="text-xs text-gray-400 truncate">{role.description}</div>
+                      <div className="text-xs text-gray-400 truncate">
+                        {role.description}
+                      </div>
                     )}
                   </div>
                   <Badge
@@ -115,8 +125,8 @@ export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
                       parsedScope === "global"
                         ? "text-green-600 border-green-300"
                         : parsedScope === "team"
-                        ? "text-green-600 border-green-300"
-                        : "text-gray-500"
+                          ? "text-green-600 border-green-300"
+                          : "text-gray-500"
                     }
                   >
                     {parsedScope}
@@ -125,7 +135,9 @@ export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
               );
             })}
             {roles.length === 0 && (
-              <p className="text-center text-sm text-gray-400 py-4">No custom roles defined yet</p>
+              <p className="text-center text-sm text-gray-400 py-4">
+                No custom roles defined yet
+              </p>
             )}
           </TabsContent>
 
@@ -143,18 +155,26 @@ export default function ViewAsDialog({ open, onClose }: ViewAsDialogProps) {
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-sm">{u.name}</div>
-                  <div className="text-xs text-gray-400 truncate">{u.email}</div>
+                  <div className="text-xs text-gray-400 truncate">
+                    {u.email}
+                  </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <Badge variant="outline" className="capitalize text-xs">{u.role}</Badge>
+                  <Badge variant="outline" className="capitalize text-xs">
+                    {u.role}
+                  </Badge>
                   {u.customRole && (
-                    <Badge variant="secondary" className="text-xs">{u.customRole.customRoleName}</Badge>
+                    <Badge variant="secondary" className="text-xs">
+                      {u.customRole.customRoleName}
+                    </Badge>
                   )}
                 </div>
               </button>
             ))}
             {usersWithRoles.length === 0 && (
-              <p className="text-center text-sm text-gray-400 py-4">No users found</p>
+              <p className="text-center text-sm text-gray-400 py-4">
+                No users found
+              </p>
             )}
           </TabsContent>
         </Tabs>

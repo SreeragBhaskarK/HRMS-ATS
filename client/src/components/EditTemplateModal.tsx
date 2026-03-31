@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +21,12 @@ interface EditTemplateModalProps {
     description?: string;
     data: {
       categories: Array<{ name: string; position: number }>;
-      statuses: Array<{ categoryName: string; name: string; color: string; position: number }>;
+      statuses: Array<{
+        categoryName: string;
+        name: string;
+        color: string;
+        position: number;
+      }>;
       backoutReasons: Array<{ name: string; position: number }>;
     };
   };
@@ -40,8 +50,12 @@ interface BackoutReason {
   position: number;
 }
 
-export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: EditTemplateModalProps) {
-
+export function EditTemplateModal({
+  open,
+  onOpenChange,
+  template,
+  onSuccess,
+}: EditTemplateModalProps) {
   const [templateName, setTemplateName] = useState("");
   const [description, setDescription] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
@@ -64,7 +78,10 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
   const handleAddCategory = () => {
     setCategories([
       ...categories,
-      { name: `Category ${categories.length + 1}`, position: categories.length + 1 },
+      {
+        name: `Category ${categories.length + 1}`,
+        position: categories.length + 1,
+      },
     ]);
   };
 
@@ -126,8 +143,14 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
       return;
     }
 
-    if (categories.length === 0 || statuses.length === 0 || reasons.length === 0) {
-      toast.error("Template must have at least one category, status, and reason");
+    if (
+      categories.length === 0 ||
+      statuses.length === 0 ||
+      reasons.length === 0
+    ) {
+      toast.error(
+        "Template must have at least one category, status, and reason"
+      );
       return;
     }
 
@@ -155,7 +178,11 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
   const handleDeleteTemplate = async () => {
     if (!template) return;
 
-    if (!confirm("Are you sure you want to delete this template? This action cannot be undone.")) {
+    if (
+      !confirm(
+        "Are you sure you want to delete this template? This action cannot be undone."
+      )
+    ) {
       return;
     }
 
@@ -190,7 +217,7 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
               <Input
                 placeholder="e.g., My Custom Workflow"
                 value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
+                onChange={e => setTemplateName(e.target.value)}
                 className="mt-1"
               />
             </div>
@@ -199,7 +226,7 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
               <Textarea
                 placeholder="Describe this template..."
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={e => setDescription(e.target.value)}
                 className="mt-1"
                 rows={2}
               />
@@ -225,7 +252,7 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
                 <div key={idx} className="flex gap-2">
                   <Input
                     value={cat.name}
-                    onChange={(e) => handleUpdateCategory(idx, e.target.value)}
+                    onChange={e => handleUpdateCategory(idx, e.target.value)}
                     placeholder="Category name"
                   />
                   <Button
@@ -260,10 +287,12 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
                 <div key={idx} className="flex gap-2">
                   <select
                     value={status.categoryName}
-                    onChange={(e) => handleUpdateStatus(idx, "categoryName", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "categoryName", e.target.value)
+                    }
                     className="px-3 py-2 border rounded-md text-sm"
                   >
-                    {categories.map((cat) => (
+                    {categories.map(cat => (
                       <option key={cat.name} value={cat.name}>
                         {cat.name}
                       </option>
@@ -271,13 +300,17 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
                   </select>
                   <Input
                     value={status.name}
-                    onChange={(e) => handleUpdateStatus(idx, "name", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "name", e.target.value)
+                    }
                     placeholder="Status name"
                   />
                   <input
                     type="color"
                     value={status.color}
-                    onChange={(e) => handleUpdateStatus(idx, "color", e.target.value)}
+                    onChange={e =>
+                      handleUpdateStatus(idx, "color", e.target.value)
+                    }
                     className="w-10 h-10 border rounded"
                   />
                   <Button
@@ -312,7 +345,7 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
                 <div key={idx} className="flex gap-2">
                   <Input
                     value={reason.name}
-                    onChange={(e) => handleUpdateReason(idx, e.target.value)}
+                    onChange={e => handleUpdateReason(idx, e.target.value)}
                     placeholder="Reason name"
                   />
                   <Button
@@ -335,7 +368,9 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
               onClick={handleDeleteTemplate}
               disabled={deleteTemplateMutation.isPending}
             >
-              {deleteTemplateMutation.isPending ? "Deleting..." : "Delete Template"}
+              {deleteTemplateMutation.isPending
+                ? "Deleting..."
+                : "Delete Template"}
             </Button>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -345,7 +380,9 @@ export function EditTemplateModal({ open, onOpenChange, template, onSuccess }: E
                 onClick={handleUpdateTemplate}
                 disabled={updateTemplateMutation.isPending}
               >
-                {updateTemplateMutation.isPending ? "Updating..." : "Update Template"}
+                {updateTemplateMutation.isPending
+                  ? "Updating..."
+                  : "Update Template"}
               </Button>
             </div>
           </div>

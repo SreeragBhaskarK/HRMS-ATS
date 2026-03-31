@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  ReactNode,
+} from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -25,24 +31,30 @@ export interface ImpersonationTarget {
 
 interface ImpersonationContextValue {
   impersonation: ImpersonationTarget | null;
-  startImpersonation: (opts: { targetUserId?: number; targetRole?: string }) => Promise<void>;
+  startImpersonation: (opts: {
+    targetUserId?: number;
+    targetRole?: string;
+  }) => Promise<void>;
   endImpersonation: () => Promise<void>;
   isImpersonating: boolean;
   /** The display label for the banner */
   impersonationLabel: string;
 }
 
-const ImpersonationContext = createContext<ImpersonationContextValue | null>(null);
+const ImpersonationContext = createContext<ImpersonationContextValue | null>(
+  null
+);
 
 export function ImpersonationProvider({ children }: { children: ReactNode }) {
-  const [impersonation, setImpersonation] = useState<ImpersonationTarget | null>(null);
+  const [impersonation, setImpersonation] =
+    useState<ImpersonationTarget | null>(null);
 
   const startMutation = trpc.impersonation.start.useMutation({
-    onError: (e) => toast.error(`Could not start impersonation: ${e.message}`),
+    onError: e => toast.error(`Could not start impersonation: ${e.message}`),
   });
 
   const endMutation = trpc.impersonation.end.useMutation({
-    onError: (e) => toast.error(`Could not end impersonation: ${e.message}`),
+    onError: e => toast.error(`Could not end impersonation: ${e.message}`),
   });
 
   const startImpersonation = useCallback(
@@ -55,8 +67,8 @@ export function ImpersonationProvider({ children }: { children: ReactNode }) {
         startedAt: result.startedAt,
       });
       const label = result.targetUser
-        ? result.targetUser.name ?? result.targetUser.email ?? "User"
-        : result.targetRoleData?.name ?? opts.targetRole ?? "Role";
+        ? (result.targetUser.name ?? result.targetUser.email ?? "User")
+        : (result.targetRoleData?.name ?? opts.targetRole ?? "Role");
       toast.success(`Now viewing as: ${label}`);
     },
     [startMutation]
@@ -72,7 +84,7 @@ export function ImpersonationProvider({ children }: { children: ReactNode }) {
   const impersonationLabel = impersonation
     ? impersonation.targetUser
       ? `${impersonation.targetUser.name ?? impersonation.targetUser.email} (${impersonation.targetUser.role})`
-      : impersonation.targetRoleData?.name ?? "Unknown Role"
+      : (impersonation.targetRoleData?.name ?? "Unknown Role")
     : "";
 
   return (
@@ -92,6 +104,9 @@ export function ImpersonationProvider({ children }: { children: ReactNode }) {
 
 export function useImpersonation() {
   const ctx = useContext(ImpersonationContext);
-  if (!ctx) throw new Error("useImpersonation must be used within ImpersonationProvider");
+  if (!ctx)
+    throw new Error(
+      "useImpersonation must be used within ImpersonationProvider"
+    );
   return ctx;
 }

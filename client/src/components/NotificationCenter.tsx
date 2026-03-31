@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bell, X, Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,7 +32,9 @@ const NOTIFICATION_COLORS: Record<string, string> = {
   error: "bg-red-100 text-red-800 border-red-300",
 };
 
-export function NotificationCenter({ onNotificationReceived }: NotificationCenterProps) {
+export function NotificationCenter({
+  onNotificationReceived,
+}: NotificationCenterProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -35,8 +43,8 @@ export function NotificationCenter({ onNotificationReceived }: NotificationCente
   useEffect(() => {
     // In a real app, this would be connected to WebSocket
     const handleNotification = (notification: Notification) => {
-      setNotifications((prev) => [notification, ...prev]);
-      setUnreadCount((prev) => prev + 1);
+      setNotifications(prev => [notification, ...prev]);
+      setUnreadCount(prev => prev + 1);
       onNotificationReceived?.(notification);
 
       // Auto-dismiss after 5 seconds
@@ -56,19 +64,19 @@ export function NotificationCenter({ onNotificationReceived }: NotificationCente
   }, [onNotificationReceived]);
 
   const markAsRead = (id: number) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    setNotifications(prev =>
+      prev.map(n => (n.id === id ? { ...n, read: true } : n))
     );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
+    setUnreadCount(prev => Math.max(0, prev - 1));
   };
 
   const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     setUnreadCount(0);
   };
 
   const deleteNotification = (id: number) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
   const clearAll = () => {
@@ -147,7 +155,7 @@ export function NotificationCenter({ onNotificationReceived }: NotificationCente
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {notifications.map((notification) => (
+                  {notifications.map(notification => (
                     <div
                       key={notification.id}
                       className={`p-3 rounded-lg border ${NOTIFICATION_COLORS[notification.type]} ${
@@ -156,7 +164,9 @@ export function NotificationCenter({ onNotificationReceived }: NotificationCente
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
-                          <p className="font-medium text-sm">{notification.title}</p>
+                          <p className="font-medium text-sm">
+                            {notification.title}
+                          </p>
                           <p className="text-xs mt-1">{notification.message}</p>
                           <p className="text-xs mt-2 opacity-70">
                             {notification.timestamp.toLocaleTimeString()}
@@ -197,7 +207,9 @@ export function NotificationCenter({ onNotificationReceived }: NotificationCente
 }
 
 // Helper function to send notifications
-export function sendNotification(notification: Omit<Notification, "id" | "timestamp" | "read">) {
+export function sendNotification(
+  notification: Omit<Notification, "id" | "timestamp" | "read">
+) {
   const event = new CustomEvent("notification", {
     detail: {
       ...notification,

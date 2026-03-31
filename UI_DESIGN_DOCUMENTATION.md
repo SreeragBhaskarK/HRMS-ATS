@@ -13,6 +13,7 @@ This document outlines the complete UI design and functionality for tracking can
 **Location:** `/admin/recruitment` or `/admin/departments/recruitment`
 
 **Layout:**
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  RECRUITMENT DEPARTMENT DASHBOARD                            │
@@ -510,40 +511,47 @@ This document outlines the complete UI design and functionality for tracking can
 ## 8. KEY FEATURES & FUNCTIONALITY
 
 ### 8.1 Date Range Filtering
+
 - Apply custom date ranges to all dashboards
 - Preset options: Today, This Week, This Month, Last 30 Days, Custom
 - All metrics update based on selected date range
 
 ### 8.2 Export Functionality
+
 - Export reports to CSV, Excel, PDF
 - Include charts, tables, and summaries
 - Email reports to team leads/managers
 
 ### 8.3 Real-Time Activity Logging
+
 - Every action logged with timestamp
 - Agent attribution for all activities
 - Shift tracking for Marketing department
 - Activity notes and outcomes
 
 ### 8.4 Candidate Status Tracking
+
 - Visual timeline showing candidate journey
 - Stage duration tracking
 - Backout reason tracking
 - Ability to move candidates between stages
 
 ### 8.5 Performance Metrics
+
 - Conversion rates at each stage
 - Average time in each stage
 - Agent/team lead performance rankings
 - Department-wide metrics
 
 ### 8.6 Shift Management (Marketing Only)
+
 - Day shift vs Night shift tracking
 - Shift-specific performance metrics
 - Shift comparison reports
 - Candidate handoff between shifts
 
 ### 8.7 Backout Tracking
+
 - Reason tracking at each stage
 - Backout rate by department
 - Backout reason analysis
@@ -554,6 +562,7 @@ This document outlines the complete UI design and functionality for tracking can
 ## 9. DATABASE SCHEMA REQUIREMENTS
 
 ### Tables Needed:
+
 1. **candidates** (leads) - Basic candidate info
 2. **candidate_journey** - Tracks candidate through departments
 3. **recruitment_activities** - Pitch, agreement, etc.

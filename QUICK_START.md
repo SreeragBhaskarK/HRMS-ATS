@@ -2,12 +2,12 @@
 
 ## Default Login Credentials
 
-| Role | Email | Password | Access Level |
-|------|-------|----------|--------------|
-| Admin | prabhat@manus.im | (Manus OAuth) | Full system access |
-| Staff | staff@example.com | (Manus OAuth) | Limited to assigned leads |
-| Trainer | trainer@example.com | (Manus OAuth) | Training & customer management |
-| Customer | customer@example.com | (Manus OAuth) | Portal access only |
+| Role     | Email                | Password      | Access Level                   |
+| -------- | -------------------- | ------------- | ------------------------------ |
+| Admin    | prabhat@manus.im     | (Manus OAuth) | Full system access             |
+| Staff    | staff@example.com    | (Manus OAuth) | Limited to assigned leads      |
+| Trainer  | trainer@example.com  | (Manus OAuth) | Training & customer management |
+| Customer | customer@example.com | (Manus OAuth) | Portal access only             |
 
 **Note:** All users authenticate via Manus OAuth. No password is required.
 
@@ -28,6 +28,7 @@
 ### 3. Explore the Dashboard
 
 The admin dashboard shows:
+
 - **Total Leads:** Number of active leads in the pipeline
 - **Pipeline Value:** Total value of open leads
 - **Customers:** Number of active customers
@@ -39,6 +40,7 @@ The admin dashboard shows:
 ### Lead Management
 
 **Create a Lead:**
+
 1. Go to **Leads** → **Add Lead**
 2. Fill in lead details:
    - Name (required)
@@ -52,23 +54,27 @@ The admin dashboard shows:
 3. Click **Create Lead**
 
 **Edit a Lead:**
+
 1. Go to **Leads**
 2. Click the **Edit** button (pencil icon)
 3. Modify fields as needed
 4. Click **Save Changes**
 
 **Delete a Lead:**
+
 1. Go to **Leads**
 2. Click the **Delete** button (trash icon)
 3. Confirm deletion
 
 **Multi-Assign a Lead:**
+
 1. Open lead edit form
 2. Click **Add Assignee**
 3. Select team members and their roles (Recruiter/Trainer/Marketing/Other)
 4. Click **Save Changes**
 
 **Quick Actions on Lead Row:**
+
 - 🔵 **Zoom:** Start a video meeting
 - 📞 **Call:** Log a call
 - 📧 **Email:** Send email from template
@@ -91,6 +97,7 @@ Templates support variables like `{{leadName}}`, `{{email}}`, `{{company}}` that
 ### Customer Management
 
 **View Customers:**
+
 1. Go to **Customers**
 2. See all active customers with:
    - Name and company
@@ -99,6 +106,7 @@ Templates support variables like `{{leadName}}`, `{{email}}`, `{{company}}` that
    - Status (Active/Inactive)
 
 **Add Customer:**
+
 1. Go to **Customers** → **Add Customer**
 2. Fill in customer details
 3. Click **Create Customer**
@@ -106,6 +114,7 @@ Templates support variables like `{{leadName}}`, `{{email}}`, `{{company}}` that
 ### Reports & Analytics
 
 **Generate Reports:**
+
 1. Go to **Reports**
 2. Choose from:
    - **Leads Report** - Export all leads with stage, status, value
@@ -116,12 +125,14 @@ Templates support variables like `{{leadName}}`, `{{email}}`, `{{company}}` that
 ### User Management
 
 **Manage Team Members:**
+
 1. Go to **User Management** → **Staff**
 2. View all team members
 3. Click **Edit** to change role/status
 4. Click **Delete** to remove user
 
 **Create New User:**
+
 1. Go to **User Management** → **Staff** → **Add User**
 2. Enter:
    - Name
@@ -135,20 +146,21 @@ Templates support variables like `{{leadName}}`, `{{email}}`, `{{company}}` that
 
 The system supports multiple roles with different permissions:
 
-| Feature | Admin | Staff | Trainer | Customer |
-|---------|-------|-------|---------|----------|
-| View All Leads | ✅ | ❌ (own only) | ❌ (own only) | ❌ |
-| Create Leads | ✅ | ✅ | ❌ | ❌ |
-| Edit Leads | ✅ | ✅ (own) | ❌ | ❌ |
-| Delete Leads | ✅ | ❌ | ❌ | ❌ |
-| Manage Users | ✅ | ❌ | ❌ | ❌ |
-| View Reports | ✅ | ✅ | ❌ | ❌ |
-| View Invoices | ✅ | ✅ | ❌ | ✅ |
-| Pay Invoices | ✅ | ❌ | ❌ | ✅ |
+| Feature        | Admin | Staff         | Trainer       | Customer |
+| -------------- | ----- | ------------- | ------------- | -------- |
+| View All Leads | ✅    | ❌ (own only) | ❌ (own only) | ❌       |
+| Create Leads   | ✅    | ✅            | ❌            | ❌       |
+| Edit Leads     | ✅    | ✅ (own)      | ❌            | ❌       |
+| Delete Leads   | ✅    | ❌            | ❌            | ❌       |
+| Manage Users   | ✅    | ❌            | ❌            | ❌       |
+| View Reports   | ✅    | ✅            | ❌            | ❌       |
+| View Invoices  | ✅    | ✅            | ❌            | ✅       |
+| Pay Invoices   | ✅    | ❌            | ❌            | ✅       |
 
 ### Testing Different Roles
 
 **Switch Role View (Admin Only):**
+
 1. Click **View As** in top-right
 2. Select a different role
 3. See the system as that role would see it
@@ -196,13 +208,13 @@ The system supports multiple roles with different permissions:
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-|----------|--------|
+| Shortcut | Action                       |
+| -------- | ---------------------------- |
 | `Ctrl+K` | Search leads (global search) |
-| `Ctrl+N` | Create new lead |
-| `Escape` | Close modal/dialog |
-| `Tab` | Navigate between fields |
-| `Enter` | Submit form |
+| `Ctrl+N` | Create new lead              |
+| `Escape` | Close modal/dialog           |
+| `Tab`    | Navigate between fields      |
+| `Enter`  | Submit form                  |
 
 ## Tips & Best Practices
 

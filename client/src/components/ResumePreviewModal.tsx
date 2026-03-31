@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -38,12 +43,14 @@ export function ResumePreviewModal({
 
   const createLeadMutation = trpc.leads.create.useMutation({
     onSuccess: () => {
-      toast.success("Lead Created Successfully! The lead has been created from the parsed resume.");
+      toast.success(
+        "Lead Created Successfully! The lead has been created from the parsed resume."
+      );
       onClose();
       // Refresh leads list
       trpc.useUtils().leads.list.invalidate();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to create the lead.");
     },
   });
@@ -162,7 +169,7 @@ export function ResumePreviewModal({
           {/* Tabs for different field groups */}
           <Tabs defaultValue="Lead Information" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
-              {Object.keys(fieldGroups).map((group) => (
+              {Object.keys(fieldGroups).map(group => (
                 <TabsTrigger key={group} value={group}>
                   {group}
                 </TabsTrigger>
@@ -180,7 +187,7 @@ export function ResumePreviewModal({
                       </label>
                       <Input
                         value={editedData[key] || ""}
-                        onChange={(e) => handleFieldChange(key, e.target.value)}
+                        onChange={e => handleFieldChange(key, e.target.value)}
                         disabled={!isEditing}
                         placeholder={`Enter ${label.toLowerCase()}`}
                         className={editedData[key] ? "bg-green-50" : ""}
@@ -201,7 +208,9 @@ export function ResumePreviewModal({
                 <ul className="list-disc list-inside space-y-1 text-xs">
                   <li>Green fields contain extracted data</li>
                   <li>Empty fields were not found in the resume</li>
-                  <li>Click "Edit" to modify any field before creating the lead</li>
+                  <li>
+                    Click "Edit" to modify any field before creating the lead
+                  </li>
                   <li>Name is required to create a lead</li>
                 </ul>
               </div>

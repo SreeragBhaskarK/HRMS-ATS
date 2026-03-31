@@ -1,5 +1,11 @@
 import { CRMLayout } from "@/components/CRMLayout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar, Clock, MapPin, Users, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -158,9 +172,8 @@ export default function AdminCalendar() {
       currentDate.getFullYear(),
       currentDate.getMonth(),
       day
-    )
-      .toDateString();
-    return events.filter((e) => new Date(e.start).toDateString() === dateStr);
+    ).toDateString();
+    return events.filter(e => new Date(e.start).toDateString() === dateStr);
   };
 
   const handlePrevMonth = () => {
@@ -218,7 +231,7 @@ export default function AdminCalendar() {
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.title.trim()) {
       toast.error("Event title is required");
       return;
@@ -253,11 +266,12 @@ export default function AdminCalendar() {
           parseInt(formData.endTime.split(":")[0]),
           parseInt(formData.endTime.split(":")[1])
         ).toISOString(),
-        color: formData.visibility === "public" 
-          ? "bg-green-100 border-green-300"
-          : formData.visibility === "shared"
-          ? "bg-blue-100 border-blue-300"
-          : "bg-gray-100 border-gray-300",
+        color:
+          formData.visibility === "public"
+            ? "bg-green-100 border-green-300"
+            : formData.visibility === "shared"
+              ? "bg-blue-100 border-blue-300"
+              : "bg-gray-100 border-gray-300",
       };
 
       setEvents([...events, newEvent]);
@@ -272,7 +286,7 @@ export default function AdminCalendar() {
   };
 
   const upcomingEvents = events
-    .filter((e) => new Date(e.start) >= new Date())
+    .filter(e => new Date(e.start) >= new Date())
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   return (
@@ -320,7 +334,7 @@ export default function AdminCalendar() {
                     {/* Weekday headers */}
                     <div className="grid grid-cols-7 gap-2 mb-2">
                       {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                        (day) => (
+                        day => (
                           <div
                             key={day}
                             className="text-center text-sm font-semibold text-muted-foreground"
@@ -337,7 +351,7 @@ export default function AdminCalendar() {
                         <div key={`empty-${i}`} className="aspect-square"></div>
                       ))}
 
-                      {days.map((day) => {
+                      {days.map(day => {
                         const dayEvents = getEventsForDate(day);
                         const isToday =
                           new Date().toDateString() ===
@@ -362,7 +376,7 @@ export default function AdminCalendar() {
                             </div>
                             {dayEvents.length > 0 && (
                               <div className="text-xs space-y-0.5">
-                                {dayEvents.slice(0, 2).map((event) => (
+                                {dayEvents.slice(0, 2).map(event => (
                                   <div
                                     key={event.id}
                                     className={`${event.color} px-1 py-0.5 rounded text-xs truncate border`}
@@ -402,7 +416,7 @@ export default function AdminCalendar() {
                     No upcoming events
                   </div>
                 ) : (
-                  upcomingEvents.map((event) => (
+                  upcomingEvents.map(event => (
                     <div
                       key={event.id}
                       className={`${event.color} border rounded-lg p-3 space-y-2`}
@@ -418,8 +432,7 @@ export default function AdminCalendar() {
                         <div className="flex items-center gap-2">
                           <Clock size={14} />
                           <span>
-                            {formatTime(event.start)} -{" "}
-                            {formatTime(event.end)}
+                            {formatTime(event.start)} - {formatTime(event.end)}
                           </span>
                         </div>
 
@@ -460,11 +473,12 @@ export default function AdminCalendar() {
           <DialogHeader>
             <DialogTitle>Create New Event</DialogTitle>
             <DialogDescription>
-              {selectedDate && `${selectedDate.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}`}
+              {selectedDate &&
+                `${selectedDate.toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}`}
             </DialogDescription>
           </DialogHeader>
 
@@ -475,7 +489,7 @@ export default function AdminCalendar() {
               <Input
                 placeholder="Enter event title"
                 value={formData.title}
-                onChange={(e) =>
+                onChange={e =>
                   setFormData({ ...formData, title: e.target.value })
                 }
                 required
@@ -488,7 +502,7 @@ export default function AdminCalendar() {
               <Textarea
                 placeholder="Enter event description"
                 value={formData.description}
-                onChange={(e) =>
+                onChange={e =>
                   setFormData({ ...formData, description: e.target.value })
                 }
                 rows={3}
@@ -500,7 +514,7 @@ export default function AdminCalendar() {
               <label className="text-sm font-medium">Meeting Type</label>
               <Select
                 value={formData.meetingType}
-                onValueChange={(value) =>
+                onValueChange={value =>
                   setFormData({
                     ...formData,
                     meetingType: value as "in-person" | "zoom" | "hybrid",
@@ -513,7 +527,9 @@ export default function AdminCalendar() {
                 <SelectContent>
                   <SelectItem value="in-person">In-Person</SelectItem>
                   <SelectItem value="zoom">Zoom Meeting</SelectItem>
-                  <SelectItem value="hybrid">Hybrid (In-Person + Zoom)</SelectItem>
+                  <SelectItem value="hybrid">
+                    Hybrid (In-Person + Zoom)
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -524,21 +540,22 @@ export default function AdminCalendar() {
               <Input
                 placeholder="Enter location (e.g., Conference Room A)"
                 value={formData.location}
-                onChange={(e) =>
+                onChange={e =>
                   setFormData({ ...formData, location: e.target.value })
                 }
               />
             </div>
 
             {/* Zoom Link Section */}
-            {(formData.meetingType === "zoom" || formData.meetingType === "hybrid") && (
+            {(formData.meetingType === "zoom" ||
+              formData.meetingType === "hybrid") && (
               <div className="space-y-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     id="autoGenerateZoom"
                     checked={formData.autoGenerateZoom}
-                    onChange={(e) =>
+                    onChange={e =>
                       setFormData({
                         ...formData,
                         autoGenerateZoom: e.target.checked,
@@ -546,18 +563,23 @@ export default function AdminCalendar() {
                     }
                     className="rounded"
                   />
-                  <label htmlFor="autoGenerateZoom" className="text-sm font-medium cursor-pointer">
+                  <label
+                    htmlFor="autoGenerateZoom"
+                    className="text-sm font-medium cursor-pointer"
+                  >
                     Auto-generate Zoom Link
                   </label>
                 </div>
 
                 {!formData.autoGenerateZoom && (
                   <div>
-                    <label className="text-sm font-medium">Zoom Link (Manual)</label>
+                    <label className="text-sm font-medium">
+                      Zoom Link (Manual)
+                    </label>
                     <Input
                       placeholder="https://zoom.us/j/..."
                       value={formData.zoomLink || ""}
-                      onChange={(e) =>
+                      onChange={e =>
                         setFormData({ ...formData, zoomLink: e.target.value })
                       }
                     />
@@ -573,7 +595,7 @@ export default function AdminCalendar() {
                 <Input
                   type="time"
                   value={formData.startTime}
-                  onChange={(e) =>
+                  onChange={e =>
                     setFormData({ ...formData, startTime: e.target.value })
                   }
                 />
@@ -583,7 +605,7 @@ export default function AdminCalendar() {
                 <Input
                   type="time"
                   value={formData.endTime}
-                  onChange={(e) =>
+                  onChange={e =>
                     setFormData({ ...formData, endTime: e.target.value })
                   }
                 />
@@ -595,7 +617,7 @@ export default function AdminCalendar() {
               <label className="text-sm font-medium">Visibility</label>
               <Select
                 value={formData.visibility}
-                onValueChange={(value) =>
+                onValueChange={value =>
                   setFormData({
                     ...formData,
                     visibility: value as "public" | "private" | "shared",
@@ -607,7 +629,9 @@ export default function AdminCalendar() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="private">Private (Only Me)</SelectItem>
-                  <SelectItem value="shared">Shared (Selected Staff)</SelectItem>
+                  <SelectItem value="shared">
+                    Shared (Selected Staff)
+                  </SelectItem>
                   <SelectItem value="public">Public (All Staff)</SelectItem>
                 </SelectContent>
               </Select>
@@ -620,8 +644,8 @@ export default function AdminCalendar() {
                 <Input
                   placeholder="Enter attendee email or name"
                   value={attendeeInput}
-                  onChange={(e) => setAttendeeInput(e.target.value)}
-                  onKeyPress={(e) => {
+                  onChange={e => setAttendeeInput(e.target.value)}
+                  onKeyPress={e => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       handleAddAttendee();

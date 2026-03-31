@@ -54,7 +54,7 @@ describe("Lead Attachments", () => {
       // lead are returned
       const leadId = 1;
       const attachments = [mockAttachment];
-      const filtered = attachments.filter((a) => a.leadId === leadId);
+      const filtered = attachments.filter(a => a.leadId === leadId);
       expect(filtered).toHaveLength(1);
       expect(filtered[0].leadId).toBe(leadId);
     });
@@ -88,7 +88,7 @@ describe("Lead Attachments", () => {
         "file.txt",
         "archive.tar.gz",
       ];
-      const extensions = filenames.map((f) => f.split(".").pop());
+      const extensions = filenames.map(f => f.split(".").pop());
       expect(extensions).toEqual(["pdf", "docx", "txt", "gz"]);
     });
 
@@ -110,7 +110,7 @@ describe("Lead Attachments", () => {
       // This test verifies that attachment is deleted
       let attachments = [mockAttachment];
       const idToDelete = 1;
-      attachments = attachments.filter((a) => a.id !== idToDelete);
+      attachments = attachments.filter(a => a.id !== idToDelete);
       expect(attachments).toHaveLength(0);
     });
 
@@ -123,9 +123,9 @@ describe("Lead Attachments", () => {
         { ...mockAttachment, id: 3, filename: "portfolio.pdf" },
       ];
       const idToDelete = 2;
-      const remaining = attachments.filter((a) => a.id !== idToDelete);
+      const remaining = attachments.filter(a => a.id !== idToDelete);
       expect(remaining).toHaveLength(2);
-      expect(remaining.map((a) => a.id)).toEqual([1, 3]);
+      expect(remaining.map(a => a.id)).toEqual([1, 3]);
     });
 
     it("should handle deletion of non-existent attachment gracefully", async () => {
@@ -133,7 +133,7 @@ describe("Lead Attachments", () => {
       // doesn't cause errors
       const attachments = [mockAttachment];
       const idToDelete = 999;
-      const remaining = attachments.filter((a) => a.id !== idToDelete);
+      const remaining = attachments.filter(a => a.id !== idToDelete);
       expect(remaining).toHaveLength(1);
     });
   });

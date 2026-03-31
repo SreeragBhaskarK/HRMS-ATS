@@ -1,53 +1,96 @@
 import { z } from "zod";
 import { router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
-import { impersonationLogs, users, customRoles, userCustomRoles } from "../../drizzle/schema";
+import {
+  impersonationLogs,
+  users,
+  customRoles,
+  userCustomRoles,
+} from "../../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 
 export const impersonationRouter = router({
   // Start an impersonation session — logs it and returns the target's effective role info
   start: adminProcedure
-    .input(z.object({
-      // Impersonate a specific user
-      targetUserId: z.number().optional(),
-      // OR impersonate by role slug
-      targetRole: z.string().optional(),
-    }))
+    .input(
+      z.object({
+        // Impersonate a specific user
+        targetUserId: z.number().optional(),
+        // OR impersonate by role slug
+        targetRole: z.string().optional(),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
       if (!input.targetUserId && !input.targetRole) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Provide either targetUserId or targetRole" });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Provide either targetUserId or targetRole",
+        });
       }
 
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
       // Validate target user if provided
-      let targetUser: { id: number; name: string | null; email: string | null; role: string; avatarUrl: string | null } | null = null;
+      let targetUser: {
+        id: number;
+        name: string | null;
+        email: string | null;
+        role: string;
+        avatarUrl: string | null;
+      } | null = null;
       if (input.targetUserId) {
         const [u] = await db
-          .select({ id: users.id, name: users.name, email: users.email, role: users.role, avatarUrl: users.avatarUrl })
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            role: users.role,
+            avatarUrl: users.avatarUrl,
+          })
           .from(users)
           .where(eq(users.id, input.targetUserId));
-        if (!u) throw new TRPCError({ code: "NOT_FOUND", message: "Target user not found" });
+        if (!u)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Target user not found",
+          });
         targetUser = u;
       }
 
       // Validate target role if provided
-      let targetRoleData: { id: number; name: string; slug: string; dataScope: string; moduleAccess: string | null } | null = null;
+      let targetRoleData: {
+        id: number;
+        name: string;
+        slug: string;
+        dataScope: string;
+        moduleAccess: string | null;
+      } | null = null;
       if (input.targetRole) {
         const [r] = await db
-          .select({ id: customRoles.id, name: customRoles.name, slug: customRoles.slug, dataScope: customRoles.dataScope, moduleAccess: customRoles.moduleAccess })
+          .select({
+            id: customRoles.id,
+            name: customRoles.name,
+            slug: customRoles.slug,
+            dataScope: customRoles.dataScope,
+            moduleAccess: customRoles.moduleAccess,
+          })
           .from(customRoles)
           .where(eq(customRoles.slug, input.targetRole));
-        if (!r) throw new TRPCError({ code: "NOT_FOUND", message: "Target role not found" });
+        if (!r)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Target role not found",
+          });
         targetRoleData = r;
       }
 
       // Get IP address from request
-      const ipAddress = (ctx.req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
-        || (ctx.req as any).ip
-        || "unknown";
+      const ipAddress =
+        (ctx.req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+        (ctx.req as any).ip ||
+        "unknown";
 
       // Log the impersonation
       const [logResult] = await db.insert(impersonationLogs).values({
@@ -63,9 +106,18 @@ export const impersonationRouter = router({
       let effectiveCustomRole: typeof targetRoleData | null = targetRoleData;
       if (targetUser && !effectiveCustomRole) {
         const [ucr] = await db
-          .select({ id: customRoles.id, name: customRoles.name, slug: customRoles.slug, dataScope: customRoles.dataScope, moduleAccess: customRoles.moduleAccess })
+          .select({
+            id: customRoles.id,
+            name: customRoles.name,
+            slug: customRoles.slug,
+            dataScope: customRoles.dataScope,
+            moduleAccess: customRoles.moduleAccess,
+          })
           .from(userCustomRoles)
-          .innerJoin(customRoles, eq(userCustomRoles.customRoleId, customRoles.id))
+          .innerJoin(
+            customRoles,
+            eq(userCustomRoles.customRoleId, customRoles.id)
+          )
           .where(eq(userCustomRoles.userId, targetUser.id))
           .limit(1);
         effectiveCustomRole = ucr ?? null;
@@ -96,9 +148,11 @@ export const impersonationRouter = router({
 
   // Get impersonation logs (admin only)
   getLogs: adminProcedure
-    .input(z.object({
-      limit: z.number().min(1).max(100).default(50),
-    }))
+    .input(
+      z.object({
+        limit: z.number().min(1).max(100).default(50),
+      })
+    )
     .query(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });

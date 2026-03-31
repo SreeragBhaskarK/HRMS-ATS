@@ -12,7 +12,15 @@ export const userImportRouter = router({
           z.object({
             name: z.string(),
             email: z.string().email(),
-            role: z.enum(["admin", "staff", "trainer", "customer", "manager", "team_lead", "agent"]),
+            role: z.enum([
+              "admin",
+              "staff",
+              "trainer",
+              "customer",
+              "manager",
+              "team_lead",
+              "agent",
+            ]),
             department: z.string().optional(),
             managerId: z.number().optional(),
             teamLeadId: z.number().optional(),
@@ -39,7 +47,9 @@ export const userImportRouter = router({
           successCount++;
         } catch (error) {
           failureCount++;
-          errors.push(`Failed to create user ${user.email}: ${(error as Error).message}`);
+          errors.push(
+            `Failed to create user ${user.email}: ${(error as Error).message}`
+          );
         }
       }
 

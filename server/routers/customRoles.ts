@@ -20,7 +20,10 @@ export const customRolesRouter = router({
   list: protectedProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-    return db.select().from(customRoles).orderBy(desc(customRoles.isSystem), customRoles.name);
+    return db
+      .select()
+      .from(customRoles)
+      .orderBy(desc(customRoles.isSystem), customRoles.name);
   }),
 
   // Get a single custom role
@@ -29,27 +32,46 @@ export const customRolesRouter = router({
     .query(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-      const [role] = await db.select().from(customRoles).where(eq(customRoles.id, input.id));
+      const [role] = await db
+        .select()
+        .from(customRoles)
+        .where(eq(customRoles.id, input.id));
       if (!role) throw new TRPCError({ code: "NOT_FOUND" });
       return role;
     }),
 
   // Create a custom role (admin only)
   create: adminProcedure
-    .input(z.object({
-      name: z.string().min(1).max(128),
-      slug: z.string().min(1).max(128).regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, and hyphens"),
-      description: z.string().optional(),
-      dataScope: z.enum(["own", "team", "global"]).default("own"),
-      moduleAccess: moduleAccessSchema.default({}),
-    }))
+    .input(
+      z.object({
+        name: z.string().min(1).max(128),
+        slug: z
+          .string()
+          .min(1)
+          .max(128)
+          .regex(
+            /^[a-z0-9-]+$/,
+            "Slug must be lowercase letters, numbers, and hyphens"
+          ),
+        description: z.string().optional(),
+        dataScope: z.enum(["own", "team", "global"]).default("own"),
+        moduleAccess: moduleAccessSchema.default({}),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
       // Check slug uniqueness
-      const [existing] = await db.select({ id: customRoles.id }).from(customRoles).where(eq(customRoles.slug, input.slug));
-      if (existing) throw new TRPCError({ code: "CONFLICT", message: "A role with this slug already exists" });
+      const [existing] = await db
+        .select({ id: customRoles.id })
+        .from(customRoles)
+        .where(eq(customRoles.slug, input.slug));
+      if (existing)
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "A role with this slug already exists",
+        });
 
       const [result] = await db.insert(customRoles).values({
         name: input.name,
@@ -65,28 +87,38 @@ export const customRolesRouter = router({
 
   // Update a custom role (admin only)
   update: adminProcedure
-    .input(z.object({
-      id: z.number(),
-      name: z.string().min(1).max(128).optional(),
-      description: z.string().optional(),
-      dataScope: z.enum(["own", "team", "global"]).optional(),
-      moduleAccess: moduleAccessSchema.optional(),
-    }))
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().min(1).max(128).optional(),
+        description: z.string().optional(),
+        dataScope: z.enum(["own", "team", "global"]).optional(),
+        moduleAccess: moduleAccessSchema.optional(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const [role] = await db.select().from(customRoles).where(eq(customRoles.id, input.id));
+      const [role] = await db
+        .select()
+        .from(customRoles)
+        .where(eq(customRoles.id, input.id));
       if (!role) throw new TRPCError({ code: "NOT_FOUND" });
 
       const updateData: Record<string, unknown> = {};
       if (input.name !== undefined) updateData.name = input.name;
-      if (input.description !== undefined) updateData.description = input.description;
+      if (input.description !== undefined)
+        updateData.description = input.description;
       if (input.dataScope !== undefined) updateData.dataScope = input.dataScope;
-      if (input.moduleAccess !== undefined) updateData.moduleAccess = JSON.stringify(input.moduleAccess);
+      if (input.moduleAccess !== undefined)
+        updateData.moduleAccess = JSON.stringify(input.moduleAccess);
 
       if (Object.keys(updateData).length > 0) {
-        await db.update(customRoles).set(updateData).where(eq(customRoles.id, input.id));
+        await db
+          .update(customRoles)
+          .set(updateData)
+          .where(eq(customRoles.id, input.id));
       }
       return { success: true };
     }),
@@ -98,9 +130,16 @@ export const customRolesRouter = router({
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const [role] = await db.select().from(customRoles).where(eq(customRoles.id, input.id));
+      const [role] = await db
+        .select()
+        .from(customRoles)
+        .where(eq(customRoles.id, input.id));
       if (!role) throw new TRPCError({ code: "NOT_FOUND" });
-      if (role.isSystem) throw new TRPCError({ code: "FORBIDDEN", message: "System roles cannot be deleted" });
+      if (role.isSystem)
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "System roles cannot be deleted",
+        });
 
       await db.delete(customRoles).where(eq(customRoles.id, input.id));
       return { success: true };
@@ -108,20 +147,31 @@ export const customRolesRouter = router({
 
   // Assign a custom role to a user (admin only)
   assignToUser: adminProcedure
-    .input(z.object({
-      userId: z.number(),
-      customRoleId: z.number().nullable(),
-    }))
+    .input(
+      z.object({
+        userId: z.number(),
+        customRoleId: z.number().nullable(),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
       // Remove existing assignment
-      await db.delete(userCustomRoles).where(eq(userCustomRoles.userId, input.userId));
+      await db
+        .delete(userCustomRoles)
+        .where(eq(userCustomRoles.userId, input.userId));
 
       if (input.customRoleId !== null) {
-        const [role] = await db.select({ id: customRoles.id }).from(customRoles).where(eq(customRoles.id, input.customRoleId));
-        if (!role) throw new TRPCError({ code: "NOT_FOUND", message: "Custom role not found" });
+        const [role] = await db
+          .select({ id: customRoles.id })
+          .from(customRoles)
+          .where(eq(customRoles.id, input.customRoleId));
+        if (!role)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Custom role not found",
+          });
 
         await db.insert(userCustomRoles).values({
           userId: input.userId,
@@ -148,7 +198,10 @@ export const customRolesRouter = router({
           moduleAccess: customRoles.moduleAccess,
         })
         .from(userCustomRoles)
-        .innerJoin(customRoles, eq(userCustomRoles.customRoleId, customRoles.id))
+        .innerJoin(
+          customRoles,
+          eq(userCustomRoles.customRoleId, customRoles.id)
+        )
         .where(eq(userCustomRoles.userId, input.userId))
         .limit(1);
 

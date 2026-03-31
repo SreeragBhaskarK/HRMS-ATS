@@ -1,6 +1,6 @@
 import { useAuth } from "./useAuth";
 
-export type Permission = 
+export type Permission =
   | "view_all_leads"
   | "view_team_leads"
   | "view_own_leads"
@@ -48,30 +48,11 @@ const PERMISSIONS: PermissionConfig = {
     "edit_lead",
     "view_reports",
   ],
-  team_lead: [
-    "view_team_leads",
-    "create_lead",
-    "edit_lead",
-    "view_analytics",
-  ],
-  agent: [
-    "view_own_leads",
-    "create_lead",
-    "edit_lead",
-  ],
-  staff: [
-    "view_all_leads",
-    "create_lead",
-    "edit_lead",
-    "view_analytics",
-  ],
-  trainer: [
-    "view_all_leads",
-    "view_reports",
-  ],
-  customer: [
-    "view_own_leads",
-  ],
+  team_lead: ["view_team_leads", "create_lead", "edit_lead", "view_analytics"],
+  agent: ["view_own_leads", "create_lead", "edit_lead"],
+  staff: ["view_all_leads", "create_lead", "edit_lead", "view_analytics"],
+  trainer: ["view_all_leads", "view_reports"],
+  customer: ["view_own_leads"],
 };
 
 export function usePermission() {
@@ -85,15 +66,19 @@ export function usePermission() {
   };
 
   const hasAnyPermission = (permissions: Permission[]): boolean => {
-    return permissions.some((p) => hasPermission(p));
+    return permissions.some(p => hasPermission(p));
   };
 
   const hasAllPermissions = (permissions: Permission[]): boolean => {
-    return permissions.every((p) => hasPermission(p));
+    return permissions.every(p => hasPermission(p));
   };
 
   const canViewLeads = (): boolean => {
-    return hasAnyPermission(["view_all_leads", "view_team_leads", "view_own_leads"]);
+    return hasAnyPermission([
+      "view_all_leads",
+      "view_team_leads",
+      "view_own_leads",
+    ]);
   };
 
   const canManageTeam = (): boolean => {

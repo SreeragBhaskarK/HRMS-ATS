@@ -1,16 +1,37 @@
 import { CRMLayout } from "@/components/CRMLayout";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  Calendar, Video, MessageSquare, Mail, CheckCircle2, XCircle,
-  Settings, ExternalLink, Zap, Phone, RefreshCw
+  Calendar,
+  Video,
+  MessageSquare,
+  Mail,
+  CheckCircle2,
+  XCircle,
+  Settings,
+  ExternalLink,
+  Zap,
+  Phone,
+  RefreshCw,
 } from "lucide-react";
 
 interface Integration {
@@ -29,7 +50,8 @@ const integrations: Integration[] = [
   {
     id: "google_calendar",
     name: "Google Calendar",
-    description: "Two-way sync between CRM meetings and Google Calendar. Auto-create, update, and delete events.",
+    description:
+      "Two-way sync between CRM meetings and Google Calendar. Auto-create, update, and delete events.",
     icon: <Calendar size={24} className="text-green-600" />,
     status: "disconnected",
     category: "Calendar",
@@ -46,7 +68,8 @@ const integrations: Integration[] = [
   {
     id: "zoom_meetings",
     name: "Zoom Meetings",
-    description: "Create Zoom meetings directly from CRM, assign to users, and auto-sync with calendar.",
+    description:
+      "Create Zoom meetings directly from CRM, assign to users, and auto-sync with calendar.",
     icon: <Video size={24} className="text-green-600" />,
     status: "disconnected",
     category: "Video Conferencing",
@@ -63,7 +86,8 @@ const integrations: Integration[] = [
   {
     id: "zoom_phone",
     name: "Zoom Phone",
-    description: "View call logs, enable click-to-call functionality, and track phone activity in CRM.",
+    description:
+      "View call logs, enable click-to-call functionality, and track phone activity in CRM.",
     icon: <Phone size={24} className="text-green-600" />,
     status: "disconnected",
     category: "Phone",
@@ -78,7 +102,8 @@ const integrations: Integration[] = [
   {
     id: "whatsapp",
     name: "WhatsApp Business",
-    description: "Send WhatsApp messages to leads and customers directly from the CRM.",
+    description:
+      "Send WhatsApp messages to leads and customers directly from the CRM.",
     icon: <MessageSquare size={24} className="text-green-500" />,
     status: "coming_soon",
     category: "Messaging",
@@ -94,7 +119,8 @@ const integrations: Integration[] = [
   {
     id: "email_smtp",
     name: "Email (SMTP)",
-    description: "Send automated emails for notifications, invoice delivery, and lead follow-ups.",
+    description:
+      "Send automated emails for notifications, invoice delivery, and lead follow-ups.",
     icon: <Mail size={24} className="text-orange-500" />,
     status: "coming_soon",
     category: "Email",
@@ -109,7 +135,8 @@ const integrations: Integration[] = [
   {
     id: "stripe",
     name: "Stripe Payments",
-    description: "Accept card and ACH payments from customers. Fully integrated with invoicing.",
+    description:
+      "Accept card and ACH payments from customers. Fully integrated with invoicing.",
     icon: <Zap size={24} className="text-purple-600" />,
     status: "connected",
     category: "Payments",
@@ -145,16 +172,23 @@ export default function AdminIntegrations() {
       <div className="p-6 space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Integrations</h1>
-          <p className="text-muted-foreground text-sm mt-1">Connect third-party services to extend your CRM</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            Connect third-party services to extend your CRM
+          </p>
         </div>
 
         {/* Connected */}
         {connected.length > 0 && (
           <div>
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Connected</h2>
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+              Connected
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {connected.map(integration => (
-                <Card key={integration.id} className="border-green-200 bg-green-50/30">
+                <Card
+                  key={integration.id}
+                  className="border-green-200 bg-green-50/30"
+                >
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
@@ -162,16 +196,35 @@ export default function AdminIntegrations() {
                           {integration.icon}
                         </div>
                         <div>
-                          <div className="font-semibold text-sm text-foreground">{integration.name}</div>
-                          <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${categoryColors[integration.category]}`}>{integration.category}</span>
+                          <div className="font-semibold text-sm text-foreground">
+                            {integration.name}
+                          </div>
+                          <span
+                            className={`text-xs font-medium px-1.5 py-0.5 rounded ${categoryColors[integration.category]}`}
+                          >
+                            {integration.category}
+                          </span>
                         </div>
                       </div>
-                      <CheckCircle2 size={18} className="text-green-600 flex-shrink-0" />
+                      <CheckCircle2
+                        size={18}
+                        className="text-green-600 flex-shrink-0"
+                      />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-3 leading-relaxed">{integration.description}</p>
+                    <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                      {integration.description}
+                    </p>
                     <div className="flex gap-2 mt-3">
-                      <Button size="sm" variant="outline" className="flex-1 text-xs" onClick={() => toast.info("Integration settings coming soon")}>
-                        <Settings size={12} className="mr-1" />Configure
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 text-xs"
+                        onClick={() =>
+                          toast.info("Integration settings coming soon")
+                        }
+                      >
+                        <Settings size={12} className="mr-1" />
+                        Configure
                       </Button>
                     </div>
                   </CardContent>
@@ -183,10 +236,17 @@ export default function AdminIntegrations() {
 
         {/* Available */}
         <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Available Integrations</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+            Available Integrations
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {available.map(integration => (
-              <Card key={integration.id} className={integration.status === "coming_soon" ? "opacity-70" : ""}>
+              <Card
+                key={integration.id}
+                className={
+                  integration.status === "coming_soon" ? "opacity-70" : ""
+                }
+              >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
@@ -194,31 +254,58 @@ export default function AdminIntegrations() {
                         {integration.icon}
                       </div>
                       <div>
-                        <div className="font-semibold text-sm text-foreground">{integration.name}</div>
-                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${categoryColors[integration.category]}`}>{integration.category}</span>
+                        <div className="font-semibold text-sm text-foreground">
+                          {integration.name}
+                        </div>
+                        <span
+                          className={`text-xs font-medium px-1.5 py-0.5 rounded ${categoryColors[integration.category]}`}
+                        >
+                          {integration.category}
+                        </span>
                       </div>
                     </div>
                     {integration.status === "coming_soon" ? (
-                      <Badge variant="secondary" className="text-xs">Soon</Badge>
+                      <Badge variant="secondary" className="text-xs">
+                        Soon
+                      </Badge>
                     ) : (
-                      <XCircle size={18} className="text-muted-foreground flex-shrink-0" />
+                      <XCircle
+                        size={18}
+                        className="text-muted-foreground flex-shrink-0"
+                      />
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-3 leading-relaxed">{integration.description}</p>
+                  <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                    {integration.description}
+                  </p>
                   <div className="flex gap-2 mt-3">
                     <Button
                       size="sm"
-                      variant={integration.status === "coming_soon" ? "secondary" : "default"}
+                      variant={
+                        integration.status === "coming_soon"
+                          ? "secondary"
+                          : "default"
+                      }
                       className="flex-1 text-xs"
                       onClick={() => handleSetup(integration)}
                     >
-                      {integration.status === "coming_soon" ? "Coming Soon" : "Set Up"}
+                      {integration.status === "coming_soon"
+                        ? "Coming Soon"
+                        : "Set Up"}
                     </Button>
-                    {integration.docsUrl && integration.status !== "coming_soon" && (
-                      <Button size="sm" variant="outline" className="text-xs" onClick={() => window.open(integration.docsUrl, "_blank")}>
-                        <ExternalLink size={12} />
-                      </Button>
-                    )}
+                    {integration.docsUrl &&
+                      integration.status !== "coming_soon" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-xs"
+                          onClick={() =>
+                            window.open(integration.docsUrl, "_blank")
+                          }
+                        >
+                          <ExternalLink size={12} />
+                        </Button>
+                      )}
                   </div>
                 </CardContent>
               </Card>
@@ -237,14 +324,23 @@ export default function AdminIntegrations() {
             </DialogHeader>
             {selected && (
               <div className="space-y-4 py-2">
-                <p className="text-sm text-muted-foreground">{selected.description}</p>
+                <p className="text-sm text-muted-foreground">
+                  {selected.description}
+                </p>
 
                 <div className="bg-muted/40 rounded-lg p-4 space-y-3">
-                  <div className="text-sm font-semibold text-foreground">Setup Steps</div>
+                  <div className="text-sm font-semibold text-foreground">
+                    Setup Steps
+                  </div>
                   <ol className="space-y-2">
                     {selected.setupSteps?.map((step, i) => (
-                      <li key={i} className="flex gap-2 text-sm text-muted-foreground">
-                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                      <li
+                        key={i}
+                        className="flex gap-2 text-sm text-muted-foreground"
+                      >
+                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
+                          {i + 1}
+                        </span>
                         {step}
                       </li>
                     ))}
@@ -253,27 +349,52 @@ export default function AdminIntegrations() {
 
                 {selected.envVars && (
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    <div className="text-xs font-semibold text-amber-800 mb-2">Required Environment Variables</div>
+                    <div className="text-xs font-semibold text-amber-800 mb-2">
+                      Required Environment Variables
+                    </div>
                     <div className="space-y-1">
                       {selected.envVars.map(v => (
-                        <code key={v} className="block text-xs bg-amber-100 text-amber-900 px-2 py-1 rounded font-mono">{v}</code>
+                        <code
+                          key={v}
+                          className="block text-xs bg-amber-100 text-amber-900 px-2 py-1 rounded font-mono"
+                        >
+                          {v}
+                        </code>
                       ))}
                     </div>
-                    <p className="text-xs text-amber-700 mt-2">Add these in <strong>Settings → Secrets</strong> in the Management UI.</p>
+                    <p className="text-xs text-amber-700 mt-2">
+                      Add these in <strong>Settings → Secrets</strong> in the
+                      Management UI.
+                    </p>
                   </div>
                 )}
 
                 {selected.docsUrl && (
-                  <Button variant="outline" className="w-full" onClick={() => window.open(selected.docsUrl, "_blank")}>
-                    <ExternalLink size={14} className="mr-2" />Open {selected.name} Developer Console
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => window.open(selected.docsUrl, "_blank")}
+                  >
+                    <ExternalLink size={14} className="mr-2" />
+                    Open {selected.name} Developer Console
                   </Button>
                 )}
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSelected(null)}>Close</Button>
-              <Button onClick={() => { toast.success("Once you add the API keys in Settings → Secrets, the integration will activate automatically."); setSelected(null); }}>
-                <RefreshCw size={14} className="mr-1.5" />Mark as Configured
+              <Button variant="outline" onClick={() => setSelected(null)}>
+                Close
+              </Button>
+              <Button
+                onClick={() => {
+                  toast.success(
+                    "Once you add the API keys in Settings → Secrets, the integration will activate automatically."
+                  );
+                  setSelected(null);
+                }}
+              >
+                <RefreshCw size={14} className="mr-1.5" />
+                Mark as Configured
               </Button>
             </DialogFooter>
           </DialogContent>

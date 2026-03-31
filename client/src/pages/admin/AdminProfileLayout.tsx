@@ -20,15 +20,37 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { trpc } from "@/lib/trpc";
 import {
-  AlertCircle, ChevronDown, ChevronUp, Eye, EyeOff,
-  GripVertical, Lock, Plus, Save, Settings, Trash2, X
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Lock,
+  Plus,
+  Save,
+  Settings,
+  Trash2,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -92,8 +114,14 @@ function SortableFieldRow({
   onDelete: (id: number) => void;
   onLabelChange: (id: number, label: string) => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: `field-${field.id}` });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: `field-${field.id}` });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -121,9 +149,17 @@ function SortableFieldRow({
       {editing ? (
         <Input
           value={editLabel}
-          onChange={(e) => setEditLabel(e.target.value)}
-          onBlur={() => { onLabelChange(field.id, editLabel); setEditing(false); }}
-          onKeyDown={(e) => { if (e.key === "Enter") { onLabelChange(field.id, editLabel); setEditing(false); } }}
+          onChange={e => setEditLabel(e.target.value)}
+          onBlur={() => {
+            onLabelChange(field.id, editLabel);
+            setEditing(false);
+          }}
+          onKeyDown={e => {
+            if (e.key === "Enter") {
+              onLabelChange(field.id, editLabel);
+              setEditing(false);
+            }
+          }}
           className="h-7 text-sm flex-1"
           autoFocus
         />
@@ -134,18 +170,20 @@ function SortableFieldRow({
         >
           {field.label}
           {field.fieldKey && (
-            <span className="ml-1 text-xs text-gray-400">({field.fieldKey})</span>
+            <span className="ml-1 text-xs text-gray-400">
+              ({field.fieldKey})
+            </span>
           )}
           {field.customFieldDef && (
-            <span className="ml-1 text-xs text-gray-400">({field.customFieldDef.fieldType})</span>
+            <span className="ml-1 text-xs text-gray-400">
+              ({field.customFieldDef.fieldType})
+            </span>
           )}
         </span>
       )}
 
       <div className="flex items-center gap-1 flex-shrink-0">
-        {field.isLocked && (
-          <Lock className="w-3 h-3 text-amber-500" />
-        )}
+        {field.isLocked && <Lock className="w-3 h-3 text-amber-500" />}
         <button
           onClick={() => onToggleRequired(field.id)}
           className={`text-xs px-1.5 py-0.5 rounded border ${field.isRequired ? "bg-red-50 border-red-200 text-red-600" : "bg-gray-50 border-gray-200 text-gray-400"}`}
@@ -158,7 +196,11 @@ function SortableFieldRow({
           className="text-gray-400 hover:text-gray-600"
           title={field.isVisible ? "Hide field" : "Show field"}
         >
-          {field.isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-gray-300" />}
+          {field.isVisible ? (
+            <Eye className="w-4 h-4" />
+          ) : (
+            <EyeOff className="w-4 h-4 text-gray-300" />
+          )}
         </button>
         {!field.isLocked && (
           <button
@@ -197,11 +239,22 @@ function SortableSectionCard({
   onToggleFieldRequired: (fieldId: number) => void;
   onDeleteField: (fieldId: number) => void;
   onFieldLabelChange: (fieldId: number, label: string) => void;
-  onAddField: (sectionId: number, fieldKey: string | null, customFieldId: number | null, label: string) => void;
+  onAddField: (
+    sectionId: number,
+    fieldKey: string | null,
+    customFieldId: number | null,
+    label: string
+  ) => void;
   customFields: Array<{ id: number; label: string; fieldType: string }>;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: `section-${section.id}` });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: `section-${section.id}` });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -213,20 +266,32 @@ function SortableSectionCard({
   const [nameValue, setNameValue] = useState(section.name);
   const [collapsed, setCollapsed] = useState(false);
   const [showAddField, setShowAddField] = useState(false);
-  const [addFieldType, setAddFieldType] = useState<"system" | "custom">("system");
+  const [addFieldType, setAddFieldType] = useState<"system" | "custom">(
+    "system"
+  );
   const [selectedSystemKey, setSelectedSystemKey] = useState("");
   const [selectedCustomId, setSelectedCustomId] = useState("");
   const [customLabel, setCustomLabel] = useState("");
 
-  const visibleFields = section.fields.filter((f) => f.isVisible !== false);
+  const visibleFields = section.fields.filter(f => f.isVisible !== false);
 
   const handleAddField = () => {
     if (addFieldType === "system" && selectedSystemKey) {
-      const opt = SYSTEM_FIELD_OPTIONS.find((o) => o.key === selectedSystemKey);
-      onAddField(section.id, selectedSystemKey, null, customLabel || opt?.label || selectedSystemKey);
+      const opt = SYSTEM_FIELD_OPTIONS.find(o => o.key === selectedSystemKey);
+      onAddField(
+        section.id,
+        selectedSystemKey,
+        null,
+        customLabel || opt?.label || selectedSystemKey
+      );
     } else if (addFieldType === "custom" && selectedCustomId) {
-      const cf = customFields.find((c) => c.id === parseInt(selectedCustomId));
-      onAddField(section.id, null, parseInt(selectedCustomId), customLabel || cf?.label || "Custom Field");
+      const cf = customFields.find(c => c.id === parseInt(selectedCustomId));
+      onAddField(
+        section.id,
+        null,
+        parseInt(selectedCustomId),
+        customLabel || cf?.label || "Custom Field"
+      );
     }
     setShowAddField(false);
     setSelectedSystemKey("");
@@ -236,7 +301,9 @@ function SortableSectionCard({
 
   return (
     <div ref={setNodeRef} style={style} className="mb-4">
-      <Card className={`border-2 ${section.isActive ? "border-gray-200" : "border-dashed border-gray-300 opacity-60"}`}>
+      <Card
+        className={`border-2 ${section.isActive ? "border-gray-200" : "border-dashed border-gray-300 opacity-60"}`}
+      >
         <CardHeader className="pb-2 pt-3 px-4">
           <div className="flex items-center gap-2">
             <button
@@ -250,9 +317,17 @@ function SortableSectionCard({
             {editingName ? (
               <Input
                 value={nameValue}
-                onChange={(e) => setNameValue(e.target.value)}
-                onBlur={() => { onRename(section.id, nameValue); setEditingName(false); }}
-                onKeyDown={(e) => { if (e.key === "Enter") { onRename(section.id, nameValue); setEditingName(false); } }}
+                onChange={e => setNameValue(e.target.value)}
+                onBlur={() => {
+                  onRename(section.id, nameValue);
+                  setEditingName(false);
+                }}
+                onKeyDown={e => {
+                  if (e.key === "Enter") {
+                    onRename(section.id, nameValue);
+                    setEditingName(false);
+                  }
+                }}
                 className="h-7 text-sm font-semibold flex-1"
                 autoFocus
               />
@@ -263,7 +338,9 @@ function SortableSectionCard({
               >
                 {section.name}
                 {section.isSystem && (
-                  <Badge variant="outline" className="ml-2 text-xs">System</Badge>
+                  <Badge variant="outline" className="ml-2 text-xs">
+                    System
+                  </Badge>
                 )}
               </CardTitle>
             )}
@@ -278,7 +355,11 @@ function SortableSectionCard({
                 onClick={() => setCollapsed(!collapsed)}
                 className="text-gray-400 hover:text-gray-600 p-1"
               >
-                {collapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                {collapsed ? (
+                  <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronUp className="w-4 h-4" />
+                )}
               </button>
               {!section.isSystem && (
                 <button
@@ -296,7 +377,7 @@ function SortableSectionCard({
           {!collapsed && (
             <div className="flex items-center gap-2 mt-2 flex-wrap">
               <span className="text-xs text-gray-500">Visible to:</span>
-              {ALL_ROLES.map((role) => (
+              {ALL_ROLES.map(role => (
                 <button
                   key={role}
                   onClick={() => onToggleRole(section.id, role)}
@@ -316,11 +397,11 @@ function SortableSectionCard({
         {!collapsed && (
           <CardContent className="pt-0 px-4 pb-3">
             <SortableContext
-              items={section.fields.map((f) => `field-${f.id}`)}
+              items={section.fields.map(f => `field-${f.id}`)}
               strategy={verticalListSortingStrategy}
             >
               <div className="space-y-1.5 mb-2">
-                {section.fields.map((field) => (
+                {section.fields.map(field => (
                   <SortableFieldRow
                     key={field.id}
                     field={field}
@@ -356,24 +437,34 @@ function SortableSectionCard({
                   </button>
                 </div>
                 {addFieldType === "system" ? (
-                  <Select value={selectedSystemKey} onValueChange={setSelectedSystemKey}>
+                  <Select
+                    value={selectedSystemKey}
+                    onValueChange={setSelectedSystemKey}
+                  >
                     <SelectTrigger className="h-8 text-sm">
                       <SelectValue placeholder="Select system field..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {SYSTEM_FIELD_OPTIONS.map((o) => (
-                        <SelectItem key={o.key} value={o.key}>{o.label}</SelectItem>
+                      {SYSTEM_FIELD_OPTIONS.map(o => (
+                        <SelectItem key={o.key} value={o.key}>
+                          {o.label}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 ) : (
-                  <Select value={selectedCustomId} onValueChange={setSelectedCustomId}>
+                  <Select
+                    value={selectedCustomId}
+                    onValueChange={setSelectedCustomId}
+                  >
                     <SelectTrigger className="h-8 text-sm">
                       <SelectValue placeholder="Select custom field..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {customFields.map((cf) => (
-                        <SelectItem key={cf.id} value={String(cf.id)}>{cf.label} ({cf.fieldType})</SelectItem>
+                      {customFields.map(cf => (
+                        <SelectItem key={cf.id} value={String(cf.id)}>
+                          {cf.label} ({cf.fieldType})
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -381,12 +472,25 @@ function SortableSectionCard({
                 <Input
                   placeholder="Display label (optional)"
                   value={customLabel}
-                  onChange={(e) => setCustomLabel(e.target.value)}
+                  onChange={e => setCustomLabel(e.target.value)}
                   className="h-8 text-sm"
                 />
                 <div className="flex gap-2">
-                  <Button size="sm" className="h-7 text-xs" onClick={handleAddField}>Add Field</Button>
-                  <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowAddField(false)}>Cancel</Button>
+                  <Button
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={handleAddField}
+                  >
+                    Add Field
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs"
+                    onClick={() => setShowAddField(false)}
+                  >
+                    Cancel
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -408,14 +512,28 @@ function SortableSectionCard({
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AdminProfileLayout() {
-  const { data: rawSections, refetch } = trpc.profileLayout.getSections.useQuery();
-  const createSection = trpc.profileLayout.createSection.useMutation({ onSuccess: () => refetch() });
+  const { data: rawSections, refetch } =
+    trpc.profileLayout.getSections.useQuery();
+  const createSection = trpc.profileLayout.createSection.useMutation({
+    onSuccess: () => refetch(),
+  });
   const updateSection = trpc.profileLayout.updateSection.useMutation();
-  const deleteSection = trpc.profileLayout.deleteSection.useMutation({ onSuccess: () => refetch() });
-  const addField = trpc.profileLayout.addField.useMutation({ onSuccess: () => refetch() });
+  const deleteSection = trpc.profileLayout.deleteSection.useMutation({
+    onSuccess: () => refetch(),
+  });
+  const addField = trpc.profileLayout.addField.useMutation({
+    onSuccess: () => refetch(),
+  });
   const updateField = trpc.profileLayout.updateField.useMutation();
-  const deleteField = trpc.profileLayout.deleteField.useMutation({ onSuccess: () => refetch() });
-  const saveLayout = trpc.profileLayout.saveLayout.useMutation({ onSuccess: () => { toast.success("Layout saved!"); refetch(); } });
+  const deleteField = trpc.profileLayout.deleteField.useMutation({
+    onSuccess: () => refetch(),
+  });
+  const saveLayout = trpc.profileLayout.saveLayout.useMutation({
+    onSuccess: () => {
+      toast.success("Layout saved!");
+      refetch();
+    },
+  });
   const customFieldsQuery = trpc.leadFields.list.useQuery({ activeOnly: true });
 
   const [sections, setSections] = useState<SectionItem[]>([]);
@@ -425,7 +543,10 @@ export default function AdminProfileLayout() {
   const [newSectionName, setNewSectionName] = useState("");
 
   const sectionsKey = useMemo(
-    () => (rawSections ?? []).map((s) => `${s.id}:${s.name}:${s.sortOrder}`).join(","),
+    () =>
+      (rawSections ?? [])
+        .map(s => `${s.id}:${s.name}:${s.sortOrder}`)
+        .join(","),
     [rawSections]
   );
 
@@ -437,7 +558,9 @@ export default function AdminProfileLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectionsKey]);
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+  );
 
   // ─── Section drag ───────────────────────────────────────────────────────────
   const handleDragStart = (event: DragStartEvent) => {
@@ -454,16 +577,19 @@ export default function AdminProfileLayout() {
     if (activeStr.startsWith("field-") && overStr.startsWith("section-")) {
       const fieldId = parseInt(activeStr.replace("field-", ""));
       const targetSectionId = parseInt(overStr.replace("section-", ""));
-      setSections((prev) => {
-        const updated = prev.map((s) => ({
+      setSections(prev => {
+        const updated = prev.map(s => ({
           ...s,
-          fields: s.fields.filter((f) => f.id !== fieldId),
+          fields: s.fields.filter(f => f.id !== fieldId),
         }));
-        const field = prev.flatMap((s) => s.fields).find((f) => f.id === fieldId);
+        const field = prev.flatMap(s => s.fields).find(f => f.id === fieldId);
         if (!field) return prev;
-        return updated.map((s) =>
+        return updated.map(s =>
           s.id === targetSectionId
-            ? { ...s, fields: [...s.fields, { ...field, sectionId: targetSectionId }] }
+            ? {
+                ...s,
+                fields: [...s.fields, { ...field, sectionId: targetSectionId }],
+              }
             : s
         );
       });
@@ -480,23 +606,33 @@ export default function AdminProfileLayout() {
     const overStr = String(over.id);
 
     if (activeStr.startsWith("section-") && overStr.startsWith("section-")) {
-      const activeIdx = sections.findIndex((s) => `section-${s.id}` === activeStr);
-      const overIdx = sections.findIndex((s) => `section-${s.id}` === overStr);
+      const activeIdx = sections.findIndex(
+        s => `section-${s.id}` === activeStr
+      );
+      const overIdx = sections.findIndex(s => `section-${s.id}` === overStr);
       if (activeIdx !== -1 && overIdx !== -1) {
-        setSections((prev) => arrayMove(prev, activeIdx, overIdx).map((s, i) => ({ ...s, sortOrder: i + 1 })));
+        setSections(prev =>
+          arrayMove(prev, activeIdx, overIdx).map((s, i) => ({
+            ...s,
+            sortOrder: i + 1,
+          }))
+        );
         setIsDirty(true);
       }
     } else if (activeStr.startsWith("field-") && overStr.startsWith("field-")) {
       const fieldId = parseInt(activeStr.replace("field-", ""));
       const overId = parseInt(overStr.replace("field-", ""));
-      setSections((prev) =>
-        prev.map((s) => {
-          const activeIdx = s.fields.findIndex((f) => f.id === fieldId);
-          const overIdx = s.fields.findIndex((f) => f.id === overId);
+      setSections(prev =>
+        prev.map(s => {
+          const activeIdx = s.fields.findIndex(f => f.id === fieldId);
+          const overIdx = s.fields.findIndex(f => f.id === overId);
           if (activeIdx === -1 || overIdx === -1) return s;
           return {
             ...s,
-            fields: arrayMove(s.fields, activeIdx, overIdx).map((f, i) => ({ ...f, sortOrder: i + 1 })),
+            fields: arrayMove(s.fields, activeIdx, overIdx).map((f, i) => ({
+              ...f,
+              sortOrder: i + 1,
+            })),
           };
         })
       );
@@ -506,12 +642,14 @@ export default function AdminProfileLayout() {
 
   // ─── Section mutations ──────────────────────────────────────────────────────
   const handleRename = (id: number, name: string) => {
-    setSections((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
+    setSections(prev => prev.map(s => (s.id === id ? { ...s, name } : s)));
     setIsDirty(true);
   };
 
   const handleToggleActive = (id: number) => {
-    setSections((prev) => prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)));
+    setSections(prev =>
+      prev.map(s => (s.id === id ? { ...s, isActive: !s.isActive } : s))
+    );
     setIsDirty(true);
   };
 
@@ -525,11 +663,11 @@ export default function AdminProfileLayout() {
   };
 
   const handleToggleRole = (id: number, role: string) => {
-    setSections((prev) =>
-      prev.map((s) => {
+    setSections(prev =>
+      prev.map(s => {
         if (s.id !== id) return s;
         const roles = s.visibleToRoles.includes(role)
-          ? s.visibleToRoles.filter((r) => r !== role)
+          ? s.visibleToRoles.filter(r => r !== role)
           : [...s.visibleToRoles, role];
         return { ...s, visibleToRoles: roles };
       })
@@ -539,20 +677,24 @@ export default function AdminProfileLayout() {
 
   // ─── Field mutations ────────────────────────────────────────────────────────
   const handleToggleFieldVisible = (fieldId: number) => {
-    setSections((prev) =>
-      prev.map((s) => ({
+    setSections(prev =>
+      prev.map(s => ({
         ...s,
-        fields: s.fields.map((f) => (f.id === fieldId ? { ...f, isVisible: !f.isVisible } : f)),
+        fields: s.fields.map(f =>
+          f.id === fieldId ? { ...f, isVisible: !f.isVisible } : f
+        ),
       }))
     );
     setIsDirty(true);
   };
 
   const handleToggleFieldRequired = (fieldId: number) => {
-    setSections((prev) =>
-      prev.map((s) => ({
+    setSections(prev =>
+      prev.map(s => ({
         ...s,
-        fields: s.fields.map((f) => (f.id === fieldId ? { ...f, isRequired: !f.isRequired } : f)),
+        fields: s.fields.map(f =>
+          f.id === fieldId ? { ...f, isRequired: !f.isRequired } : f
+        ),
       }))
     );
     setIsDirty(true);
@@ -568,10 +710,10 @@ export default function AdminProfileLayout() {
   };
 
   const handleFieldLabelChange = (fieldId: number, label: string) => {
-    setSections((prev) =>
-      prev.map((s) => ({
+    setSections(prev =>
+      prev.map(s => ({
         ...s,
-        fields: s.fields.map((f) => (f.id === fieldId ? { ...f, label } : f)),
+        fields: s.fields.map(f => (f.id === fieldId ? { ...f, label } : f)),
       }))
     );
     setIsDirty(true);
@@ -595,7 +737,7 @@ export default function AdminProfileLayout() {
   const handleSave = async () => {
     try {
       await saveLayout.mutateAsync({
-        sections: sections.map((s) => ({
+        sections: sections.map(s => ({
           id: s.id,
           name: s.name,
           sortOrder: s.sortOrder,
@@ -629,7 +771,11 @@ export default function AdminProfileLayout() {
     }
   };
 
-  const customFields = (customFieldsQuery.data ?? []) as Array<{ id: number; label: string; fieldType: string }>;
+  const customFields = (customFieldsQuery.data ?? []) as Array<{
+    id: number;
+    label: string;
+    fieldType: string;
+  }>;
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -641,7 +787,8 @@ export default function AdminProfileLayout() {
             Profile Layout Builder
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Drag sections and fields to reorder. Click names to rename. Toggle visibility and required status per field.
+            Drag sections and fields to reorder. Click names to rename. Toggle
+            visibility and required status per field.
           </p>
         </div>
         <div className="flex gap-2">
@@ -659,7 +806,11 @@ export default function AdminProfileLayout() {
             className={isDirty ? "bg-green-600 hover:bg-green-700" : ""}
           >
             <Save className="w-4 h-4 mr-1" />
-            {saveLayout.isPending ? "Saving..." : isDirty ? "Save Changes" : "Saved"}
+            {saveLayout.isPending
+              ? "Saving..."
+              : isDirty
+                ? "Save Changes"
+                : "Saved"}
           </Button>
         </div>
       </div>
@@ -667,16 +818,28 @@ export default function AdminProfileLayout() {
       {isDirty && (
         <div className="flex items-center gap-2 p-3 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-700">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          You have unsaved changes. Click "Save Changes" to apply them to the Lead Detail view.
+          You have unsaved changes. Click "Save Changes" to apply them to the
+          Lead Detail view.
         </div>
       )}
 
       {/* Legend */}
       <div className="flex flex-wrap gap-3 mb-4 text-xs text-gray-500">
-        <span className="flex items-center gap-1"><GripVertical className="w-3 h-3" /> Drag to reorder</span>
-        <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> Toggle visibility</span>
-        <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-amber-500" /> Locked (cannot delete)</span>
-        <span className="flex items-center gap-1"><Badge variant="outline" className="text-xs">System</Badge> System section (rename only)</span>
+        <span className="flex items-center gap-1">
+          <GripVertical className="w-3 h-3" /> Drag to reorder
+        </span>
+        <span className="flex items-center gap-1">
+          <Eye className="w-3 h-3" /> Toggle visibility
+        </span>
+        <span className="flex items-center gap-1">
+          <Lock className="w-3 h-3 text-amber-500" /> Locked (cannot delete)
+        </span>
+        <span className="flex items-center gap-1">
+          <Badge variant="outline" className="text-xs">
+            System
+          </Badge>{" "}
+          System section (rename only)
+        </span>
       </div>
 
       {/* DnD Context */}
@@ -688,10 +851,10 @@ export default function AdminProfileLayout() {
         onDragEnd={handleDragEnd}
       >
         <SortableContext
-          items={sections.map((s) => `section-${s.id}`)}
+          items={sections.map(s => `section-${s.id}`)}
           strategy={verticalListSortingStrategy}
         >
-          {sections.map((section) => (
+          {sections.map(section => (
             <SortableSectionCard
               key={section.id}
               section={section}
@@ -726,7 +889,10 @@ export default function AdminProfileLayout() {
       )}
 
       {/* New Section Dialog */}
-      <Dialog open={showNewSection} onOpenChange={(open) => setShowNewSection(open)}>
+      <Dialog
+        open={showNewSection}
+        onOpenChange={open => setShowNewSection(open)}
+      >
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Add New Section</DialogTitle>
@@ -736,17 +902,24 @@ export default function AdminProfileLayout() {
               <Label className="text-sm">Section Name</Label>
               <Input
                 value={newSectionName}
-                onChange={(e) => setNewSectionName(e.target.value)}
+                onChange={e => setNewSectionName(e.target.value)}
                 placeholder="e.g. Professional Info"
                 className="mt-1"
-                onKeyDown={(e) => { if (e.key === "Enter") handleCreateSection(); }}
+                onKeyDown={e => {
+                  if (e.key === "Enter") handleCreateSection();
+                }}
                 autoFocus
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setShowNewSection(false)}>Cancel</Button>
-            <Button onClick={handleCreateSection} disabled={!newSectionName.trim() || createSection.isPending}>
+            <Button variant="ghost" onClick={() => setShowNewSection(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateSection}
+              disabled={!newSectionName.trim() || createSection.isPending}
+            >
               Create Section
             </Button>
           </DialogFooter>

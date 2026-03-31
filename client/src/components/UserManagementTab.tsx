@@ -1,6 +1,12 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,7 +27,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Plus, Trash2, Edit2, CheckCircle, XCircle, Upload } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Trash2,
+  Edit2,
+  CheckCircle,
+  XCircle,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { CreateUserModal } from "./CreateUserModal";
 import { CSVImportModal } from "./CSVImportModal";
@@ -50,11 +64,20 @@ export function UserManagementTab() {
   const [showCSVImport, setShowCSVImport] = useState(false);
 
   // Fetch users list
-  const { data: usersData, isLoading: isLoadingUsers, refetch: refetchUsers } = trpc.users.list.useQuery(
+  const {
+    data: usersData,
+    isLoading: isLoadingUsers,
+    refetch: refetchUsers,
+  } = trpc.users.list.useQuery(
     {
       search: searchQuery,
       role: roleFilter || undefined,
-      isActive: statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined,
+      isActive:
+        statusFilter === "active"
+          ? true
+          : statusFilter === "inactive"
+            ? false
+            : undefined,
       limit: 100,
       offset: 0,
     },
@@ -70,7 +93,7 @@ export function UserManagementTab() {
       refetchUsers();
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to delete user");
     },
   });
@@ -83,7 +106,7 @@ export function UserManagementTab() {
         setSelectedUser({ ...selectedUser, isActive: !selectedUser.isActive });
       }
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to update status");
     },
   });
@@ -94,7 +117,7 @@ export function UserManagementTab() {
       setSelectedUsers([]);
       refetchUsers();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to delete users");
     },
   });
@@ -105,7 +128,7 @@ export function UserManagementTab() {
       setSelectedUsers([]);
       refetchUsers();
     },
-    onError: (error) => {
+    onError: error => {
       toast.error(error.message || "Failed to update statuses");
     },
   });
@@ -117,8 +140,10 @@ export function UserManagementTab() {
 
   // Handlers
   const handleSelectUser = (userId: number) => {
-    setSelectedUsers((prev) =>
-      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    setSelectedUsers(prev =>
+      prev.includes(userId)
+        ? prev.filter(id => id !== userId)
+        : [...prev, userId]
     );
   };
 
@@ -126,7 +151,7 @@ export function UserManagementTab() {
     if (selectedUsers.length === users.length) {
       setSelectedUsers([]);
     } else {
-      setSelectedUsers(users.map((u) => u.id));
+      setSelectedUsers(users.map(u => u.id));
     }
   };
 
@@ -168,14 +193,20 @@ export function UserManagementTab() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Users</h2>
-          <p className="text-gray-600 mt-1">Manage system users and their roles</p>
+          <p className="text-gray-600 mt-1">
+            Manage system users and their roles
+          </p>
         </div>
         <div className="flex gap-2">
           <Button onClick={() => setShowCreateModal(true)} className="gap-2">
             <Plus className="h-4 w-4" />
             Add User
           </Button>
-          <Button onClick={() => setShowCSVImport(true)} variant="outline" className="gap-2">
+          <Button
+            onClick={() => setShowCSVImport(true)}
+            variant="outline"
+            className="gap-2"
+          >
             <Upload className="h-4 w-4" />
             Import CSV
           </Button>
@@ -210,7 +241,7 @@ export function UserManagementTab() {
                 <Input
                   placeholder="Search by name or email..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={e => setSearchQuery(e.target.value)}
                   className="pl-10"
                 />
               </div>
@@ -254,7 +285,9 @@ export function UserManagementTab() {
         <Card className="bg-blue-50 border-blue-200">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
-              <span className="font-medium">{selectedUsers.length} users selected</span>
+              <span className="font-medium">
+                {selectedUsers.length} users selected
+              </span>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
@@ -297,7 +330,10 @@ export function UserManagementTab() {
                   <TableRow>
                     <TableHead className="w-12">
                       <Checkbox
-                        checked={selectedUsers.length === users.length && users.length > 0}
+                        checked={
+                          selectedUsers.length === users.length &&
+                          users.length > 0
+                        }
                         onCheckedChange={handleSelectAll}
                       />
                     </TableHead>
@@ -311,13 +347,16 @@ export function UserManagementTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users.map((user) => (
-                    <TableRow key={user.id} className="cursor-pointer hover:bg-gray-50">
+                  {users.map(user => (
+                    <TableRow
+                      key={user.id}
+                      className="cursor-pointer hover:bg-gray-50"
+                    >
                       <TableCell>
                         <Checkbox
                           checked={selectedUsers.includes(user.id)}
                           onCheckedChange={() => handleSelectUser(user.id)}
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={e => e.stopPropagation()}
                         />
                       </TableCell>
                       <TableCell
@@ -391,7 +430,9 @@ export function UserManagementTab() {
         <Card>
           <CardHeader>
             <CardTitle>Edit User</CardTitle>
-            <CardDescription>{selectedUser.name} ({selectedUser.email})</CardDescription>
+            <CardDescription>
+              {selectedUser.name} ({selectedUser.email})
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="basic" className="space-y-4">
@@ -406,19 +447,35 @@ export function UserManagementTab() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium">Name</label>
-                    <Input value={selectedUser.name || ""} readOnly className="mt-1" />
+                    <Input
+                      value={selectedUser.name || ""}
+                      readOnly
+                      className="mt-1"
+                    />
                   </div>
                   <div>
                     <label className="text-sm font-medium">Email</label>
-                    <Input value={selectedUser.email || ""} readOnly className="mt-1" />
+                    <Input
+                      value={selectedUser.email || ""}
+                      readOnly
+                      className="mt-1"
+                    />
                   </div>
                   <div>
                     <label className="text-sm font-medium">Role</label>
-                    <Input value={selectedUser.role} readOnly className="mt-1" />
+                    <Input
+                      value={selectedUser.role}
+                      readOnly
+                      className="mt-1"
+                    />
                   </div>
                   <div>
                     <label className="text-sm font-medium">Department</label>
-                    <Input value={selectedUser.department || ""} readOnly className="mt-1" />
+                    <Input
+                      value={selectedUser.department || ""}
+                      readOnly
+                      className="mt-1"
+                    />
                   </div>
                 </div>
                 <div className="flex gap-2">

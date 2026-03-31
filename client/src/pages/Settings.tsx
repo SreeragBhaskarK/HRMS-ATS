@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -16,7 +22,8 @@ export function Settings() {
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  const updateUserMutation = trpc.users.updateNotificationPreference.useMutation();
+  const updateUserMutation =
+    trpc.users.updateNotificationPreference.useMutation();
 
   useEffect(() => {
     if (user?.notificationPreference) {
@@ -31,7 +38,10 @@ export function Settings() {
     try {
       await updateUserMutation.mutateAsync({
         userId: user.id,
-        notificationPreference: notificationPreference as "right-to-left" | "left-to-right" | "bell-only",
+        notificationPreference: notificationPreference as
+          | "right-to-left"
+          | "left-to-right"
+          | "bell-only",
       });
 
       // Refetch user to update context
@@ -54,12 +64,17 @@ export function Settings() {
             <SettingsIcon className="w-8 h-8" />
             Settings
           </h1>
-          <p className="text-muted-foreground mt-2">Manage your preferences and account settings</p>
+          <p className="text-muted-foreground mt-2">
+            Manage your preferences and account settings
+          </p>
         </div>
 
         <Tabs defaultValue="notifications" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="notifications" className="flex items-center gap-2">
+            <TabsTrigger
+              value="notifications"
+              className="flex items-center gap-2"
+            >
               <Bell className="w-4 h-4" />
               Notifications
             </TabsTrigger>
@@ -67,7 +82,10 @@ export function Settings() {
               <User className="w-4 h-4" />
               Account
             </TabsTrigger>
-            <TabsTrigger value="preferences" className="flex items-center gap-2">
+            <TabsTrigger
+              value="preferences"
+              className="flex items-center gap-2"
+            >
               <SettingsIcon className="w-4 h-4" />
               Preferences
             </TabsTrigger>
@@ -83,16 +101,27 @@ export function Settings() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <RadioGroup value={notificationPreference} onValueChange={setNotificationPreference}>
+                <RadioGroup
+                  value={notificationPreference}
+                  onValueChange={setNotificationPreference}
+                >
                   {/* Right-to-Left Option */}
                   <div className="flex items-start space-x-3 p-4 border border-border rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
-                    <RadioGroupItem value="right-to-left" id="rtl" className="mt-1" />
+                    <RadioGroupItem
+                      value="right-to-left"
+                      id="rtl"
+                      className="mt-1"
+                    />
                     <div className="flex-1">
-                      <Label htmlFor="rtl" className="cursor-pointer font-semibold">
+                      <Label
+                        htmlFor="rtl"
+                        className="cursor-pointer font-semibold"
+                      >
                         Right-to-Left (Default)
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Notifications slide in from the right side like WhatsApp messages
+                        Notifications slide in from the right side like WhatsApp
+                        messages
                       </p>
                       <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded text-sm text-blue-900 flex items-center gap-2">
                         <Bell className="w-4 h-4 text-blue-500" />
@@ -103,9 +132,16 @@ export function Settings() {
 
                   {/* Left-to-Right Option */}
                   <div className="flex items-start space-x-3 p-4 border border-border rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
-                    <RadioGroupItem value="left-to-right" id="ltr" className="mt-1" />
+                    <RadioGroupItem
+                      value="left-to-right"
+                      id="ltr"
+                      className="mt-1"
+                    />
                     <div className="flex-1">
-                      <Label htmlFor="ltr" className="cursor-pointer font-semibold">
+                      <Label
+                        htmlFor="ltr"
+                        className="cursor-pointer font-semibold"
+                      >
                         Left-to-Right
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -120,13 +156,21 @@ export function Settings() {
 
                   {/* Bell Only Option */}
                   <div className="flex items-start space-x-3 p-4 border border-border rounded-lg hover:bg-accent/50 transition-colors cursor-pointer">
-                    <RadioGroupItem value="bell-only" id="bell" className="mt-1" />
+                    <RadioGroupItem
+                      value="bell-only"
+                      id="bell"
+                      className="mt-1"
+                    />
                     <div className="flex-1">
-                      <Label htmlFor="bell" className="cursor-pointer font-semibold">
+                      <Label
+                        htmlFor="bell"
+                        className="cursor-pointer font-semibold"
+                      >
                         Bell Icon Only
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        No toast notifications, only notifications in the bell icon
+                        No toast notifications, only notifications in the bell
+                        icon
                       </p>
                       <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded text-sm text-purple-900 flex items-center gap-2">
                         <Bell className="w-4 h-4 text-purple-500" />
@@ -138,7 +182,10 @@ export function Settings() {
 
                 <Button
                   onClick={handleSaveNotificationPreference}
-                  disabled={isSaving || notificationPreference === user?.notificationPreference}
+                  disabled={
+                    isSaving ||
+                    notificationPreference === user?.notificationPreference
+                  }
                   className="w-full"
                 >
                   {isSaving ? "Saving..." : "Save Preference"}
@@ -157,23 +204,35 @@ export function Settings() {
                 <div className="flex items-center justify-between p-3 border border-border rounded-lg">
                   <div>
                     <p className="font-semibold">Lead Edit Lock</p>
-                    <p className="text-sm text-muted-foreground">When someone starts editing a lead you're viewing</p>
+                    <p className="text-sm text-muted-foreground">
+                      When someone starts editing a lead you're viewing
+                    </p>
                   </div>
-                  <div className="text-sm font-semibold text-green-600">Enabled</div>
+                  <div className="text-sm font-semibold text-green-600">
+                    Enabled
+                  </div>
                 </div>
                 <div className="flex items-center justify-between p-3 border border-border rounded-lg">
                   <div>
                     <p className="font-semibold">Lead Assignment</p>
-                    <p className="text-sm text-muted-foreground">When you're assigned to a lead</p>
+                    <p className="text-sm text-muted-foreground">
+                      When you're assigned to a lead
+                    </p>
                   </div>
-                  <div className="text-sm font-semibold text-green-600">Enabled</div>
+                  <div className="text-sm font-semibold text-green-600">
+                    Enabled
+                  </div>
                 </div>
                 <div className="flex items-center justify-between p-3 border border-border rounded-lg">
                   <div>
                     <p className="font-semibold">Assignment Changes</p>
-                    <p className="text-sm text-muted-foreground">When lead assignments change</p>
+                    <p className="text-sm text-muted-foreground">
+                      When lead assignments change
+                    </p>
                   </div>
-                  <div className="text-sm font-semibold text-green-600">Enabled</div>
+                  <div className="text-sm font-semibold text-green-600">
+                    Enabled
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -184,27 +243,33 @@ export function Settings() {
             <Card>
               <CardHeader>
                 <CardTitle>Account Information</CardTitle>
-                <CardDescription>
-                  Your account details
-                </CardDescription>
+                <CardDescription>Your account details</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label className="text-sm font-semibold">Name</Label>
-                    <p className="text-foreground mt-1">{user?.name || "Not set"}</p>
+                    <p className="text-foreground mt-1">
+                      {user?.name || "Not set"}
+                    </p>
                   </div>
                   <div>
                     <Label className="text-sm font-semibold">Email</Label>
-                    <p className="text-foreground mt-1">{user?.email || "Not set"}</p>
+                    <p className="text-foreground mt-1">
+                      {user?.email || "Not set"}
+                    </p>
                   </div>
                   <div>
                     <Label className="text-sm font-semibold">Phone</Label>
-                    <p className="text-foreground mt-1">{user?.phone || "Not set"}</p>
+                    <p className="text-foreground mt-1">
+                      {user?.phone || "Not set"}
+                    </p>
                   </div>
                   <div>
                     <Label className="text-sm font-semibold">Role</Label>
-                    <p className="text-foreground mt-1 capitalize">{user?.role || "Not set"}</p>
+                    <p className="text-foreground mt-1 capitalize">
+                      {user?.role || "Not set"}
+                    </p>
                   </div>
                 </div>
               </CardContent>
@@ -221,7 +286,9 @@ export function Settings() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">Check back later for more customization options.</p>
+                <p className="text-muted-foreground">
+                  Check back later for more customization options.
+                </p>
               </CardContent>
             </Card>
           </TabsContent>

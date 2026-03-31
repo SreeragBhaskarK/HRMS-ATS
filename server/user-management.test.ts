@@ -2,7 +2,11 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { getDb } from "./db";
 import { users } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
-import { hashPassword, verifyPassword, loginWithEmailPassword } from "./auth-helpers";
+import {
+  hashPassword,
+  verifyPassword,
+  loginWithEmailPassword,
+} from "./auth-helpers";
 
 describe("User Management Features", () => {
   let testUserId: number;
@@ -38,23 +42,37 @@ describe("User Management Features", () => {
       const newName = "Updated User";
       const newEmail = `updated-${Date.now()}@example.com`;
 
-      await db.update(users).set({
-        name: newName,
-        email: newEmail,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          name: newName,
+          email: newEmail,
+        })
+        .where(eq(users.id, testUserId));
 
-      const updated = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const updated = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(updated[0].name).toBe(newName);
       expect(updated[0].email).toBe(newEmail);
     });
 
     it("should update user role", async () => {
       const db = await getDb();
-      await db.update(users).set({
-        role: "trainer",
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          role: "trainer",
+        })
+        .where(eq(users.id, testUserId));
 
-      const updated = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const updated = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(updated[0].role).toBe("trainer");
     });
   });
@@ -62,30 +80,47 @@ describe("User Management Features", () => {
   describe("User Status Toggle", () => {
     it("should deactivate an active user", async () => {
       const db = await getDb();
-      await db.update(users).set({
-        isActive: false,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          isActive: false,
+        })
+        .where(eq(users.id, testUserId));
 
-      const updated = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const updated = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(updated[0].isActive).toBe(false);
     });
 
     it("should activate an inactive user", async () => {
       const db = await getDb();
-      await db.update(users).set({
-        isActive: true,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          isActive: true,
+        })
+        .where(eq(users.id, testUserId));
 
-      const updated = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const updated = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       expect(updated[0].isActive).toBe(true);
     });
 
     it("should prevent inactive user from logging in", async () => {
       const db = await getDb();
       // Deactivate user
-      await db.update(users).set({
-        isActive: false,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          isActive: false,
+        })
+        .where(eq(users.id, testUserId));
 
       // Try to login
       try {
@@ -99,12 +134,18 @@ describe("User Management Features", () => {
     it("should allow active user to login", async () => {
       const db = await getDb();
       // Activate user
-      await db.update(users).set({
-        isActive: true,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          isActive: true,
+        })
+        .where(eq(users.id, testUserId));
 
       // Try to login
-      const loggedInUser = await loginWithEmailPassword(testEmail, testPassword);
+      const loggedInUser = await loginWithEmailPassword(
+        testEmail,
+        testPassword
+      );
       expect(loggedInUser.id).toBe(testUserId);
       expect(loggedInUser.isActive).toBe(true);
     });
@@ -130,12 +171,19 @@ describe("User Management Features", () => {
       const userId = result[0].insertId || 1;
 
       // Delete the user (soft delete by setting isActive to false)
-      await db.update(users).set({
-        isActive: false,
-      }).where(eq(users.id, userId));
+      await db
+        .update(users)
+        .set({
+          isActive: false,
+        })
+        .where(eq(users.id, userId));
 
       // Verify user is marked as inactive
-      const deleted = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      const deleted = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
       expect(deleted[0].isActive).toBe(false);
       expect(deleted[0].name).toBe("Delete Test User"); // Data preserved
 
@@ -172,9 +220,12 @@ describe("User Management Features", () => {
       const newPassword = "NewPassword456";
       const newHash = await hashPassword(newPassword);
 
-      await db.update(users).set({
-        passwordHash: newHash,
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          passwordHash: newHash,
+        })
+        .where(eq(users.id, testUserId));
 
       // Verify new password works
       const isValid = await verifyPassword(newPassword, newHash);
@@ -190,9 +241,12 @@ describe("User Management Features", () => {
   describe("User List Filtering", () => {
     it("should retrieve all active users", async () => {
       const db = await getDb();
-      const activeUsers = await db.select().from(users).where(eq(users.isActive, true));
+      const activeUsers = await db
+        .select()
+        .from(users)
+        .where(eq(users.isActive, true));
       expect(activeUsers.length).toBeGreaterThan(0);
-      activeUsers.forEach((user) => {
+      activeUsers.forEach(user => {
         expect(user.isActive).toBe(true);
       });
     });
@@ -213,9 +267,12 @@ describe("User Management Features", () => {
         googleAuthEnabled: false,
       });
 
-      const inactiveUsers = await db.select().from(users).where(eq(users.isActive, false));
+      const inactiveUsers = await db
+        .select()
+        .from(users)
+        .where(eq(users.isActive, false));
       expect(inactiveUsers.length).toBeGreaterThan(0);
-      inactiveUsers.forEach((user) => {
+      inactiveUsers.forEach(user => {
         expect(user.isActive).toBe(false);
       });
 
@@ -244,7 +301,11 @@ describe("User Management Features", () => {
         });
 
         const userId = result[0].insertId || 1;
-        const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+        const user = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, userId))
+          .limit(1);
         expect(user[0].role).toBe(role);
 
         // Clean up
@@ -259,12 +320,17 @@ describe("User Management Features", () => {
       const beforeLogin = new Date();
 
       // Login user
-      const loggedInUser = await loginWithEmailPassword(testEmail, testPassword);
+      const loggedInUser = await loginWithEmailPassword(
+        testEmail,
+        testPassword
+      );
 
       const afterLogin = new Date();
       const lastSignedIn = new Date(loggedInUser.lastSignedIn);
 
-      expect(lastSignedIn.getTime()).toBeGreaterThanOrEqual(beforeLogin.getTime());
+      expect(lastSignedIn.getTime()).toBeGreaterThanOrEqual(
+        beforeLogin.getTime()
+      );
       expect(lastSignedIn.getTime()).toBeLessThanOrEqual(afterLogin.getTime());
     });
 
@@ -272,15 +338,24 @@ describe("User Management Features", () => {
       const db = await getDb();
       const beforeUpdate = new Date();
 
-      await db.update(users).set({
-        name: "Updated Name",
-      }).where(eq(users.id, testUserId));
+      await db
+        .update(users)
+        .set({
+          name: "Updated Name",
+        })
+        .where(eq(users.id, testUserId));
 
       const afterUpdate = new Date();
-      const updated = await db.select().from(users).where(eq(users.id, testUserId)).limit(1);
+      const updated = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, testUserId))
+        .limit(1);
       const updatedAt = new Date(updated[0].updatedAt);
 
-      expect(updatedAt.getTime()).toBeGreaterThanOrEqual(beforeUpdate.getTime());
+      expect(updatedAt.getTime()).toBeGreaterThanOrEqual(
+        beforeUpdate.getTime()
+      );
       expect(updatedAt.getTime()).toBeLessThanOrEqual(afterUpdate.getTime());
     });
   });

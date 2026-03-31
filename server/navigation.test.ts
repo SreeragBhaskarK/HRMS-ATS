@@ -176,7 +176,10 @@ describe("Navigation Bar Functionality", () => {
     it("should deny staff access to lead stages management", async () => {
       const caller = appRouter.createCaller(makeStaffCtx());
       try {
-        await caller.leadStages.create({ name: "Test Stage", color: "#000000" });
+        await caller.leadStages.create({
+          name: "Test Stage",
+          color: "#000000",
+        });
         expect.fail("Staff should not create lead stages");
       } catch (error: any) {
         expect(error.code).toBe("FORBIDDEN");
@@ -259,20 +262,20 @@ describe("Navigation Bar Functionality", () => {
     it("should maintain user context across multiple calls", async () => {
       const ctx = makeAdminCtx();
       const caller = appRouter.createCaller(ctx);
-      
+
       const result1 = await caller.auth.me();
       const result2 = await caller.auth.me();
-      
+
       expect(result1?.user?.id).toBe(result2?.user?.id);
       expect(result1?.user?.email).toBe(result2?.user?.email);
     });
 
     it("should maintain role context across different procedures", async () => {
       const caller = appRouter.createCaller(makeAdminCtx());
-      
+
       const authResult = await caller.auth.me();
       const statsResult = await caller.dashboard.getStats();
-      
+
       expect(authResult?.user?.role).toBe("admin");
       expect(statsResult).toBeDefined();
     });

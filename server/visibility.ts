@@ -29,7 +29,10 @@ export interface ResolvedVisibility {
   /** The custom role slug, if any */
   customRoleSlug?: string;
   /** The full module access map from the custom role */
-  moduleAccess?: Record<string, { view: boolean; create: boolean; edit: boolean; delete: boolean }>;
+  moduleAccess?: Record<
+    string,
+    { view: boolean; create: boolean; edit: boolean; delete: boolean }
+  >;
 }
 
 /**
@@ -72,7 +75,11 @@ export async function resolveVisibility(
   const scope = (ucr.dataScope as VisibilityScope) || "own";
 
   if (scope === "global") {
-    return { scope: "global", customRoleSlug: ucr.slug, moduleAccess: parsedModuleAccess };
+    return {
+      scope: "global",
+      customRoleSlug: ucr.slug,
+      moduleAccess: parsedModuleAccess,
+    };
   }
 
   if (scope === "team") {
@@ -84,7 +91,11 @@ export async function resolveVisibility(
 
     if (myTeams.length === 0) {
       // No teams → fall back to own
-      return { scope: "own", customRoleSlug: ucr.slug, moduleAccess: parsedModuleAccess };
+      return {
+        scope: "own",
+        customRoleSlug: ucr.slug,
+        moduleAccess: parsedModuleAccess,
+      };
     }
 
     const teamIds = myTeams.map(t => t.teamId);
@@ -106,7 +117,11 @@ export async function resolveVisibility(
   }
 
   // scope === "own"
-  return { scope: "own", customRoleSlug: ucr.slug, moduleAccess: parsedModuleAccess };
+  return {
+    scope: "own",
+    customRoleSlug: ucr.slug,
+    moduleAccess: parsedModuleAccess,
+  };
 }
 
 /**
@@ -119,7 +134,11 @@ export function buildLeadVisibilityFilter(
 ) {
   if (visibility.scope === "global") return null;
 
-  if (visibility.scope === "team" && visibility.teamMemberIds && visibility.teamMemberIds.length > 0) {
+  if (
+    visibility.scope === "team" &&
+    visibility.teamMemberIds &&
+    visibility.teamMemberIds.length > 0
+  ) {
     return inArray(leads.assignedToId, visibility.teamMemberIds);
   }
 

@@ -21,7 +21,10 @@ export const teamsRouter = router({
         countMap.set(m.teamId, (countMap.get(m.teamId) ?? 0) + 1);
       }
 
-      return allTeams.map(t => ({ ...t, memberCount: countMap.get(t.id) ?? 0 }));
+      return allTeams.map(t => ({
+        ...t,
+        memberCount: countMap.get(t.id) ?? 0,
+      }));
     }
 
     // Non-admin: return only teams they belong to
@@ -49,7 +52,10 @@ export const teamsRouter = router({
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const [team] = await db.select().from(teams).where(eq(teams.id, input.id));
+      const [team] = await db
+        .select()
+        .from(teams)
+        .where(eq(teams.id, input.id));
       if (!team) throw new TRPCError({ code: "NOT_FOUND" });
 
       // Check access
@@ -83,10 +89,12 @@ export const teamsRouter = router({
 
   // Create a team (admin only)
   create: adminProcedure
-    .input(z.object({
-      name: z.string().min(1).max(128),
-      description: z.string().optional(),
-    }))
+    .input(
+      z.object({
+        name: z.string().min(1).max(128),
+        description: z.string().optional(),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -101,21 +109,27 @@ export const teamsRouter = router({
 
   // Update a team (admin only)
   update: adminProcedure
-    .input(z.object({
-      id: z.number(),
-      name: z.string().min(1).max(128).optional(),
-      description: z.string().optional(),
-    }))
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().min(1).max(128).optional(),
+        description: z.string().optional(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const [team] = await db.select({ id: teams.id }).from(teams).where(eq(teams.id, input.id));
+      const [team] = await db
+        .select({ id: teams.id })
+        .from(teams)
+        .where(eq(teams.id, input.id));
       if (!team) throw new TRPCError({ code: "NOT_FOUND" });
 
       const updateData: Record<string, unknown> = {};
       if (input.name !== undefined) updateData.name = input.name;
-      if (input.description !== undefined) updateData.description = input.description;
+      if (input.description !== undefined)
+        updateData.description = input.description;
 
       if (Object.keys(updateData).length > 0) {
         await db.update(teams).set(updateData).where(eq(teams.id, input.id));
@@ -130,7 +144,10 @@ export const teamsRouter = router({
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const [team] = await db.select({ id: teams.id }).from(teams).where(eq(teams.id, input.id));
+      const [team] = await db
+        .select({ id: teams.id })
+        .from(teams)
+        .where(eq(teams.id, input.id));
       if (!team) throw new TRPCError({ code: "NOT_FOUND" });
 
       await db.delete(teams).where(eq(teams.id, input.id));
@@ -139,11 +156,13 @@ export const teamsRouter = router({
 
   // Add a member to a team (admin only)
   addMember: adminProcedure
-    .input(z.object({
-      teamId: z.number(),
-      userId: z.number(),
-      memberRole: z.enum(["member", "lead"]).default("member"),
-    }))
+    .input(
+      z.object({
+        teamId: z.number(),
+        userId: z.number(),
+        memberRole: z.enum(["member", "lead"]).default("member"),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -156,8 +175,7 @@ export const teamsRouter = router({
         .limit(1);
 
       // Use upsert-like: delete then insert
-      await db.delete(teamMembers)
-        .where(eq(teamMembers.userId, input.userId));
+      await db.delete(teamMembers).where(eq(teamMembers.userId, input.userId));
 
       await db.insert(teamMembers).values({
         teamId: input.teamId,
@@ -169,26 +187,29 @@ export const teamsRouter = router({
 
   // Remove a member from a team (admin only)
   removeMember: adminProcedure
-    .input(z.object({
-      teamId: z.number(),
-      userId: z.number(),
-    }))
+    .input(
+      z.object({
+        teamId: z.number(),
+        userId: z.number(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      await db.delete(teamMembers)
-        .where(eq(teamMembers.userId, input.userId));
+      await db.delete(teamMembers).where(eq(teamMembers.userId, input.userId));
 
       return { success: true };
     }),
 
   // Set team lead (admin only)
   setTeamLead: adminProcedure
-    .input(z.object({
-      teamId: z.number(),
-      userId: z.number(),
-    }))
+    .input(
+      z.object({
+        teamId: z.number(),
+        userId: z.number(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -235,28 +256,47 @@ export const teamsRouter = router({
 
   // Assign a manager to a user (admin only)
   assignManager: adminProcedure
-    .input(z.object({
-      userId: z.number(),
-      managerId: z.number().nullable(),
-    }))
+    .input(
+      z.object({
+        userId: z.number(),
+        managerId: z.number().nullable(),
+      })
+    )
     .mutation(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
       // Verify user exists
-      const [user] = await db.select({ id: users.id }).from(users).where(eq(users.id, input.userId));
-      if (!user) throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+      const [user] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, input.userId));
+      if (!user)
+        throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
 
       // If managerId is provided, verify manager exists and has manager role
       if (input.managerId) {
-        const [manager] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, input.managerId));
-        if (!manager) throw new TRPCError({ code: "NOT_FOUND", message: "Manager not found" });
+        const [manager] = await db
+          .select({ id: users.id, role: users.role })
+          .from(users)
+          .where(eq(users.id, input.managerId));
+        if (!manager)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Manager not found",
+          });
         if (manager.role !== "manager" && manager.role !== "admin") {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "User must have manager role" });
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "User must have manager role",
+          });
         }
       }
 
-      await db.update(users).set({ managerId: input.managerId }).where(eq(users.id, input.userId));
+      await db
+        .update(users)
+        .set({ managerId: input.managerId })
+        .where(eq(users.id, input.userId));
       return { success: true };
     }),
 
@@ -321,7 +361,7 @@ export const teamsRouter = router({
 
       // For each team lead, get their agents
       const hierarchy = await Promise.all(
-        directReports.map(async (report) => {
+        directReports.map(async report => {
           if (report.role === "team_lead") {
             const agents = await db
               .select({
@@ -383,17 +423,25 @@ export const teamsRouter = router({
     return teamLeads;
   }),
   bulkAssignTeamMembers: adminProcedure
-    .input(z.object({
-      assignments: z.array(z.object({
-        email: z.string().email(),
-        name: z.string().optional(),
-        role: z.enum(["manager", "team_lead", "agent"]),
-        managerEmail: z.string().email().optional(),
-      })),
-    }))
+    .input(
+      z.object({
+        assignments: z.array(
+          z.object({
+            email: z.string().email(),
+            name: z.string().optional(),
+            role: z.enum(["manager", "team_lead", "agent"]),
+            managerEmail: z.string().email().optional(),
+          })
+        ),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database connection failed" });
+      if (!db)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database connection failed",
+        });
 
       const results = {
         success: 0,
@@ -411,7 +459,10 @@ export const teamsRouter = router({
           const targetUser = usersByEmail.get(assignment.email);
           if (!targetUser) {
             results.failed++;
-            results.errors.push({ email: assignment.email, error: "User not found" });
+            results.errors.push({
+              email: assignment.email,
+              error: "User not found",
+            });
             continue;
           }
 
@@ -421,7 +472,10 @@ export const teamsRouter = router({
             const manager = usersByEmail.get(assignment.managerEmail);
             if (!manager) {
               results.failed++;
-              results.errors.push({ email: assignment.email, error: `Manager not found: ${assignment.managerEmail}` });
+              results.errors.push({
+                email: assignment.email,
+                error: `Manager not found: ${assignment.managerEmail}`,
+              });
               continue;
             }
             managerId = manager.id;
@@ -439,7 +493,10 @@ export const teamsRouter = router({
           results.success++;
         } catch (error) {
           results.failed++;
-          results.errors.push({ email: assignment.email, error: (error as Error).message });
+          results.errors.push({
+            email: assignment.email,
+            error: (error as Error).message,
+          });
         }
       }
 
